@@ -267,10 +267,9 @@ def main():
             resume_internship=resume_internship,
             job_experience=profile['experience'],
             skill_dict=skill_dict,
-            # 经验门槛按 D-025 的分层口径判定：
+            # 经验门槛恒按 D-025 的分层口径判定（开关已删除）：
             # 入门档（≤1年/不限）不参与封顶，1-3年按实习月数分档，
             # 社招档保留严格年限折算。
-            strict_experience=True,
         )
 
         # --- 通道B：LLM 语义（带缓存）---

@@ -335,8 +335,17 @@ def parse_resume(file_path):
         raw_text:    清洗后的纯文本
         sections:    分段结果
         contact:     联系方式
-        education:   教育信息
+        education:   教育信息（兼容字段，保留给旧调用方）
+        fields:      M2 结构化抽取结果（教育四字段 / 实习月数 / 项目 / 技能）
         char_count:  字符数
+
+    【关于 education 与 fields 的关系 —— D-004 的落地】
+    旧字段 `education` 是早期用固定下标切出来的（学校/专业/学历/毕业年份），
+    存在「学历列显示成专业」的已知缺陷，且专业名依赖硬编码词表而漏抽「会计」。
+    M2 的 `fields.education` 用语义锚点重新抽取，四字段准确率 100%。
+
+    两者都保留：`education` 供旧代码平滑过渡，`fields` 是新的单一真相源。
+    下游计算应改用 `fields`。
     """
     text = extract_text(file_path)
     cleaned = clean_text(text)
@@ -345,6 +354,18 @@ def parse_resume(file_path):
 
     ext = path_str.rsplit('.', 1)[-1].lower() if '.' in path_str else ''
 
+    # --- M2 结构化抽取 ---
+    # 放在函数内延迟导入：resume_extractor 依赖 core.database，
+    # 而 database 在模块顶层不依赖 parser，理论上无环，
+    # 但 resume_extractor 内部又有对 parser 的延迟导入，
+    # 顶层导入会让加载顺序变得脆弱，故统一用函数内延迟导入。
+    try:
+        from core.resume_extractor import extract_resume_fields
+        fields = extract_resume_fields(cleaned, sections)
+    except Exception:
+        # 抽取失败不能影响解析主流程（尽力而为原则，与 M2 模块一致）
+        fields = {}
+
     return {
         'filename': path_str.replace('\\', '/').split('/')[-1],
         'format': ext,
@@ -352,6 +373,7 @@ def parse_resume(file_path):
         'sections': sections,
         'contact': extract_contact(cleaned),
         'education': extract_education(cleaned),
+        'fields': fields,
         'char_count': len(cleaned),
     }
 

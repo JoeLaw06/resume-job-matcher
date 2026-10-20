@@ -400,7 +400,7 @@ def keyword_coverage(resume_text, job_keywords, job_skills=None):
 def match(resume_text, job_text, job_skills=None, job_keywords=None,
           resume_edu_level=0, job_edu_level='不限', resume_major='',
           job_majors=None, resume_internship=0, job_experience='',
-          skill_dict=None, strict_experience=True, hard_cap=55):
+          skill_dict=None, hard_cap=55):
     """
     规则算法通道的主函数。
 
@@ -413,17 +413,22 @@ def match(resume_text, job_text, job_skills=None, job_keywords=None,
         job_edu_level:    岗位学历要求（文字）
         resume_major:     简历专业
         job_majors:       岗位偏好专业列表
-        resume_internship:简历实习月数
+        resume_internship:简历实习月数（由 M2 结构化抽取提供真实值）
         job_experience:   岗位经验要求
-        strict_experience: 是否严格执行经验硬门槛
         hard_cap:         硬性条件不通过时的总分封顶值
 
-    【关于 strict_experience】
-    经验门槛需要从简历中解析出实习月数，这属于 M2 结构化抽取的职责。
-    在 M2 完成前，系统无法准确获知实习时长，若强行用 0 或固定值判断，
-    会把大量样本误判为"不通过经验要求"并被封顶（实测封顶 55 分），
-    掩盖算法本身的真实表现。
-    因此提供这个开关：验证阶段用 False 只做参考，产线上用 True 严格执行。
+    【关于经验门槛 —— D-025 分层口径，strict_experience 开关已删除】
+    早期版本有一个 strict_experience 开关：M2 结构化抽取上线前，
+    系统无法准确获知实习时长，若强行用 0 或固定值判断，
+    会把大量样本误判为「不通过经验要求」并被封顶（实测封顶 55 分），
+    掩盖算法本身的真实表现。于是用开关区分「验证走宽松 / 生产走严格」。
+
+    M2 上线后，实习月数已是真实抽取值，且经验门槛改按 D-025 的分层口径判定
+    （入门档不封顶 / 初级档按实习月数 / 社招档保留严格年限折算），
+    开关已无存在必要，予以删除。
+
+    经验门槛的三档规则见 core/matcher.py 的 _check_experience()
+    与 config.py 的 EXPERIENCE_TIER_* 配置。
 
     返回:
         {
@@ -471,18 +476,10 @@ def match(resume_text, job_text, job_skills=None, job_keywords=None,
     kw_ratio, hit_keywords = keyword_coverage(resume_text, job_keywords, job_skills)
 
     # --- 4. 硬性条件 ---
-    if strict_experience:
-        hard_pass, hard_details = check_hard_conditions(
-            resume_edu_level, job_edu_level, resume_major, job_majors,
-            resume_internship, job_experience)
-    else:
-        # 宽松模式：经验只作参考不参与判定
-        hard_pass, hard_details = check_hard_conditions(
-            resume_edu_level, job_edu_level, resume_major, job_majors,
-            resume_internship, '')
-        for i, (nm, ok, desc) in enumerate(hard_details):
-            if nm == '经验':
-                hard_details[i] = (nm, True, desc + '（参考项，不参与判定）')
+    # 经验门槛恒按 D-025 的分层口径判定，不再有宽松/严格开关
+    hard_pass, hard_details = check_hard_conditions(
+        resume_edu_level, job_edu_level, resume_major, job_majors,
+        resume_internship, job_experience)
 
     # --- 5. 学历符合度 ---
     if not job_edu_level or job_edu_level == '不限':

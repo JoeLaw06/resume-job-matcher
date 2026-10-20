@@ -104,6 +104,42 @@ SECTION_SKILLS = '专业技能'
 SECTION_PROJECTS = '项目经历'
 SECTION_INTERNSHIP = '实习经历'
 
+# 段内小节标题 —— 这些行虽然不是「段落名」，但同样标志着内容分界，
+# 必须当作条目边界，不能并进上一个条目的描述里。
+#
+# 【为什么需要这个列表】
+# parser.SECTION_KEYWORDS 只定义了 6 个段落名，
+# 简历里还有一批「段内小节」没被纳入，例如「获奖情况」「荣誉奖项」
+# 「自我评价」「校园经历」「志愿者经历」等。
+# 它们在 PDF 里就夹在「项目经历」段落中间，
+# 而 split_entries() 判定条目边界靠的是「本行是否含时间区间」——
+# 小节标题行不含日期，会被当成描述行拼进上一个项目的描述，
+# 导致项目描述里混入「获奖情况：校级竞赛三等奖」这类无关内容。
+#
+# 命中这些词的行一律视为「新小节开始」，切断当前条目。
+SUB_SECTION_TITLES = [
+    '获奖情况', '荣誉奖项', '获奖荣誉', '荣誉', '奖项', '所获荣誉',
+    '自我评价', '个人评价', '自我描述', '个人优势', '职业目标',
+    '校园经历', '在校经历', '社团经历', '志愿者经历', '学生会',
+    '社会实践', '工作经历', '实习工作', '兼职经历', '主要经历',
+    '证书', '资格证书', '语言能力', 'Awards', '证书资质',
+]
+
+
+def _is_sub_section_title(line):
+    """判断一行是否是段内小节标题（用于切断条目边界）。"""
+    if not line:
+        return False
+    # 去掉项目符号与 markdown 标记后比对
+    t = re.sub(r'^[\s·•\-\*#]+', '', line).replace('**', '').replace('__', '').strip()
+    t = t.replace(' ', '').replace('：', '').replace(':', '')
+    if not t:
+        return False
+    # 必须是「短行」才可能是标题，避免把正文误判为标题
+    if len(t) > 12:
+        return False
+    return any(t == kw or t.startswith(kw) for kw in SUB_SECTION_TITLES)
+
 
 # ============================================================
 # 二、日期解析
@@ -175,6 +211,71 @@ def months_between(start, end):
     if INCLUSIVE_MONTHS:
         diff += 1
     return max(0, diff)
+
+
+def merge_month_ranges(ranges):
+    """
+    把多个「起止月区间」合并成不相交的区间列表，返回合并后的月数。
+
+    【为什么需要合并而不是直接求和或取最大值】
+    实习时长有两种典型写法，都不能靠简单求和或取最大值处理：
+
+    1) 同一段实习被写了两遍（一处写「实习经历」段落，一处写进项目经历）
+       —— 求和会翻倍高估
+    2) 真的有多段实习（暑期实习 + 寒假实习 + 长期实习）
+       —— 取最大值会低估（只算最长的那段）
+
+    正确做法是把每个区间摊平成「月份序号集合」再求并集：
+      · 重叠的月份只算一次（解决情况 1）
+      · 不重叠的月份累加（正确处理情况 2）
+    这是集合并集语义，与「累计实习月数」的业务含义一致。
+
+    参数:
+        ranges: [(start, end), ...]，start/end 为 (年, 月) 元组
+
+    返回:
+        (合并后的月数, 合并后的区间列表)
+    """
+    valid = [(s, e) for s, e in ranges if s and e]
+    if not valid:
+        return 0, []
+
+    # 摊平成月序号区间
+    # 【闭区间的处理】月序号 idx = 年×12 + (月-1)，
+    # 闭区间 [s_idx, e_idx] 的月数就是 e_idx - s_idx + 1。
+    # 因此这里**不能**再对 e_idx 加 1——加了会多算一个月。
+    # （早期版本在这里 e_idx += 1，后面又用 e - s + 1 求和，导致每个区间多算 1 月）
+    spans = []
+    for s, e in valid:
+        s_idx = s[0] * 12 + (s[1] - 1)
+        e_idx = e[0] * 12 + (e[1] - 1)
+        if e_idx < s_idx:
+            s_idx, e_idx = e_idx, s_idx
+        spans.append((s_idx, e_idx))
+
+    # 按起点排序后合并重叠区间
+    spans.sort()
+    merged = []
+    for s_idx, e_idx in spans:
+        if merged and s_idx <= merged[-1][1] + 1:
+            # 与上一段重叠或相邻（月份序号连续），并入
+            merged[-1][1] = max(merged[-1][1], e_idx)
+        else:
+            merged.append([s_idx, e_idx])
+
+    total = sum(e - s + 1 for s, e in merged)
+
+    # 转回 (年, 月) 形式，便于展示
+    # 【注意编码方向】摊平时用的是「年 × 12 + (月 - 1)」，
+    # 所以反解必须用同一套公式：
+    #     年 = idx // 12        月 = idx % 12 + 1
+    # 若这里写成 idx // 12 + 1，年份会整体偏移一年（实测 2025→2026）。
+    out_ranges = []
+    for s_idx, e_idx in merged:
+        out_ranges.append((s_idx // 12, s_idx % 12 + 1,
+                           e_idx // 12, e_idx % 12 + 1))
+
+    return total, out_ranges
 
 
 # ============================================================
@@ -357,6 +458,12 @@ def split_entries(section_text):
                                     '社会实践', '实习工作', '获奖情况'):
             continue
 
+        # 段内小节标题（如「获奖情况」）→ 切断当前条目
+        # 否则它会被当成描述行拼进上一个项目的描述里
+        if _is_sub_section_title(line):
+            current = None
+            continue
+
         date_range = parse_date_range(line)
         if date_range:
             start, end = date_range
@@ -380,6 +487,9 @@ def split_entries(section_text):
             entries.append(current)
         elif current is not None:
             # 描述行（含 PDF 折行产生的续行）
+            # 注意：这里不能把行首的 '-' 去掉——
+            # 描述里可能以「- 数字」形式开头（如「- 提升 30% 效率」），
+            # 去掉会改变语义。只去 PDF 提取常见的 '·' '•' 项目符号。
             text = re.sub(r'^[\s·•]+', '', line).replace('**', '').strip()
             if text:
                 if current['desc']:
@@ -406,16 +516,23 @@ def extract_internship(sections):
     b) 「项目经历」段落里标题含「实习 / 企业实习」的条目 —— 也算实习
        （测试集里 3 份简历是这种写法，见文件头说明）
 
-    【月数怎么算：取各段实习月数的最大值，不是求和】
-    求和会把「同一段实习被写了两次」算成两倍
-    （例如既在实习段落写了一次，又在项目段落写了一次）。
-    取最大值更稳：一个人同期不会同时在两家公司实习，
-    真实可用的实习时长就是最长的那一段。
+    【月数怎么算：各段实习的「月份区间并集」，不是求和也不是取最大值】
+    - 求和会把「同一段实习被写了两次」算成两倍
+      （例如既在实习段落写了一次，又在项目段落写了一次）。
+    - 取最大值会低估「真的有多段实习」的情况
+      （例如暑期实习 2 月 + 寒假实习 1 月 + 长期实习 3 月，取最大值只算 3 月）。
+    正确做法是月份区间的并集：重叠月份只算一次，不重叠月份累加。
+    这与「累计实习月数」的业务含义一致，也与 D-025 的分层门槛口径匹配。
+
+    另外单独给出 longest_months（最长单段的月数），
+    供展示与「实习是否达到最低门槛」这类单段判断使用。
     """
     result = {
         'has_internship': False,
         'total_months': 0,
+        'longest_months': 0,
         'entries': [],
+        'merged_ranges': [],
         'start': None,
         'end': None,
         'source': '',
@@ -439,16 +556,32 @@ def extract_internship(sections):
     if not candidates:
         return result
 
-    # 按月数降序：最长的一段就是主要实习经历
-    candidates.sort(key=lambda e: e['months'], reverse=True)
+    # 月数区间并集（重叠只算一次，不重叠累加）
+    total_months, merged = merge_month_ranges(
+        [(e['start'], e['end']) for e in candidates])
 
-    main = candidates[0]
+    # 最长单段
+    longest = max(candidates, key=lambda e: e['months'])
+
+    # 覆盖的起止时间 = 并集区间中最早与最晚
+    start = min(e['start'] for e in candidates if e['start'])
+    end = max(e['end'] for e in candidates if e['end'])
+
+    # 来源标记：两处都有内容时说明是「双写」
+    sources = {e['source'] for e in candidates}
+    if len(sources) > 1:
+        source = '实习经历段落 + 项目经历'
+    else:
+        source = candidates[0]['source']
+
     result['has_internship'] = True
-    result['total_months'] = main['months']
-    result['start'] = main['start']
-    result['end'] = main['end']
-    result['source'] = main['source']
+    result['total_months'] = total_months
+    result['longest_months'] = longest['months']
     result['entries'] = candidates
+    result['merged_ranges'] = merged
+    result['start'] = start
+    result['end'] = end
+    result['source'] = source
 
     return result
 
@@ -578,6 +711,11 @@ def extract_resume_fields(raw_text, sections=None, skill_dict=None):
 
     try:
         if sections is None:
+            # 【为什么这里必须用延迟导入】
+            # core/parser.py 的 parse_resume() 会调用本模块来产出结构化字段，
+            # 而本模块在需要自行分段时又要调用 parser 的 split_sections()。
+            # 若在文件顶层 import，会形成循环导入。
+            # 因此这里用函数内延迟导入打破环。
             from core.parser import split_sections
             sections = split_sections(raw_text or '')
 
@@ -619,6 +757,9 @@ def to_db_fields(fields):
     数据库表的列是扁平的（education / major / internship_months / skills / projects），
     而抽取结果是嵌套的。转换逻辑放在这里，
     下游（blueprint / tools）直接取字典即可，不需要各自写一遍转换。
+
+    输出的键与 resumes 表的列一一对应，
+    由 core/database.py 的 NEW_RESUME_COLUMNS 定义保证不漏字段。
     """
     edu = fields.get('education', {})
     intern = fields.get('internship', {})
@@ -635,6 +776,21 @@ def to_db_fields(fields):
         'internship_months': intern.get('total_months', 0),
         'skills': skills.get('normalized', []),
         'skill_statements': skills.get('raw', []),
+        # 实习明细：保留来源与月份区间，便于复算与答辩展示
+        'internship_detail': {
+            'has_internship': intern.get('has_internship', False),
+            'total_months': intern.get('total_months', 0),
+            'longest_months': intern.get('longest_months', 0),
+            'source': intern.get('source', ''),
+            'start': intern.get('start'),
+            'end': intern.get('end'),
+            'merged_ranges': intern.get('merged_ranges', []),
+            'entries': [{'title': e.get('title', ''),
+                         'months': e.get('months', 0),
+                         'start': e.get('start'), 'end': e.get('end'),
+                         'source': e.get('source', '')}
+                        for e in intern.get('entries', [])],
+        },
         'projects': [{'title': p.get('title', ''),
                       'months': p.get('months', 0),
                       'start': f"{p['start'][0]}.{p['start'][1]:02d}" if p.get('start') else '',

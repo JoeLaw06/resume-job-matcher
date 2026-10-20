@@ -1,0 +1,3059 @@
+{
+  "sample_count": 29,
+  "skipped": [],
+  "dimension_summary": {
+    "education": {
+      "label": "教育四字段",
+      "ok": 29,
+      "total": 29,
+      "accuracy": 1.0
+    },
+    "internship": {
+      "label": "实习月数",
+      "ok": 29,
+      "total": 29,
+      "accuracy": 1.0
+    },
+    "projects": {
+      "label": "项目条目",
+      "ok": 29,
+      "total": 29,
+      "accuracy": 1.0
+    },
+    "skills": {
+      "label": "技能清单",
+      "ok": 29,
+      "total": 29,
+      "accuracy": 1.0
+    },
+    "db_fields": {
+      "label": "落库字段",
+      "ok": 29,
+      "total": 29,
+      "accuracy": 1.0
+    }
+  },
+  "all_dimensions_ok": 29,
+  "all_dimensions_rate": 1.0,
+  "failures": [],
+  "details": [
+    {
+      "file": "中-周雨桐-Cocos游戏开发.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州XX学院",
+              "got": "广州XX学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "数字媒体技术",
+              "got": "数字媒体技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "2D 消除小游戏《果果消》（课程设计） 2025.04~2025.07",
+              "got": "2D 消除小游戏《果果消》（课程设计） 2025.04~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学院官网前端页面 2024.10~2025.01",
+              "got": "学院官网前端页面 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 7,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-孙子墨-RPA电商相邻方向尝试.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东交通职业技术学院",
+              "got": "广东交通职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "会计",
+              "got": "会计",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "机器人流程课程实践 2025.03~2025.07",
+              "got": "机器人流程课程实践 2025.03~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "办公自动化小项目 2024.10~2025.01",
+              "got": "办公自动化小项目 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 4,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-张晨曦-大数据架构相邻方向尝试.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州工程职业技术学院",
+              "got": "广州工程职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "算法工程课程实践 2025.03~2025.07",
+              "got": "算法工程课程实践 2025.03~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "特征工程小项目 2024.10~2025.01",
+              "got": "特征工程小项目 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 6,
+              "got": 6,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 6,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-朱嘉伟-RPA电商相邻方向尝试.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "仲恺农业工程学院",
+              "got": "仲恺农业工程学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "数字媒体技术",
+              "got": "数字媒体技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "机器人流程课程实践 2025.03~2025.07",
+              "got": "机器人流程课程实践 2025.03~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "办公自动化小项目 2024.10~2025.01",
+              "got": "办公自动化小项目 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-李博文-大数据架构相邻方向尝试.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东轻工职业技术学院",
+              "got": "广东轻工职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "电子商务",
+              "got": "电子商务",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "算法工程课程实践 2025.03~2025.07",
+              "got": "算法工程课程实践 2025.03~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "特征工程小项目 2024.10~2025.01",
+              "got": "特征工程小项目 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 8,
+              "got": 8,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-林晓峰-数据分析仓储运营.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "中南XX大学",
+              "got": "中南XX大学",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "信息管理与信息系统",
+              "got": "信息管理与信息系统",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "高校图书馆借阅数据分析 2025.03~2025.06",
+              "got": "高校图书馆借阅数据分析 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生会活动运营看板 2024.09~2024.12",
+              "got": "学生会活动运营看板 2024.09~2024.12",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "回归分析课程实验 2025.09~2025.12",
+              "got": "回归分析课程实验 2025.09~2025.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 10,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-胡梓涵-大数据运维相邻方向尝试.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东交通职业技术学院",
+              "got": "广东交通职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "会计",
+              "got": "会计",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "监控告警课程实践 2025.03~2025.07",
+              "got": "监控告警课程实践 2025.03~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "运维流程小项目 2024.10~2025.01",
+              "got": "运维流程小项目 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 6,
+              "got": 6,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 6,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-苏婉婷-飞书RPA开发助理.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州XX职业技术学院",
+              "got": "广州XX职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "电子商务",
+              "got": "电子商务",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "部门运营台账自动化 2025.02~2025.06",
+              "got": "部门运营台账自动化 2025.02~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "Excel 库存盘点脚本 2024.11~2025.01",
+              "got": "Excel 库存盘点脚本 2024.11~2025.01",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "电商客服数据周报（实习） 2024.06~2024.09",
+              "got": "电商客服数据周报（实习） 2024.06~2024.09",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 5,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-马雨桐-大数据运维相邻方向尝试.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "仲恺农业工程学院",
+              "got": "仲恺农业工程学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "数字媒体技术",
+              "got": "数字媒体技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "监控告警课程实践 2025.03~2025.07",
+              "got": "监控告警课程实践 2025.03~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "运维流程小项目 2024.10~2025.01",
+              "got": "运维流程小项目 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 8,
+              "got": 8,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "中-黄思远-GEO优化相邻方向尝试.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州工程职业技术学院",
+              "got": "广州工程职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "日常任务课程实践 2025.03~2025.07",
+              "got": "日常任务课程实践 2025.03~2025.07",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "工作流程小项目 2024.10~2025.01",
+              "got": "工作流程小项目 2024.10~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-何俊杰-应届生投飞书RPA.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州XX职业技术学院",
+              "got": "广州XX职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 1,
+              "got": 1,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 6,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-何晨曦-RPA电商跨领域投递.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州工程职业技术学院",
+              "got": "广州工程职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生成绩管理小程序 2024.10~2024.12",
+              "got": "学生成绩管理小程序 2024.10~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 9,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-吴美玲-财务行政投RPA.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州XX职业技术学院",
+              "got": "广州XX职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "会计",
+              "got": "会计",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "财务部实习 2025.06~2025.09",
+              "got": "财务部实习 2025.06~2025.09",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "社团活动经费管理 2024.09~2025.01",
+              "got": "社团活动经费管理 2024.09~2025.01",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-张梓涵-大数据运维跨领域投递.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州工程职业技术学院",
+              "got": "广州工程职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生成绩管理小程序 2024.10~2024.12",
+              "got": "学生成绩管理小程序 2024.10~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 7,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-李一鸣-RPA电商跨领域投递.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东交通职业技术学院",
+              "got": "广东交通职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "会计",
+              "got": "会计",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生成绩管理小程序 2024.10~2024.12",
+              "got": "学生成绩管理小程序 2024.10~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-杨文博-GEO优化跨领域投递.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东轻工职业技术学院",
+              "got": "广东轻工职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "电子商务",
+              "got": "电子商务",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生成绩管理小程序 2024.10~2024.12",
+              "got": "学生成绩管理小程序 2024.10~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-杨浩然-大数据架构跨领域投递.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州工程职业技术学院",
+              "got": "广州工程职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生成绩管理小程序 2024.10~2024.12",
+              "got": "学生成绩管理小程序 2024.10~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 7,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-梁雨桐-大数据架构跨领域投递.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东轻工职业技术学院",
+              "got": "广东轻工职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "电子商务",
+              "got": "电子商务",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生成绩管理小程序 2024.10~2024.12",
+              "got": "学生成绩管理小程序 2024.10~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-胡梓涵-大数据运维跨领域投递.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州工程职业技术学院",
+              "got": "广州工程职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "图书管理系统（课程设计） 2025.03~2025.06",
+              "got": "图书管理系统（课程设计） 2025.03~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "学生成绩管理小程序 2024.10~2024.12",
+              "got": "学生成绩管理小程序 2024.10~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 7,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-郑凯-前端投数据分析广告.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "武汉XX学院",
+              "got": "武汉XX学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "数字媒体技术",
+              "got": "数字媒体技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "电商官网与营销落地页 2025.02~2025.06",
+              "got": "电商官网与营销落地页 2025.02~2025.06",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "校园二手小程序 2024.09~2024.12",
+              "got": "校园二手小程序 2024.09~2024.12",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "数据大屏展示页 2025.07~2025.10",
+              "got": "数据大屏展示页 2025.07~2025.10",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 7,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "低-黄志强-Java后端投游戏客户端.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "长沙XX大学",
+              "got": "长沙XX大学",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件工程",
+              "got": "软件工程",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 2,
+              "got": 2,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "校园二手交易平台（毕业设计） 2025.03~2026.05",
+              "got": "校园二手交易平台（毕业设计） 2025.03~2026.05",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "图书管理系统 2024.09~2024.12",
+              "got": "图书管理系统 2024.09~2024.12",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 11,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-刘子轩-RPA开发工程师.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州XX职业技术学院",
+              "got": "广州XX职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 6,
+              "got": 6,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "报销流程自动化机器人（企业实习） 2025.11~2026.04",
+              "got": "报销流程自动化机器人（企业实习） 2025.11~2026.04",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "电商商品数据采集 2025.06~2025.09",
+              "got": "电商商品数据采集 2025.06~2025.09",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "Excel 对账脚本 2025.03~2025.05",
+              "got": "Excel 对账脚本 2025.03~2025.05",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-周世杰-RPA电商目标岗位匹配.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东轻工职业技术学院",
+              "got": "广东轻工职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "电子商务",
+              "got": "电子商务",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "自动化流程优化项目（毕业设计） 2025.09~2026.03",
+              "got": "自动化流程优化项目（毕业设计） 2025.09~2026.03",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "机器人流程分析与看板搭建 2025.03~2025.08",
+              "got": "机器人流程分析与看板搭建 2025.03~2025.08",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "办公自动化自动化实现 2024.10~2025.02",
+              "got": "办公自动化自动化实现 2024.10~2025.02",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 6,
+              "got": 6,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 9,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-林思远-RPA电商目标岗位匹配.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东交通职业技术学院",
+              "got": "广东交通职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "会计",
+              "got": "会计",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "自动化流程优化项目（毕业设计） 2025.09~2026.03",
+              "got": "自动化流程优化项目（毕业设计） 2025.09~2026.03",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "机器人流程分析与看板搭建 2025.03~2025.08",
+              "got": "机器人流程分析与看板搭建 2025.03~2025.08",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "办公自动化自动化实现 2024.10~2025.02",
+              "got": "办公自动化自动化实现 2024.10~2025.02",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 6,
+              "got": 6,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 9,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-林诗琪-GEO优化目标岗位匹配.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广东交通职业技术学院",
+              "got": "广东交通职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "会计",
+              "got": "会计",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "业务系统优化项目（毕业设计） 2025.09~2026.03",
+              "got": "业务系统优化项目（毕业设计） 2025.09~2026.03",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "日常任务分析与看板搭建 2025.03~2025.08",
+              "got": "日常任务分析与看板搭建 2025.03~2025.08",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "工作流程自动化实现 2024.10~2025.02",
+              "got": "工作流程自动化实现 2024.10~2025.02",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 6,
+              "got": 6,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-林锦程-大数据运维目标岗位匹配.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "广州工程职业技术学院",
+              "got": "广州工程职业技术学院",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "软件技术",
+              "got": "软件技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "大专",
+              "got": "大专",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2023.09",
+              "got": "2023.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "部署环境优化项目（毕业设计） 2025.09~2026.03",
+              "got": "部署环境优化项目（毕业设计） 2025.09~2026.03",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "监控告警分析与看板搭建 2025.03~2025.08",
+              "got": "监控告警分析与看板搭建 2025.03~2025.08",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "运维流程自动化实现 2024.10~2025.02",
+              "got": "运维流程自动化实现 2024.10~2025.02",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 6,
+              "got": 6,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 6,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-王一鸣-大数据运维目标岗位匹配.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "华南理工大学",
+              "got": "华南理工大学",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "计算机科学与技术",
+              "got": "计算机科学与技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "部署环境优化项目（毕业设计） 2025.09~2026.03",
+              "got": "部署环境优化项目（毕业设计） 2025.09~2026.03",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "监控告警分析与看板搭建 2025.03~2025.08",
+              "got": "监控告警分析与看板搭建 2025.03~2025.08",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "运维流程自动化实现 2024.10~2025.02",
+              "got": "运维流程自动化实现 2024.10~2025.02",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 10,
+              "got": 10,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 10,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-罗子墨-大数据架构目标岗位匹配.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "华南理工大学",
+              "got": "华南理工大学",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "计算机科学与技术",
+              "got": "计算机科学与技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "推荐模型优化项目（毕业设计） 2025.09~2026.03",
+              "got": "推荐模型优化项目（毕业设计） 2025.09~2026.03",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "算法工程分析与看板搭建 2025.03~2025.08",
+              "got": "算法工程分析与看板搭建 2025.03~2025.08",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "特征工程自动化实现 2024.10~2025.02",
+              "got": "特征工程自动化实现 2024.10~2025.02",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 10,
+              "got": 10,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 11,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "高-陈嘉铭-游戏客户端开发.pdf",
+      "items": {
+        "education": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "学校",
+              "expected": "华南XX大学",
+              "got": "华南XX大学",
+              "ok": true
+            },
+            {
+              "field": "专业",
+              "expected": "计算机科学与技术",
+              "got": "计算机科学与技术",
+              "ok": true
+            },
+            {
+              "field": "学历",
+              "expected": "本科",
+              "got": "本科",
+              "ok": true
+            },
+            {
+              "field": "入学时间",
+              "expected": "2022.09",
+              "got": "2022.09",
+              "ok": true
+            },
+            {
+              "field": "毕业时间",
+              "expected": "2026.06",
+              "got": "2026.06",
+              "ok": true
+            }
+          ]
+        },
+        "internship": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "实习月数",
+              "expected": 0,
+              "got": 0,
+              "ok": true
+            }
+          ]
+        },
+        "projects": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "项目数量",
+              "expected": 3,
+              "got": 3,
+              "ok": true
+            },
+            {
+              "field": "项目1",
+              "expected": "3D 跑酷游戏《极速回廊》（毕业设计） 2025.03~2026.05",
+              "got": "3D 跑酷游戏《极速回廊》（毕业设计） 2025.03~2026.05",
+              "ok": true
+            },
+            {
+              "field": "项目2",
+              "expected": "软件渲染器 MiniRenderer 2024.09~2025.01",
+              "got": "软件渲染器 MiniRenderer 2024.09~2025.01",
+              "ok": true
+            },
+            {
+              "field": "项目3",
+              "expected": "UE4 场景 Demo 2025.06~2025.09",
+              "got": "UE4 场景 Demo 2025.06~2025.09",
+              "ok": true
+            }
+          ]
+        },
+        "skills": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "技能条目数",
+              "expected": 4,
+              "got": 4,
+              "ok": true
+            },
+            {
+              "field": "归一化技能数",
+              "expected": ">0",
+              "got": 8,
+              "ok": true
+            }
+          ]
+        },
+        "db_fields": {
+          "ok": true,
+          "detail": [
+            {
+              "field": "落库字段齐备",
+              "expected": "11 项",
+              "got": "11 项",
+              "ok": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

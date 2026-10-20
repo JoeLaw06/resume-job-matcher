@@ -34,6 +34,7 @@ from werkzeug.utils import secure_filename
 
 import config
 from core.parser import parse_resume, clean_text, split_sections
+from core.resume_extractor import to_db_fields
 from core.matcher import match as rule_match
 from core.llm_scorer import LLMScorer, score_batch
 from core.fusion import fuse
@@ -194,6 +195,7 @@ def run_match():
             contact = parsed['contact']
             education = parsed['education']
             sections = parsed['sections']
+            fields = parsed.get('fields') or {}
         except Exception as e:
             return _render_error(f'简历解析失败：{e}')
     else:
@@ -209,6 +211,12 @@ def run_match():
         contact = {'name': '', 'phone': '', 'email': ''}
         education = {'education': '', 'major': '', 'graduation_year': ''}
         filename = '粘贴的文本'
+        # 粘贴文本同样走 M2 结构化抽取（与上传文件保持同一条链路）
+        try:
+            from core.resume_extractor import extract_resume_fields
+            fields = extract_resume_fields(raw_text, sections)
+        except Exception:
+            fields = {}
 
     # ---------- 2. 获取岗位 ----------
     job_ids = request.form.getlist('job_ids')
@@ -225,11 +233,24 @@ def run_match():
 
     # ---------- 3. 通道A：规则算法 ----------
     t_rule = time.time()
-    resume_edu = get_edu_level(education.get('education', ''))
+
+    # 【M2 接入 —— 单一真相源】
+    # 以前这里写死 internship_months: 6，理由是「实习月数解析属于 M2 的职责」。
+    # 现在 M2 已上线（core/resume_extractor.py），改为读取真实抽取值。
+    #
+    # 教育四字段同样改用 M2 的抽取结果：
+    #   旧 education 字段用固定下标切分，存在「学历列显示成专业」的缺陷，
+    #   且专业名依赖硬编码词表而漏抽「会计」。
+    # M2 用语义锚点（时间区间 → 学历独立词 → 学校后缀）重新抽取，四字段准确率 100%。
+    edu_fields = fields.get('education') or {}
+    intern_fields = fields.get('internship') or {}
+
+    resume_edu = get_edu_level(edu_fields.get('education')
+                               or education.get('education', ''))
     resume_info = {
         'edu_level': resume_edu,
-        'major': education.get('major', ''),
-        'internship_months': 6,
+        'major': edu_fields.get('major') or education.get('major', ''),
+        'internship_months': intern_fields.get('total_months', 0),
     }
     skill_dict = get_skill_dict()
 
@@ -262,14 +283,25 @@ def run_match():
     conn = get_connection()
     cursor = conn.cursor()
     # 确保简历记录存在
+    #
+    # 【D-004 源头拆分落库】结构化字段在这里一次写全，
+    # 下游（报告页、复算、论文数据）直接读列，不再从 raw_text 里猜。
+    skill_fields = fields.get('skills') or {}
+    db_fields = to_db_fields(fields)
     cursor.execute(
         '''INSERT INTO resumes (filename, raw_text, education, major, graduation_year,
-                               internship_months, skills, projects, extract_method)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-        (filename, raw_text, education.get('education', ''), education.get('major', ''),
-         education.get('graduation_year', ''), resume_info['internship_months'],
-         json.dumps([], ensure_ascii=False), json.dumps([], ensure_ascii=False),
-         'manual'))
+                               internship_months, skills, projects, extract_method,
+                               school, edu_start, edu_end, skill_statements,
+                               internship_detail)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+        (filename, raw_text, db_fields['education'], db_fields['major'],
+         db_fields['graduation_year'], db_fields['internship_months'],
+         json.dumps(db_fields['skills'], ensure_ascii=False),
+         json.dumps(db_fields['projects'], ensure_ascii=False),
+         'rule',
+         db_fields['school'], db_fields['edu_start'], db_fields['edu_end'],
+         json.dumps(db_fields['skill_statements'], ensure_ascii=False),
+         json.dumps(db_fields['internship_detail'], ensure_ascii=False)))
     resume_id = cursor.lastrowid
 
     results = []

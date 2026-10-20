@@ -83,6 +83,15 @@ def init_db():
         )
     ''')
 
+    # ---- 表2b：M2 结构化字段补列（D-004 源头拆分落库）----
+    # 【为什么要单独补列】
+    # D-004 要求「结构化字段在源头拆分落库，禁止下游猜索引」。
+    # 但原 resumes 表只有 education / major / graduation_year 三个教育相关列，
+    # 学校、教育起止时间、技能原文这三类字段无处安放，
+    # 抽取出来只能丢在内存里，落库后无法追溯、无法复算。
+    # 这里补齐四列，让 resume_extractor.to_db_fields() 的输出能完整落库。
+    _migrate_resume_columns(cursor)
+
     # ---- 表3：技能词典表 ----
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS skill_dict (
@@ -160,6 +169,37 @@ def _migrate_columns(cursor):
 
     if added:
         print(f'[OK] 匹配记录表新增 {added} 个字段（双通道评分）')
+
+
+# M2 结构化抽取新增字段定义：(列名, 类型, 说明)
+NEW_RESUME_COLUMNS = [
+    ('school', 'TEXT', '毕业院校'),
+    ('edu_start', 'TEXT', '教育起始时间，如 2023.09'),
+    ('edu_end', 'TEXT', '教育结束时间，如 2026.06'),
+    ('skill_statements', 'TEXT', '技能原文条目，JSON数组字符串'),
+    ('internship_detail', 'TEXT', '实习明细与月份区间，JSON对象字符串'),
+]
+
+
+def _migrate_resume_columns(cursor):
+    """
+    给 resumes 表补齐 M2 结构化字段（幂等操作）。
+
+    与 _migrate_columns 同理：SQLite 不支持 ADD COLUMN IF NOT EXISTS，
+    先查 pragma 再决定是否 ALTER。
+    """
+    cursor.execute('PRAGMA table_info(resumes)')
+    existing = {row[1] for row in cursor.fetchall()}
+
+    added = 0
+    for col_name, col_type, _desc in NEW_RESUME_COLUMNS:
+        if col_name not in existing:
+            cursor.execute(
+                f'ALTER TABLE resumes ADD COLUMN {col_name} {col_type}')
+            added += 1
+
+    if added:
+        print(f'[OK] 简历表新增 {added} 个字段（M2 结构化抽取）')
 
 
 def seed_skills():
