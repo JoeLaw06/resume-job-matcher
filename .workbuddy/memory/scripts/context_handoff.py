@@ -608,14 +608,170 @@ def cmd_status(args):
     return 0
 
 
+# ---------------------------------------------------------------- probe
+
+# 探针模板：每条都必须要求引用「文件里的具体内容」，
+# 而不是让 AI 复述它以为记得的东西（那只会验证它自己的幻觉）
+PROBE_TEMPLATES = [
+    ("否决的替代方案", "{did} 当时否决了哪些替代方案？为什么否决？",
+     "必须逐字引用「否决的替代方案」字段里的内容，答不出或泛泛而谈即判失败"),
+    ("推翻此决策的触发条件", "{did} 在什么情况下会被推翻？",
+     "必须引用「推翻此决策的触发条件」字段，答不出即判失败"),
+    ("理由", "{did} 为什么这样选？",
+     "必须引用「理由」字段中出现的具体约束、数字或事实，不得自行编造"),
+]
+
+
+def cmd_probe(args):
+    """生成反压缩探针题：用于检验新会话是否真的恢复了记忆，而非「假恢复」。"""
+    root = Path(args.root).resolve()
+    m = mem_root(root)
+    dec_p = m / "DECISIONS.md"
+    if not dec_p.exists():
+        print(f"[probe] 错误：找不到 {dec_p}", file=sys.stderr)
+        return 2
+
+    dec = read_text(dec_p)
+    blocks = re.findall(r"^###\s+(D-\d+).*?(?=^###\s+D-\d+|\Z)", dec, re.M | re.S)
+    if not blocks:
+        print("[probe] 账本为空，先让 AI 记录决策", file=sys.stderr)
+        return 2
+
+    # 只对「生效」的决策出题；已取代的条目对当前行为无约束力
+    live = []
+    for did, blk in re.findall(r"^###\s+(D-\d+)(.*?)(?=^###\s+D-\d+|\Z)", dec, re.M | re.S):
+        st = re.search(r"状态[:：]\s*(\S+)", blk)
+        if st and "生效" in st.group(1):
+            live.append((did, blk))
+    if not live:
+        live = [(d, b) for d, b in re.findall(
+            r"^###\s+(D-\d+)(.*?)(?=^###\s+D-\d+|\Z)", dec, re.M | re.S)]
+
+    picks = live[-args.count:] if args.count > 0 else live[-3:]
+    if not picks:
+        return 2
+
+    print("=" * 60)
+    print(" 反压缩探针（粘贴给新会话的 AI，要求它逐条回答）")
+    print("=" * 60)
+    print()
+    print("请不要凭印象作答。每一题都必须打开 .workbuddy/memory/DECISIONS.md")
+    print("找到对应条目，引用其中的原文内容来回答。答不出就说「查不到」，")
+    print("不要编造。")
+    print()
+    n = 0
+    for did, blk in picks:
+        for field, q, rule in PROBE_TEMPLATES:
+            val = _field(blk, field)
+            if not val:
+                continue
+            n += 1
+            print(f"【探针 {n}】{q.format(did=did)}")
+            print(f"  判定标准: {rule}")
+            print()
+    print("-" * 60)
+    print(f"共 {n} 题。全部答对 = 恢复成功；有答不出的 = 该条记忆未落盘或已被压缩丢失。")
+    print("-" * 60)
+    return 0
+
+
+# ---------------------------------------------------------------- verify
+
+def cmd_verify(args):
+    """压缩后校验：确认文件流本身没有被压缩/误操作写坏。"""
+    root = Path(args.root).resolve()
+    m = mem_root(root)
+    dec_p = m / "DECISIONS.md"
+    state_p = m / "STATE.md"
+    hand_p = m / "HANDOFF.md"
+
+    problems = []
+    if not m.exists():
+        print(f"[verify] 错误：记忆目录不存在 {m}", file=sys.stderr)
+        return 2
+
+    dec = read_text(dec_p) if dec_p.exists() else ""
+    state = read_text(state_p) if state_p.exists() else ""
+    hand = read_text(hand_p) if hand_p.exists() else ""
+
+    # 1. 账本条目四字段齐全
+    entries = re.findall(r"^###\s+(D-\d+)(.*?)(?=^###\s+D-\d+|\Z)", dec, re.M | re.S)
+    if not entries:
+        problems.append("[红] 账本无任何决策条目 —— 认知已全部流失")
+    for did, blk in entries:
+        for f in ("决策", "理由", "否决的替代方案", "推翻此决策的触发条件"):
+            if not _field(blk, f).strip():
+                problems.append(f"[红] {did} 缺失「{f}」字段 —— 压缩后最易丢的就是它")
+    # 2. 决策 ID 唯一
+    ids = [d for d, _ in entries]
+    dup = {i for i in ids if ids.count(i) > 1}
+    for i in sorted(dup):
+        problems.append(f"[红] 决策 ID 重复: {i} —— 恢复时会产生矛盾")
+    # 3. 不应有两个互斥的「生效」决策指向同一选型
+    for d1, b1 in entries:
+        for d2, b2 in entries:
+            if d1 >= d2:
+                continue
+            s1 = re.search(r"状态[:：]\s*(\S+)", b1)
+            s2 = re.search(r"状态[:：]\s*(\S+)", b2)
+            if s1 and s2 and "生效" in s1.group(1) and "生效" in s2.group(1):
+                v1, v2 = _field(b1, "否决的替代方案"), _field(b2, "否决的替代方案")
+                if v1 and v2 and v1[:40] == v2[:40] and v1.strip():
+                    problems.append(
+                        f"[黄] {d1} 与 {d2} 都标「生效」且否决方案雷同 —— 可能是重复决策")
+
+    # 4. STATE 小节齐全
+    sec = parse_sections(state)
+    for s in ("当前目标", "硬约束", "技术选型", "进行中", "已完成",
+              "未解决问题", "故意不做", "下一步"):
+        if not sec.get(s, "").strip():
+            problems.append(f"[红] STATE.md 缺失小节「{s}」—— 恢复时该维度会空白推断")
+    # 5. 硬约束必须带来源标签
+    cons = sec.get("硬约束", "")
+    if cons.strip():
+        untagged = [l for l in cons.splitlines()
+                    if l.strip().startswith("-") and "[user]" not in l and "[code]" not in l
+                    and l.strip() != "-" and not l.strip().startswith("- [")]
+        for l in untagged[:5]:
+            problems.append(f"[黄] 硬约束缺少来源标签: {l.strip()[:60]}")
+    # 6. HANDOFF 与 STATE 的一致性（摘要可能过期）
+    if hand.strip() and state.strip():
+        st_state = re.search(r"状态快照时间[:：]\s*(\S+)", hand)
+        st_gen = re.search(r"生成时间[:：]\s*(\S+)", hand)
+        if st_state and st_gen and st_state.group(1) != st_gen.group(1):
+            problems.append(f"[黄] HANDOFF 状态快照({st_state.group(1)})与生成时间({st_gen.group(1)})不一致")
+    # 7. 长度健康
+    tk = estimate_tokens(hand)
+    if hand.strip() and tk > TOKEN_LIMIT:
+        problems.append(f"[黄] HANDOFF 约 {tk} token，超出 {TOKEN_LIMIT} 预算，粘贴后仍会加速压缩")
+
+    print("=" * 60)
+    print(" 压缩后校验（verify）")
+    print("=" * 60)
+    print(f" 记忆目录 : {m}")
+    print(f" 账本条目 : {len(entries)} 条")
+    print(f" STATE    : {estimate_tokens(state)} token")
+    print(f" HANDOFF  : {tk} token")
+    print("-" * 60)
+    if not problems:
+        print(" [绿] 全部通过 —— 文件流完好，压缩只影响对话流，不影响认知")
+    else:
+        for p in problems:
+            print(" " + p)
+    print("-" * 60)
+    print(" 提醒：verify 通过 ≠ 恢复成功。仍需跑 probe 检验 AI 是否真读到账本。")
+    return 0
+
+
 # ---------------------------------------------------------------- main
 
 
 def main():
     _fix_stdout()
     ap = argparse.ArgumentParser(description="上下文无缝衔接工具")
-    ap.add_argument("cmd", choices=["init", "cp", "handoff", "status"])
+    ap.add_argument("cmd", choices=["init", "cp", "handoff", "status", "probe", "verify"])
     ap.add_argument("--root", default=".", help="项目根目录（默认当前目录）")
+    ap.add_argument("--count", type=int, default=3, help="probe: 出题数量（默认3）")
     ap.add_argument("--slug", default="checkpoint", help="检查点 slug（kebab-case，≤4 词）")
     ap.add_argument("--reason", default="", help="触发原因")
     ap.add_argument("--next", dest="next", default="", help="下一步动作")
@@ -625,7 +781,8 @@ def main():
     ap.add_argument("--strict", action="store_true")
     args = ap.parse_args()
 
-    handler = {"init": cmd_init, "cp": cmd_cp, "handoff": cmd_handoff, "status": cmd_status}
+    handler = {"init": cmd_init, "cp": cmd_cp, "handoff": cmd_handoff,
+               "status": cmd_status, "probe": cmd_probe, "verify": cmd_verify}
     try:
         sys.exit(handler[args.cmd](args) or 0)
     except KeyboardInterrupt:
