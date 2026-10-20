@@ -392,8 +392,8 @@ def cmd_handoff(args):
         # 决策正文常有「——」引出结论，优先取破折号后的部分
         if "——" in stmt:
             stmt = stmt.split("——", 1)[1].strip()
-        if len(stmt) > 60:
-            stmt = stmt[:60].rstrip() + "…"
+        if len(stmt) > 42:
+            stmt = stmt[:42].rstrip() + "…"
         # 标题里去掉日期与状态，只留决策号
         did = head.split("|")[0].strip()
         recent_lines.append(f"- {did}：{stmt or '（详见 DECISIONS.md）'}")
@@ -602,6 +602,23 @@ def cmd_handoff(args):
                          lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
                          out, count=1)
         trimmed.append("已定选型(保留奠基2+最新2)")
+        tok = estimate_tokens(out)
+    if tok > budget:
+        # 【再压一档】「已定选型」压到「最新 2 条」
+        # 说明：选型表在 STATE.md 里有完整副本（可回查），而「最近决策回显」
+        # 是唯一记录"最近定了什么"的地方，两者冲突时优先保回显。
+        lines = selection.splitlines()
+        if len(lines) > 4:
+            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
+            def _did(l):
+                m = re.search(r"D-(\d+)", l)
+                return int(m.group(1)) if m else -1
+            ranked = sorted([l for l in data if _did(l) > 0], key=_did)
+            keep = [l for l in data if l in ranked[-2:]] if ranked else data[:2]
+            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
+                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
+                         out, count=1)
+        trimmed.append("已定选型(仅保留最新2条)")
         tok = estimate_tokens(out)
     if tok > budget:
         # 【倒数第二刀】「最近决策回显」压到最近 1 条
