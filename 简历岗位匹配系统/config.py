@@ -10,19 +10,46 @@ config.py —— 全局配置模块（模块 M0）
 """
 
 import os
+import sys
 
 # ============ 项目路径配置 ============
-# BASE_DIR 取当前文件所在目录的上一级，也就是项目根目录
-# 用绝对路径而不是相对路径，避免在不同工作目录下启动时找不到文件
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# 【为什么要区分「开发态」与「打包态」】
+# 打包成 exe 后有两个坑：
+#   1. `__file__` 指向 PyInstaller 的临时解包目录（onefile）或
+#      exe 同级的 _internal 目录（onedir），不是 exe 所在目录——
+#      直接拿它当 BASE_DIR，资源路径就全错了。
+#   2. 数据库与上传目录是**要写**的。若 exe 装在 `C:\Program Files\`
+#      或任何只读位置，启动时建目录/建库会直接 PermissionError。
+#
+# 所以拆成三个概念：
+#   BASE_DIR        —— 读资源用（templates/static/jobs/...）
+#   WRITABLE_DIR    —— 写数据用（data/uploads），永远落在用户可写位置
+#   SEED_DATA_DIR   —— 打包时随包携带的初始数据库（首次运行时复制到可写位置）
+FROZEN = getattr(sys, 'frozen', False)   # PyInstaller 打包后为 True
 
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')      # 简历上传文件存放目录
-DATA_FOLDER = os.path.join(BASE_DIR, 'data')          # 数据库文件存放目录
+if FROZEN:
+    # 打包态：资源在 exe 同级的 _internal 目录（onedir 模式）
+    BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(sys.executable)),
+                            '_internal')
+    # 可写目录：%LOCALAPPDATA%\ResumeJobMatcher
+    _local = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
+    WRITABLE_DIR = os.path.join(_local, 'ResumeJobMatcher')
+else:
+    # 开发态：项目根目录，读写同一处
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    WRITABLE_DIR = BASE_DIR
+
 STATIC_FOLDER = os.path.join(BASE_DIR, 'static')      # 静态资源目录
 TEMPLATE_FOLDER = os.path.join(BASE_DIR, 'templates')  # 模板目录
 
 # ============ 数据库配置 ============
 # SQLite 数据库文件名。项目拷贝到任何电脑都能直接用，无需安装数据库服务
+DATA_FOLDER = os.path.join(WRITABLE_DIR, 'data')      # 数据库文件存放目录（可写）
+UPLOAD_FOLDER = os.path.join(WRITABLE_DIR, 'uploads')  # 简历上传文件存放目录（可写）
+
+# 随包携带的初始数据库位置（打包态下是只读的种子数据）
+SEED_DATA_FOLDER = os.path.join(BASE_DIR, 'data')
+
 DATABASE_PATH = os.path.join(DATA_FOLDER, 'resume_match.db')
 DATABASE_URI = 'sqlite:///' + DATABASE_PATH.replace('\\', '/')
 
@@ -34,14 +61,40 @@ API_BASE_URL = 'https://open.bigmodel.cn/api/paas/v4/'
 API_MODEL = 'glm-4-flash'
 
 # 从 config_local.py 读取真实的 Key（该文件由你创建，内容见 README）
+# 【打包态下的查找顺序】
+#   1) exe 同级目录      —— 现场想换 Key，直接改这个文件即可，不用重新打包
+#   2) 可写目录           —— 上一次运行自动复制过来的
+#   3) _internal 资源目录 —— 打包时打进去的（随包携带的默认 Key）
+# 三处都没有 → 降级为纯规则模式，功能仍可正常使用（D-001 的降级设计）
 _api_key = ''
-_local_file = os.path.join(BASE_DIR, 'config_local.py')
-if os.path.exists(_local_file):
+if FROZEN:
+    _key_candidates = [
+        os.path.join(os.path.dirname(os.path.abspath(sys.executable)),
+                     'config_local.py'),
+        os.path.join(WRITABLE_DIR, 'config_local.py'),
+        os.path.join(BASE_DIR, 'config_local.py'),
+    ]
+else:
+    _key_candidates = [os.path.join(BASE_DIR, 'config_local.py')]
+
+for _local_file in _key_candidates:
+    if not os.path.exists(_local_file):
+        continue
     try:
-        from config_local import ZHIPU_API_KEY
-        _api_key = ZHIPU_API_KEY
-    except ImportError:
-        _api_key = ''
+        # 用文件读取而非 import：打包后同名的 .py 不会成为可 import 模块
+        with open(_local_file, 'r', encoding='utf-8') as _f:
+            _content = _f.read()
+        for _line in _content.splitlines():
+            _line = _line.strip()
+            if _line.startswith('ZHIPU_API_KEY') and '=' in _line:
+                _val = _line.split('=', 1)[1].strip().strip('"\'')
+                if _val:
+                    _api_key = _val
+                    break
+    except OSError:
+        continue
+    if _api_key:
+        break
 
 # 供其他模块导入的 Key（可能为空字符串，表示未配置）
 API_KEY = _api_key

@@ -18,7 +18,38 @@ SQLite 是 Python 标准库自带的嵌入式数据库，整个数据库就是�
 import sqlite3
 import json
 import os
-from config import DATABASE_PATH, DATA_FOLDER, EDU_LEVELS
+import shutil
+from config import (DATABASE_PATH, DATA_FOLDER, EDU_LEVELS,
+                    FROZEN, SEED_DATA_FOLDER)
+
+
+def _seed_database_if_needed():
+    """
+    打包态首次运行时，把随包携带的初始数据库复制到可写目录。
+
+    【为什么需要这一步】
+    打包后 exe 所在目录（及其 _internal 子目录）可能只读
+    （装到 Program Files 就是典型情况），而运行时**必须能写**数据库
+    （匹配记录、简历记录都要落库）。
+    所以：种子库放在包里（只读），真实可写的库放在 %LOCALAPPDATA% 下。
+    首次运行时复制一份过去，之后就用可写的那份。
+
+    开发态下不做任何事（库本来就在项目目录里）。
+    """
+    if not FROZEN:
+        return
+
+    if os.path.exists(DATABASE_PATH):
+        return  # 已有可写库，直接用
+
+    os.makedirs(DATA_FOLDER, exist_ok=True)
+    seed_db = os.path.join(SEED_DATA_FOLDER, 'resume_match.db')
+    if os.path.exists(seed_db):
+        try:
+            shutil.copy2(seed_db, DATABASE_PATH)
+            print('[OK] 初始数据库已复制到可写目录')
+        except OSError as e:
+            print(f'[警告] 初始数据库复制失败（将新建空库）：{e}')
 
 
 def get_connection():
@@ -30,6 +61,8 @@ def get_connection():
     """
     # 确保数据目录存在
     os.makedirs(DATA_FOLDER, exist_ok=True)
+    # 打包态首次运行：把种子库复制到可写位置
+    _seed_database_if_needed()
 
     conn = sqlite3.connect(DATABASE_PATH)
     # 开启外键约束支持（默认关闭）
