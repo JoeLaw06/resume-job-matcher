@@ -351,3 +351,59 @@
 **推翻此决策的触发条件**：若测试集出现大量纯文字表述的实习时长（如「实习三个月」而非日期区间），需在规则层增加文字时长解析，闭区间与并集语义本身不变。
 
 ---
+### D-030 | 2026-10-20 21:50 | 状态:生效
+**决策**：M2 抽取结果通过 `core/parser.py` 的 `parse_resume()` 返回值作为**单一真相源**出口——`parse_resume()` 新增 `fields` 键，下游（`blueprints/match.py`、`tools/validate_*.py`）一律从 `fields` 取值，禁止在蓝图或工具脚本里各自重新解析简历文本。`resumes` 表相应从 11 列扩到 16 列，除结构化字段外额外保留两个「可复算」列：`skill_statements`（技能原文条目）与 `internship_detail`（实习来源 + 月份区间 + 每段明细的 JSON）。落库时 `extract_method` 由 `'manual'` 改为 `'rule'`，用于区分「人工录入」与「规则抽取」两种数据来源。
+
+**理由**：因为 D-004 要求「源头拆分、禁止下游猜索引」，若让 `blueprints/match.py` 自己去调 `extract_resume_fields()`，就出现了第二个抽取入口——而 D-027/D-028 已经两次证明「复制实现必然漂移」，同一个模块里出现两条调用路径是同类风险。放在 `parser.py` 里最自然：`parser` 本身就是「文本 → 段落 → 结构化」的完整出口，下游拿 `sections` 还是拿 `fields` 语义一致。保留 `skill_statements` 与 `internship_detail` 两列的理由是**答辩可解释性**：只有 `internship_months=3` 这个数字无法回答「这 3 个月是怎么算出来的」，而 `internship_detail` 能给出来源段落、月份区间、每段月数，答辩现场可以直接展示计算过程；`skill_statements` 则能展示「用户原文写的技能」与「归一化后的规范技能名」的对照，解释 D-003 的归一化在做什么。
+
+**否决的替代方案**：
+- 让 `blueprints/match.py` 直接调用 `extract_resume_fields()` —— 产生第二个抽取入口，绕过 `parser.py` 的统一出口，重演 D-027/D-028 的「两份实现漂移」；且粘贴文本分支与上传文件分支要各写一遍调用逻辑
+- 只落结构化字段、不存原文与明细 —— 答辩时无法解释「3 个月」的来源，也无法展示技能归一化前后对照，报告页可解释性下降
+- 保留 `extract_method='manual'` 不改 —— 数据库里无法区分数据来源，事后无法判断哪些记录是规则抽的、哪些是人录的，无法评估抽取覆盖率
+- 把 `fields` 直接塞进 `parser.py` 顶层 import —— 与 `resume_extractor` 形成循环导入（`parser` 调 `extractor`，`extractor` 需自行调 `parser.split_sections`），已用函数内延迟导入打破
+
+**影响范围**：core/parser.py、core/resume_extractor.py（`to_db_fields()`）、core/database.py（`NEW_RESUME_COLUMNS` + `_migrate_resume_columns()` 幂等迁移）、blueprints/match.py、tools/validate_extractor.py、tools/validate_scoring.py、data/resume_match.db（`resumes` 表）
+**推翻此决策的触发条件**：若 `parse_resume()` 的返回值结构需要大幅重构（例如改为 dataclass 或引入多级缓存），则「单一真相源出口」的落点随之调整，但「下游不得自行解析简历文本」这条原则不变；若答辩不需要展示实习月数的计算过程，可精简 `internship_detail` 的内容（但列本身建议保留）。
+
+### D-031 | 2026-10-20 21:50 | 状态:生效
+**决策**：**直接删除** `core/matcher.py` 的 `strict_experience` 开关，函数签名由 `_check_experience(resume_months, job_experience, skill_dict=None, strict_experience=True, hard_cap=55)` 收敛为 `_check_experience(resume_months, job_experience, skill_dict=None, hard_cap=55)`。经验判定完全由 D-025 的岗位年限档位决定，不再有第二个正交维度。**注意这与 D-025 修订后的表述有出入**——D-025 写的是「切 `strict_experience=True` 并删除该开关」，实际执行时是**不经过「切 True」这个中间态、直接删除**，因为分层口径落地后开关已无任何取值能产生不同结果。
+
+**理由**：因为 D-025 分层口径把「是否封顶」完全绑定到岗位年限档位（入门档永不阻断、初级档按实习月数分档、社招档保留严格折算），`strict_experience` 的 True/False 两个分支在新口径下**已经退化成同一份逻辑**——保留它等于保留一个恒等于 True 的死开关。更根本的理由与 D-027/D-028 同源：开关是「两份判定逻辑」的容器，每个分支各自实现一套阈值，保留就保留了两份判定，漂移只是时间问题。实测也印证了这一点：严格模式与宽松模式在规则通道的分数差异 **0/28**（失败样本原始分本就低于 55 封顶线，属「分数惰性」，非 M2 引入）。
+
+**否决的替代方案**：
+- 保留 `strict_experience` 并切到 `True` —— 制造一个恒真的死参数，误导后续读者以为还有第二种判定口径，且为将来可能的「再放宽一次」留下复制的温床
+- 保留 `strict_experience` 作为调试参数 —— 同上；调试需要时临时改代码比留一个会被误用的参数更安全
+- 把分层阈值改为 `strict_experience` 的取值（如 `strict_experience='tiered'`）—— 只是把同一个问题换了名字，参数取值空间一旦存在，各取值的行为就会各自演化
+
+**影响范围**：core/matcher.py（`_check_experience` 签名与 docstring）、blueprints/match.py、tools/validate_scoring.py（删除传参）
+**推翻此决策的触发条件**：若将来出现「同一年限档位下需按岗位类型（如国企/外企/校招）区分经验宽松度」的真实需求，则应新增一个**枚举型**分层维度（明确列出全部取值与行为，不留布尔开关），而不是把 `strict_experience` 复活。
+
+### D-032 | 2026-10-20 21:50 | 状态:生效
+**决策**：抽取准确率验证（`tools/validate_extractor.py`）以 `resumes/*.md` 源文件为 ground truth——因为 29 份 PDF 均由同名 `.md` 渲染而来，`.md` 才是简历的原始文本、PDF 是渲染结果。验证脚本解析 `.md` 的口径**必须与被验证模块 `core/resume_extractor.py` 的口径一致**（实习同时查「实习经历」小节与「项目经历」里标题含「实习 / 企业实习」的条目）。产出明细报告 `tools/extraction_report.json`（逐份逐字段），与 `tools/validation_report.json` 并列入库。
+
+**理由**：因为用 PDF 抽取结果当 ground truth 会形成自证循环（用被测模块的输出验证被测模块）。选 `.md` 是因为它是生成链路的上游真源，PDF 由 `tools/resume_renderer.py` 从它渲染，两者不一致时以 `.md` 为准。口径一致这条是本轮实际踩坑后加的：初版脚本只查「实习经历」小节，而测试集里 3 份简历的实习写在「项目经历」里（标题含「财务部实习」「企业实习」等），于是**误报 3 份实习月数不符**——排查后确认是验证脚本的口径缺失，不是抽取模块的错。这类「验证工具自身有 bug」的坑如果不记下来，下一个会话很可能反向去改正确的业务代码。
+
+**否决的替代方案**：
+- 用 PDF 解析结果作 ground truth —— 自证循环，验证结果无意义
+- 人工逐份标注 ground truth —— 29 份 × 5 维度共 145 个字段，成本过高且标注口径会与代码口径漂移，比自动解析 `.md` 更容易出错
+- 让验证脚本与抽取模块共用同一套解析函数 —— 彻底失去验证意义（测的是自己跟自己一致）
+- 保留初版「只查实习经历小节」的窄口径 —— 会持续误报，误导后续修代码的方向
+
+**影响范围**：tools/validate_extractor.py、tools/extraction_report.json
+**推翻此决策的触发条件**：若简历生成链路改变（不再由 `.md` 渲染 PDF，或 `.md` 不再是唯一真源），需改用新的 ground truth 来源；若测试集扩充到包含非程序生成的真实简历（排版格式更杂乱），`.md` 源文件将不再存在，需改用人工标注。
+
+### D-033 | 2026-10-20 21:55 | 状态:生效
+**决策**：跑本项目必须用**带 PDF 三库的解释器**，具体为 `简历岗位匹配系统/venv/Scripts/python.exe`（项目自带，答辩机首选）或 `C:/Users/ADMIN/.workbuddy/binaries/python/envs/default/Scripts/python.exe`（managed 隔离环境，本轮已按 `requirements.txt` 全量安装）。**系统 Python 3.11（`D:/Python311`）不装项目依赖**。依赖安装遵循 managed 隔离规则（venv 装在 runtime 目录内，绝不 `pip install` 全局）。`.gitignore` 的 `uploads/` 规则需同时覆盖子目录层级（`uploads/*` 与 `**/uploads/*` 并存），否则 `简历岗位匹配系统/uploads/` 下的文件会被误提交。
+
+**理由**：因为 PDF 解析是项目的硬依赖（`core/parser.py` 的三级降级需要 PyMuPDF / pdfplumber / pypdf），缺任一库会在解析简历时直接抛「三个PDF 解析库均无法提取该文件的文本内容」。本轮实测发现 managed Python 3.13 与系统 Python 3.11 **均无这些库**，只有项目 venv 有——这是接手者最容易不知道、又最容易踩的坑：换个解释器跑就报「无法提取 PDF」，但代码本身毫无问题。本轮按 `requirements.txt` 补装到 managed 隔离环境后，两套环境抽同一批 PDF 结果完全一致。另一处实测事实：pip 装包时刷出大量 `[safe-delete] trash-failed` 警告，那是 pip 清理下载缓存时回收站操作失败，**不影响安装结果**，误判为失败会导致无谓重试（重试一遍要 6 分钟）。`.gitignore` 那条是因为 `uploads/*` 只匹配根目录、不匹配子目录，本轮确实误提交了一个测试上传文件（`简历岗位匹配系统/uploads/--RPA.pdf`），已 `git rm --cached` 移出并补齐规则。
+
+**否决的替代方案**：
+- `pip install` 到系统 Python 全局 —— 污染系统环境，与 managed 隔离规则冲突，且系统 Python 版本不可控
+- 只用项目 venv、不补装其他环境 —— 单一环境可用性差，换解释器调试时无据可依；补一份 managed 环境成本低（3m52s）收益是随时能跑
+- 把 `venv/` 目录提交进 git 供他人直接用 —— venv 内含绝对路径与平台绑定产物，换机即失效；`requirements.txt` 才是可移植的解法
+- 保留 `.gitignore` 原样只靠 `git rm --cached` 手动清 —— 下次新增子目录仍会复发，必须在规则层面修
+
+**影响范围**：简历岗位匹配系统/venv（不入库）、.gitignore、requirements.txt、本地开发环境配置
+**推翻此决策的触发条件**：若答辩机上无法预装依赖、需要在现场执行 `pip install -r requirements.txt`，则必须提前确认网络可用并预置阿里云镜像源（PyMuPDF 需下载约 20MB 预编译二进制，走官方源实测 6 分钟，镜像源可显著缩短）；若项目改为纯 Markdown 输入（不处理 PDF），则 PDF 三库依赖可移除。
+
+---
