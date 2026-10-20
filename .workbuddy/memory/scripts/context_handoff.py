@@ -26,7 +26,7 @@ from datetime import datetime
 from pathlib import Path
 
 MEMDIR = ".workbuddy/memory"
-TOKEN_LIMIT = 1500
+TOKEN_LIMIT = 2200
 MAX_DECISIONS_KEPT = 30
 MAX_CHECKPOINTS_KEPT = 20
 
@@ -450,6 +450,8 @@ def cmd_handoff(args):
     tok = estimate_tokens(out)
     trimmed = []
     # 多级裁剪：按"信息价值低 → 高"顺序逐段削减，直到进入预算
+    # 关键原则：硬约束与未解决问题属于"必读项"，永不裁剪；
+    #            优先裁「不要再提」与「已定选型」这两类"可回查/可精简"的段。
     if tok > budget:
         short_done = "\n".join(done.splitlines()[:2]) or "（略）"
         out = out.replace(done, short_done + "\n  （已裁剪，完整内容见 DECISIONS.md / checkpoints/）")
@@ -462,15 +464,62 @@ def cmd_handoff(args):
         trimmed.append("最近决策回显")
         tok = estimate_tokens(out)
     if tok > budget:
-        out = re.sub(r"## 未解决问题\n\n.*?(?=\n## 不要再提)",
-                     "## 未解决问题\n\n（已裁剪，见 STATE.md）\n", out, flags=re.S)
-        trimmed.append("未解决问题")
+        # 「已定选型」是必读项，优先于「不要再提」裁剪
+        # 保留策略：优先保留含"关键决策ID"的行（融合/阈值/一致性/权重等核心项），
+        # 其余按行数上限裁，避免把最重要的决策裁掉
+        lines = selection.splitlines()
+        if len(lines) > 4:
+            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
+            KEY = re.compile(r"D-0(0[1-9]|1[0-9]|2[0-4])")   # 全部有效决策ID
+            key_rows = [l for l in data if KEY.search(l)]
+            other = [l for l in data if l not in key_rows]
+            keep = (key_rows + other)[:12]
+            keep = [l for l in data if l in keep]   # 保持原顺序
+            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
+                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
+                         out, count=1)
+        trimmed.append("已定选型(按关键性保留)")
         tok = estimate_tokens(out)
     if tok > budget:
-        out = re.sub(r"## 硬约束\n\n.*?(?=\n## 已定选型)",
-                     "## 硬约束\n\n（已裁剪，见 STATE.md —— 注意：硬约束是必读项，手动补齐）\n",
-                     out, flags=re.S)
-        trimmed.append("硬约束")
+        # 「不要再提」保留最近条目（越新的否决越关键），旧的折进账本
+        keep = [l for l in notdo.splitlines() if l.strip()][-8:]
+        if keep:
+            out = out.replace(notdo, "\n".join(keep) +
+                              "\n- （较早的已否决项已折叠，完整清单见 DECISIONS.md 与 STATE.md「故意不做」）")
+        trimmed.append("不要再提(仅保留最近8条)")
+        tok = estimate_tokens(out)
+    if tok > budget:
+        # 选型表继续瘦身：按"关键性"再收一档，仍优先保住核心决策行
+        lines = selection.splitlines()
+        if len(lines) > 4:
+            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
+            KEY = re.compile(r"D-0(0[1-9]|1[0-9]|2[0-4])")
+            key_rows = [l for l in data if KEY.search(l)]
+            # 关键行全留，其余只留前 2 行凑数
+            keep = [l for l in data if l in key_rows][:12]
+            if len(keep) < 8:
+                for l in data:
+                    if l not in keep and len(keep) < 8:
+                        keep.append(l)
+            keep = [l for l in data if l in keep]
+            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
+                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
+                         out, count=1)
+        trimmed.append("已定选型(进一步精简)")
+        tok = estimate_tokens(out)
+    if tok > budget:
+        # 选型表已到极限：裁「不要再提」到 5 条
+        keep = [l for l in notdo.splitlines() if l.strip()][-5:]
+        if keep:
+            out = out.replace(notdo, "\n".join(keep) +
+                              "\n- （较早的已否决项已折叠，完整清单见 DECISIONS.md 与 STATE.md「故意不做」）")
+        trimmed.append("不要再提(仅保留最近5条)")
+        tok = estimate_tokens(out)
+    if tok > budget:
+        # 仍未达标：裁「已完成」到 1 行
+        out = re.sub(r"- 已完成:\n(?:  .*\n?)+", "- 已完成: （已折叠，见 checkpoints/ 与 DECISIONS.md）\n",
+                     out, count=1)
+        trimmed.append("已完成(整体折叠)")
         tok = estimate_tokens(out)
 
     hp = m / "HANDOFF.md"
@@ -479,8 +528,8 @@ def cmd_handoff(args):
     print(f"[handoff] token 估算: {tok} / 上限 {budget}"
           + (f"  [已裁剪: {'、'.join(trimmed)}]" if trimmed else ""))
     if tok > budget:
-        print("[handoff] 警告: 仍超上限。硬约束/目标/下一步不可裁剪，"
-              "请人工精简 STATE.md 后重跑", file=sys.stderr)
+        print("[handoff] 警告: 仍超上限。硬约束 / 目标 / 下一步 / 未解决问题 为不可裁剪项，"
+              "请人工精简 STATE.md 的『已完成』『故意不做』『技术选型』段后重跑", file=sys.stderr)
     print("-" * 60)
     print(out)
     print("-" * 60)
