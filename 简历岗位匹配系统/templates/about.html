@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统说明 - 简历岗位匹配诊断系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ---- 本页专用样式 ---- */
+        .about-section {
+            margin-top: 18px;
+        }
+        .about-section h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+        .about-section p,
+        .about-section li {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--color-text);
+        }
+        .about-section ul {
+            padding-left: 20px;
+        }
+        .about-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .about-table th,
+        .about-table td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid #eef1f5;
+            vertical-align: top;
+        }
+        .about-table th {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <h1>系统说明</h1>
+            <p class="subtitle">设计思路 · 技术选型 · 关键取舍</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2 class="card-title">系统定位</h2>
+            <p class="card-desc">
+                本系统面向应届求职者与实习求职者，解决「简历写了什么、岗位要什么、差在哪」的问题。
+                核心不是给一个分数，而是给一份**可复算、可解释**的诊断。
+            </p>
+            <div class="about-section">
+                <h3>三步工作流</h3>
+                <ul>
+                    <li><strong>录入简历</strong>：支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析（pdfplumber → pypdf → PyMuPDF），保证 29 份测试简历 100% 可解析。</li>
+                    <li><strong>结构化抽取</strong>：纯规则抽取教育四字段、实习月数、项目与技能清单，不依赖大模型，保证结果确定可复现。</li>
+                    <li><strong>双通道诊断</strong>：规则算法通道（TF-IDF 相似度 + 技能覆盖率 + 硬性条件）与 AI 语义通道（GLM-4-Flash 四维评分）并行，加权融合后输出报告。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">技术选型与关键取舍</h2>
+            <table class="about-table">
+                <tr>
+                    <th>决策点</th>
+                    <th>选择</th>
+                    <th>理由</th>
+                </tr>
+                <tr>
+                    <td>架构</td>
+                    <td>本地 Flask 单体 + SQLite</td>
+                    <td>答辩单机演示，零部署成本；代码按功能模块分文件，便于逐模块讲解</td>
+                </tr>
+                <tr>
+                    <td>规则算法</td>
+                    <td>技能词典归一化 + TF-IDF + 硬性条件</td>
+                    <td>可解释、零成本、离线可用；技能词典把同义写法归一，避免「爬虫/Scrapy/数据采集」被当成三个技能</td>
+                </tr>
+                <tr>
+                    <td>大模型</td>
+                    <td>GLM-4-Flash，仅作可选增强</td>
+                    <td>免费、json_object 可用、temperature=0 可复现；断网或超时自动降级为纯规则评分，功能不中断</td>
+                </tr>
+                <tr>
+                    <td>结构化抽取</td>
+                    <td>纯规则，不加 LLM 兜底</td>
+                    <td>教育起止、院校这类字段是<strong>格式化</strong>的，正则 + 时间解析召回率已 100%；加 LLM 只会引入响应漂移</td>
+                </tr>
+                <tr>
+                    <td>经验门槛</td>
+                    <td>分层口径（入门 / 初级 / 社招）</td>
+                    <td>应届简历对社招岗本就不匹配，统一折算年限会让 24/28 份样本被误判封顶；分层后各档判据符合真实招聘逻辑</td>
+                </tr>
+                <tr>
+                    <td>JD 硬性条件</td>
+                    <td>取招聘截图标题区</td>
+                    <td>标题区是企业真实标注；任职要求正文里的「统招本科及以上」是行业通用描述，会误伤大专求职者</td>
+                </tr>
+                <tr>
+                    <td>依赖版本</td>
+                    <td>全部用 <code>&gt;=</code></td>
+                    <td>答辩机 Python 版本不可控，锁死版本装不上即演示失败</td>
+                </tr>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">数据说明</h2>
+            <p class="card-desc">
+                岗位数据来源于公开招聘渠道及合作企业岗位信息，经人工整理与结构化处理后形成，
+                明确标注来源，<strong>不使用爬虫批量采集</strong>（规避反爬对抗风险与数据来源合规争议）。
+            </p>
+            <div class="about-section">
+                <h3>当前规模</h3>
+                <ul>
+                    <li>真实岗位 JD：15 个文件，去重后入库 14 个岗位</li>
+                    <li>演示简历：29 份（PDF + Markdown 双份，Markdown 为 ground truth）</li>
+                    <li>技能词典：104 条规范名，覆盖编程语言、数据库、大数据、运维、前端、RPA 等方向</li>
+                    <li>带人工档位标注的验证样本：28 份</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">效果验证</h2>
+            <p class="card-desc">
+                用 28 份带人工标注（高 / 中 / 低）的简历做量化验证，
+                比较系统得分与人工标注的秩相关与档位一致率。
+            </p>
+            <table class="about-table">
+                <tr>
+                    <th>指标</th>
+                    <th>规则算法通道</th>
+                    <th>AI 语义通道</th>
+                    <th>双通道融合</th>
+                </tr>
+                <tr>
+                    <td>Spearman 秩相关系数</td>
+                    <td>0.8451</td>
+                    <td>0.8834</td>
+                    <td><strong>0.9153</strong></td>
+                </tr>
+                <tr>
+                    <td>档位准确率</td>
+                    <td>17.9%</td>
+                    <td>64.3%</td>
+                    <td><strong>92.9%</strong></td>
+                </tr>
+            </table>
+            <div class="about-section">
+                <p>
+                    融合通道同时超过两条单独通道——这正是双通道设计的量化依据：
+                    规则通道擅长客观事实（技能命中、硬性条件），语义通道擅长同义理解，
+                    二者互补。
+                </p>
+            </div>
+        </section>
+
+        <div style="display:flex; gap:10px; margin-top:18px;">
+            <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
+            <a href="{{ url_for('job_bp.job_list') }}" class="btn btn-primary">查看岗位库</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
+    </footer>
+</body>
+</html>

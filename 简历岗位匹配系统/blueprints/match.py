@@ -30,10 +30,10 @@ import warnings
 warnings.filterwarnings('ignore')
 
 from flask import Blueprint, render_template, request, session, flash, redirect, url_for
-from werkzeug.utils import secure_filename
 
 import config
-from core.parser import parse_resume, clean_text, split_sections
+from core.parser import (parse_resume, clean_text, split_sections,
+                         safe_upload_name, ALLOWED_EXT)
 from core.resume_extractor import to_db_fields
 from core.matcher import match as rule_match
 from core.llm_scorer import LLMScorer, score_batch
@@ -237,7 +237,15 @@ def run_match():
 
     file = request.files.get('resume_file')
     if file and file.filename:
-        safe_name = secure_filename(file.filename) or 'resume.pdf'
+        # safe_upload_name：防路径穿越 + 保留扩展名
+        # 【为什么不能直接用 secure_filename(file.filename)】
+        # 中文文件名会被它整段清掉（'周世杰.pdf' -> 'pdf'），
+        # 落盘后没有扩展名 → parser 按扩展名分发 → 报「不支持的文件格式」。
+        # 纯中文名在答辩现场极常见，必须能正常上传。
+        safe_name, ext = safe_upload_name(file.filename)
+        if ext not in ALLOWED_EXT:
+            return _render_error(
+                f'不支持的文件格式「{ext or "未知"}」，仅支持 PDF / Word / TXT')
         save_path = os.path.join(config.UPLOAD_FOLDER, safe_name)
         file.save(save_path)
         filename = safe_name

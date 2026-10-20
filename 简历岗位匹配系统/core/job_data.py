@@ -636,6 +636,7 @@ if __name__ == '__main__':
 
     print('\n--- 岗位列表 ---')
     for j in list_jobs():
-        skills = json.loads(j['skills_required']) if j['skills_required'] else []
+        # list_jobs 已把技能字段还原成列表，直接取用
+        skills = j['skills_required'] or []
         print(f'[{j["category"]}] {j["position"]} | {j["education"]} | '
               f'{j["experience"]} | 技能: {", ".join(skills[:6])}')

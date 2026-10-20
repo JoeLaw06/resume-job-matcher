@@ -26,18 +26,16 @@ M1 需要的是「检视解析结果」的能力——这是两件不同的事�
 import os
 
 from flask import Blueprint, request, render_template
-from werkzeug.utils import secure_filename
 
 import config
-from core.parser import parse_resume, clean_text, split_sections
+from core.parser import (parse_resume, clean_text, split_sections,
+                         safe_upload_name, ALLOWED_EXT)
 
 bp = Blueprint('resume_bp', __name__)
 
-
-# 允许上传的扩展名白名单
-# 【为什么要白名单而不是黑名单】黑名单要枚举所有危险类型，永远枚举不全；
-# 白名单只放行确知安全的 3 种，漏掉的风险面积为 0。
-ALLOWED_EXT = {'.pdf', '.docx', '.txt'}
+# 允许上传的扩展名白名单定义在 core/parser.py（safe_upload_name 旁边），
+# 两个上传入口（M1 简历录入 / M4-M5 匹配）共用同一份，
+# 避免「一边放行 .exe 一边拒绝」这种不一致（D-027/D-028 的教训）。
 
 # 分段结果的中文显示名（parser.py 的 SECTION_KEYWORDS 就是这几个）
 SECTION_LABELS = {
@@ -141,12 +139,14 @@ def upload():
     if file and file.filename:
         # ---------- 情况 1：上传了文件 ----------
         orig_name = file.filename
-        # secure_filename：防路径穿越。中文会被保留，特殊字符被替换
-        safe_name = secure_filename(orig_name)
+        # safe_upload_name：防路径穿越 + 保留扩展名
+        # 【为什么不能直接用 secure_filename(orig_name)】
+        # 中文文件名会被它整段清掉（'周世杰.pdf' -> 'pdf'），扩展名就没了，
+        # 落盘后解析器按扩展名分发认不出格式，直接报「不支持的文件格式」。
+        safe_name, ext = safe_upload_name(orig_name)
         if not safe_name:
             error = '文件名不合法，请重新命名后上传'
         else:
-            ext = os.path.splitext(safe_name)[1].lower()
             if ext not in ALLOWED_EXT:
                 error = (f'不支持的文件格式「{ext or "未知"}」，'
                          f'仅支持 PDF / Word / TXT 三种格式')

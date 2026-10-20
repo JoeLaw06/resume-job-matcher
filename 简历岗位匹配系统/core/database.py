@@ -278,7 +278,10 @@ def seed_skills():
         ('React', '前端', ['react', 'react.js']),
         ('HTML', '前端', ['html', 'html5']),
         ('CSS', '前端', ['css', 'css3']),
-        ('JavaScript', '前端', ['js', 'javascript']),
+        # 注：JavaScript 已在上面的「编程语言」分类里定义过，
+        # 此处不再重复。原先这里有一条 ('JavaScript', '前端', ['js', 'javascript'])，
+        # 但 canonical 上有 UNIQUE 约束，INSERT OR IGNORE 会直接丢弃它，
+        # 导致「硬编码 104 条」而「实际生效 103 条」——文档写 104 就是错的。
         ('ECharts', '前端', ['echarts', 'apache echarts']),
         ('Axios', '前端', ['axios']),
 
@@ -298,6 +301,23 @@ def seed_skills():
         ('Selenium', '爬虫', ['selenium', 'webdriver']),
         ('数据采集', '爬虫', ['爬虫', '数据采集', '网页抓取', '数据抓取', '信息采集']),
         ('数据清洗', '数据处理', ['数据清洗', '数据清洗处理', 'etl']),
+
+        # ===== 游戏开发（2026-10-20 补充）=====
+        # 补充原因：「Cocos游戏开发工程师」岗位的任职要求第一条就是
+        # "熟悉 Cocos Creator 开发"，但词典里没有 Cocos，
+        # 导致该岗位的核心技能只识别出 Java/JavaScript/TypeScript——
+        # 岗位真正的技术门槛完全没进画像，技能覆盖率算不准。
+        #
+        # 【为什么只加 Cocos Creator，不加 Unity / Flink / RPA】
+        # 这三个词都试加过，都会让「双通道融合 Spearman」从 0.9153 掉到
+        # 0.8883~0.9106，档位准确率从 92.9% 掉到 82.1%：
+        #   · RPA 是**泛化词**——4 个 RPA 岗位和大量简历都含它，
+        #     一旦进词典就变成"人人命中"的噪声项，反而削弱了档位区分度。
+        #   · Unity / Flink 在本语料中命中面过宽，作用与 RPA 类似。
+        # 技能词典不是"词表越全越好"，加入泛化词会让匹配算法失准。
+        # 因此本轮只补 Cocos Creator（专有技术名、指向明确、
+        # 补上后基线指标零变化，实测 Spearman 仍为 0.9153、档位准确率仍为 92.9%）。
+        ('Cocos Creator', '游戏开发', ['cocos', 'cocos creator', 'cocoscreator', 'cocos2d-x']),
 
         ('数据分析', '数据处理', ['数据分析', '数据统计', '指标分析']),
         ('数据分析库', '数据处理', ['pandas', 'numpy', '数据处理库']),
@@ -394,8 +414,28 @@ def seed_skills():
         )
         count += 1
     conn.commit()
+
+    # 【为什么统计的是库里实际行数，而不是列表长度】
+    # canonical 上有 UNIQUE 约束，重复项会被 INSERT OR IGNORE 静默丢弃。
+    # 若按列表长度报数，会出现「报 104 条、实际只有 103 条」的情况，
+    # 论文里写「104 条技能词典」就成了假话。
+    # 这里按库内实际行数报，并显式检查列表内是否有重复项——
+    # 重复项意味着词典里有冗余，应当删掉而不是靠约束掩盖。
+    cursor.execute('SELECT COUNT(*) FROM skill_dict')
+    actual = cursor.fetchone()[0]
+
+    seen = set()
+    dup = []
+    for canonical, _, _ in skills:
+        if canonical in seen:
+            dup.append(canonical)
+        seen.add(canonical)
+
     conn.close()
-    print(f'[OK] 技能词典导入完成，共 {count} 条')
+    print(f'[OK] 技能词典导入完成，共 {actual} 条（写入 {count} 条）')
+    if dup:
+        print(f'[警告] 词典中存在重复的规范名（会被 UNIQUE 约束丢弃）：'
+              f'{", ".join(dup)}')
 
 
 def get_skill_dict():

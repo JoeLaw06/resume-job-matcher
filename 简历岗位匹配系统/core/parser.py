@@ -34,6 +34,53 @@ core/parser.py —— 简历文本解析模块（M1）
 
 import re
 import io
+import os
+
+from werkzeug.utils import secure_filename
+
+
+# ============ 上传文件名处理（两个上传入口共用）============
+# 允许的扩展名（白名单，防上传可执行文件落到 uploads 目录）
+ALLOWED_EXT = {'.pdf', '.docx', '.txt'}
+
+
+def safe_upload_name(original_name, default_stem='resume'):
+    """
+    把用户上传的原始文件名转成「可安全落盘」的文件名，同时**保留扩展名**。
+
+    【为什么要专门写这个函数】
+    `secure_filename()` 是防路径穿越的标准做法，但它的副作用是：
+    文件名里的非 ASCII 字符会被整段替换掉，实测
+        secure_filename('周世杰.pdf')          -> 'pdf'      ← 扩展名都没了
+        secure_filename('简历.pdf')            -> 'pdf'      ← 同上
+        secure_filename('中-周雨桐-Cocos.pdf') -> '--Cocos.pdf'  ← 扩展名在但主体乱
+    后果是：用户上传一份中文命名的简历（真实场景极常见），
+    落盘后文件没有扩展名 → 按扩展名分发的解析器认不出格式 → 直接报错
+    「不支持的文件格式」。这是**功能性 bug**，不是显示问题。
+
+    正确做法：扩展名从**原始文件名**取（它是用户给的、可信的格式声明），
+    主体部分用 secure_filename 清洗，两者拼起来。
+      - 主体：secure_filename 处理，杜绝 ../../ 之类的路径穿越
+      - 扩展名：只允许白名单内的三种，其余一律拒绝
+      - 主体被清洗空了（纯中文名）→ 用 default_stem 兜底，保证还能落盘
+
+    返回 (safe_name, ext)。ext 不在白名单时 ext 仍返回原值，
+    由调用方决定如何报错。
+    """
+    original_name = original_name or ''
+    ext = os.path.splitext(original_name)[1].lower()
+
+    # 只保留扩展名中的字母数字，杜绝 '..' 之类的构造
+    clean_ext = ''.join(ch for ch in ext if ch.isalnum() or ch == '.')
+    if clean_ext and not clean_ext.startswith('.'):
+        clean_ext = '.' + clean_ext
+
+    stem = secure_filename(os.path.splitext(original_name)[0])
+    # secure_filename 会把 '_' 之类也清掉，空串说明主体全是非 ASCII 字符
+    if not stem or stem.strip('._-') == '':
+        stem = default_stem
+
+    return f'{stem}{clean_ext}', clean_ext.lower()
 
 # ============ 分段关键词表 ============
 # 每类小标题有多个同义写法，因为不同人写的标题不一样。

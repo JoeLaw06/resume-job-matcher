@@ -6,7 +6,7 @@
     "高": 8
   },
   "spearman": {
-    "rule": 0.8544,
+    "rule": 0.8451,
     "llm": 0.8834,
     "final": 0.9153
   },
@@ -23,7 +23,7 @@
       "count": 8
     },
     "中": {
-      "rule": 46.97,
+      "rule": 47.05,
       "llm": 72.11,
       "final": 65.22,
       "count": 9
@@ -40,17 +40,17 @@
       "file": "中-周雨桐-Cocos游戏开发.pdf",
       "human_level": "中",
       "job": "Cocos游戏开发工程师",
-      "rule_score": 75.11,
+      "rule_score": 75.78,
       "llm_score": 80,
       "final_score": 75.8,
       "rule_level": "中",
       "llm_level": "高",
       "final_level": "中",
       "consistency": "略有差异",
-      "matched_skills": 3,
+      "matched_skills": 4,
       "missing_skills": 0,
       "_rule_dims": {
-        "skill_score": 33.4,
+        "skill_score": 33.5,
         "experience_score": 0.2,
         "education_score": 15.0,
         "understanding_score": 0.0
@@ -61,7 +61,7 @@
         "education_score": 15,
         "understanding_score": 10
       },
-      "rule_tfidf_pct": 17.03,
+      "rule_tfidf_pct": 19.26,
       "rule_skill_pct": 100.0,
       "rule_edu_pct": 1.0,
       "rule_kw_pct": 0.8667
