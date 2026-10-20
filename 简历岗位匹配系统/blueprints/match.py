@@ -48,8 +48,19 @@ bp = Blueprint('match_bp', __name__)
 _PROFILE_CACHE = {}
 
 
-def get_profile(job_position, job_text=None):
-    """获取岗位画像，带缓存。"""
+def get_profile(job_position, job_text=None, jd_file=None):
+    """
+    获取岗位画像，带缓存。
+
+    【为什么多一个 jd_file 参数】
+    JD 文件名与文件内的「岗位名称：」不一定一致：
+        文件 JD-数据分析师（仓储运营）.txt  →  岗位名「数据分析师（仓储运营方向）」
+        文件 JD-飞书RPA开发助理.txt        →  岗位名「飞书/RPA开发助理」（还含斜杠）
+    以前按 `JD-{岗位名}.txt` 拼路径，这 4 个岗位找不到文件，
+    匹配页直接报「岗位画像解析失败」——岗位在库里却选不了。
+    现在源文件名在入库时记进 jobs.jd_file 列（见 core/database.py），
+    按它反查即可，不再靠猜（D-004 的同一思路：源头记录，不让下游猜）。
+    """
     if job_position in _PROFILE_CACHE:
         return _PROFILE_CACHE[job_position]
 
@@ -68,13 +79,53 @@ def get_profile(job_position, job_text=None):
             except OSError:
                 pass
     else:
-        job_file = os.path.join(config.BASE_DIR, 'jobs', f'JD-{job_position}.txt')
-        if os.path.exists(job_file):
+        job_file = _resolve_jd_file(job_position, jd_file)
+        if job_file:
             profile = analyze_jd_file(job_file)
 
     if profile:
         _PROFILE_CACHE[job_position] = profile
     return profile
+
+
+def _resolve_jd_file(job_position, jd_file=None):
+    """
+    定位岗位对应的 JD 源文件路径，返回 None 表示找不到。
+
+    优先用入库时记录的 jd_file；没有记录时回退到按岗位名拼路径
+    （兼容旧数据与手工构造的岗位）。
+    """
+    jobs_dir = os.path.join(config.BASE_DIR, 'jobs')
+
+    if jd_file:
+        path = os.path.join(jobs_dir, jd_file)
+        if os.path.exists(path):
+            return path
+
+    # 回退：按 `JD-{岗位名}.txt` 拼路径
+    fallback = os.path.join(jobs_dir, f'JD-{job_position}.txt')
+    if os.path.exists(fallback):
+        return fallback
+
+    # 再回退：在目录里按岗位名扫描一次（岗位名与文件名不完全一致时兜底）
+    try:
+        for name in sorted(os.listdir(jobs_dir)):
+            if not name.endswith('.txt'):
+                continue
+            path = os.path.join(jobs_dir, name)
+            try:
+                with open(path, 'r', encoding='utf-8') as f:
+                    first = f.readline().strip()
+            except OSError:
+                continue
+            if first.startswith('岗位名称'):
+                pos = first.split('：', 1)[-1].split(':', 1)[-1].strip()
+                if pos == job_position:
+                    return path
+    except OSError:
+        pass
+
+    return None
 
 
 def _load_jobs_for_match(job_ids):
@@ -91,7 +142,7 @@ def _load_jobs_for_match(job_ids):
             errors.append(f'岗位 ID {jid} 不存在')
             continue
 
-        profile = get_profile(job['position'])
+        profile = get_profile(job['position'], jd_file=job.get('jd_file'))
         if not profile:
             errors.append(f'岗位「{job["position"]}」画像解析失败')
             continue
@@ -103,6 +154,7 @@ def _load_jobs_for_match(job_ids):
             'text': job_text,
             'skills': profile['effective_core'],
             'keywords': profile['duty_keywords'],
+            # 学历/经验取自岗位画像（与岗位库页同源，见 job_data.resolve_*）
             'education': profile['education'],
             'experience': profile['experience'],
             'category': profile['category'],

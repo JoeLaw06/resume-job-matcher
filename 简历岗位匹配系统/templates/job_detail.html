@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ job.position }} - 岗位详情 - 简历岗位匹配诊断系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ---- 本页专用样式 ---- */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .detail-item {
+            background: #ffffff;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 10px 12px;
+        }
+        .detail-label {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+        .detail-value.empty { color: #94a3b8; font-weight: 400; }
+
+        .jd-body {
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--color-text);
+            white-space: pre-wrap;      /* 保留 JD 原文换行 */
+            word-break: break-word;
+            background: #fbfcfe;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-top: 10px;
+            max-height: 560px;
+            overflow-y: auto;
+        }
+        .section-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin: 20px 0 6px;
+        }
+        .source-note {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-top: 12px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <h1>{{ job.position }}</h1>
+            <p class="subtitle">岗位详情 · 硬性条件与技能要求</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2 class="card-title">岗位基本信息</h2>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">岗位名称</div>
+                    <div class="detail-value">{{ job.position }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">岗位类别</div>
+                    <div class="detail-value">{{ job.category or '其他' }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">工作城市</div>
+                    <div class="detail-value {{ 'empty' if not job.city }}">{{ job.city or '不限' }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">薪资区间</div>
+                    <div class="detail-value {{ 'empty' if not job.salary_min }}">
+                        {% if job.salary_min and job.salary_max %}
+                        {{ job.salary_min // 1000 }}-{{ job.salary_max // 1000 }}K
+                        {% else %}面议{% endif %}
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">学历要求（硬性）</div>
+                    <div class="detail-value">{{ job.education or '不限' }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">经验要求（硬性）</div>
+                    <div class="detail-value">{{ job.experience or '不限' }}</div>
+                </div>
+            </div>
+            <p class="source-note">
+                学历与经验取自 JD 标题区的企业硬性标注（招聘截图原样导入）。
+                若标题区未标注，才回退到任职要求正文推断——正文里的"统招本科及以上"
+                一类表述属行业通用描述，不代表该岗位的实际门槛。
+            </p>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">技能要求</h2>
+            <p class="card-desc">
+                以下技能已通过技能词典做同义词归一化，是技能覆盖率计算的分母。
+            </p>
+            <div style="margin-top:10px;">
+                {% for s in (job.skills_required or []) %}
+                <span class="tag tag-hit">{{ s }}</span>
+                {% else %}
+                <span style="color:var(--color-text-muted)">该岗位未识别到词典内技能</span>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">完整 JD 原文</h2>
+            <div class="jd-body">{{ job.description }}</div>
+            <p class="source-note">数据来源：{{ job.source }}{% if job.jd_file %} · 源文件 {{ job.jd_file }}{% endif %}</p>
+        </section>
+
+        <div style="display:flex; gap:10px; margin-top:18px;">
+            <a href="{{ url_for('job_bp.job_list') }}" class="btn btn-secondary">返回岗位库</a>
+            <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">用此岗位去匹配</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
+    </footer>
+</body>
+</html>

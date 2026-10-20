@@ -35,6 +35,7 @@ _BLUEPRINT_TO_MODULE = {
     'main_bp': 'M0',
     'resume_bp': 'M1',
     'match_bp': 'M4/M5/M6',
+    'job_bp': 'M3',
 }
 
 

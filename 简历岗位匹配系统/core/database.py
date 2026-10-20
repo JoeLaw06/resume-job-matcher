@@ -62,9 +62,13 @@ def init_db():
             skills_optional TEXT,               -- 加分技能，JSON数组字符串
             description TEXT,                   -- 岗位描述（完整JD文本）
             source TEXT,                        -- 数据来源
+            jd_file TEXT,                       -- 源 JD 文件名（岗位名≠文件名时靠它反查）
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+
+    # ---- 表1b：岗位表补列 ----
+    _migrate_job_columns(cursor)
 
     # ---- 表2：简历表 ----
     cursor.execute('''
@@ -179,6 +183,37 @@ NEW_RESUME_COLUMNS = [
     ('skill_statements', 'TEXT', '技能原文条目，JSON数组字符串'),
     ('internship_detail', 'TEXT', '实习明细与月份区间，JSON对象字符串'),
 ]
+
+
+# 岗位表补列定义：(列名, 类型, 说明)
+NEW_JOB_COLUMNS = [
+    ('jd_file', 'TEXT', '源 JD 文件名，用于反查原始文件'),
+]
+
+
+def _migrate_job_columns(cursor):
+    """
+    给 jobs 表补齐字段（幂等操作）。
+
+    【为什么要 jd_file 列】
+    JD 文件名与文件内「岗位名称：」不一定一致：
+      文件 JD-数据分析师（仓储运营）.txt  →  岗位名「数据分析师（仓储运营方向）」
+      文件 JD-飞书RPA开发助理.txt        →  岗位名「飞书/RPA开发助理」（还含斜杠）
+    下游若按 `JD-{岗位名}.txt` 拼路径，这 4 个岗位会找不到文件，
+    匹配页直接报「岗位画像解析失败」。
+    与其让下游猜文件名，不如在源头把源文件名记下来（D-004 的同一思路）。
+    """
+    cursor.execute('PRAGMA table_info(jobs)')
+    existing = {row[1] for row in cursor.fetchall()}
+
+    added = 0
+    for col_name, col_type, _desc in NEW_JOB_COLUMNS:
+        if col_name not in existing:
+            cursor.execute(f'ALTER TABLE jobs ADD COLUMN {col_name} {col_type}')
+            added += 1
+
+    if added:
+        print(f'[OK] 岗位表新增 {added} 个字段')
 
 
 def _migrate_resume_columns(cursor):

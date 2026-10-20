@@ -7,3 +7,5 @@
 | 2026-10-20 19:43 | dual-channel-scoring-module | 换会话交接：双通道评分模块 S1-S6 全部完成并实测通过，量化验证 28 份带人工标注简历，融合通道 Spearman 0.9153、档位准确率 92.9%，同时超过规则(0.8519/17.9%)与纯LLM(0.8834/64.3%)两条单通道 | 实现 M2 简历结构化抽取模块 core/resume_extractor.py，从简历文本解析实习起止时间换算月数、补齐教育四字段结构化、切回 strict_experience=True 后重跑验证 |
 | 2026-10-20 21:54 | m1-m2-done-await | 换会话交接：M1 交付层 + M2 全链路完成，验收中 | M3 岗位库页 blueprints/job.py |
 | 2026-10-20 21:57 | m1-m2-accepted-m3 | 换会话交接：M1 交付层与 M2 均已完成并验收，阻塞解除，下一步 M3 岗位库页 | M3 岗位库页 blueprints/job.py |
+| 2026-10-20 22:36 | m1-m2-accepted-m3 | 换会话交接：M1/M2 完成并验收，M3 前置就绪，下一步 M3 岗位库页 | M3 岗位库页 blueprints/job.py（job_data.py 解析器与 jd_file 列已就绪） |
+| 2026-10-20 22:37 | all-modules-done-report | 换会话交接：M0~M6 全部完成，下一步报告页展示实习明细 + 论文正文 | templates/report.html 展示 internship_detail 明细（D-030） |

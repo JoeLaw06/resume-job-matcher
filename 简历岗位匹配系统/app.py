@@ -82,6 +82,13 @@ init_all()
 app = create_app()
 
 if __name__ == '__main__':
+    # 命令行参数：--debug 开启调试模式（默认关闭，理由见下方注释）
+    import argparse
+    parser = argparse.ArgumentParser(description='简历岗位匹配诊断系统')
+    parser.add_argument('--debug', action='store_true',
+                        help='开启调试模式（会启用热重载，代码改动后自动重启）')
+    args = parser.parse_args()
+
     print('\n' + '=' * 50)
     print('  简历岗位匹配诊断系统')
     print('  访问地址: http://127.0.0.1:5000')
@@ -90,6 +97,20 @@ if __name__ == '__main__':
     else:
         print('  大模型 API: 未配置，将使用规则抽取模式（功能仍可用）')
         print('  配置方法：同目录新建 config_local.py，写入 ZHIPU_API_KEY = "你的Key"')
+    if args.debug:
+        print('  调试模式：已开启（热重载已启用，代码改动会自动重启服务）')
     print('  按 Ctrl+C 停止服务')
     print('=' * 50 + '\n')
-    app.run(debug=True, host='127.0.0.1', port=5000)
+    # 【为什么 debug 默认改成 False】
+    # debug=True 会开启 Werkzeug 的文件监视自动重载：任何 .py 文件被写入时，
+    # 服务会立刻重启去加载它。问题在于**重载发生在写入完成之前**——
+    # 实测在开发过程中外部改动 core/database.py 时，服务热重载到了
+    # 「函数还没定义完」的中间态，直接崩在
+    # `NameError: name '_migrate_job_columns' is not defined`，
+    # 整个应用起不来。
+    #
+    # 本项目是单机答辩演示，代码改动后手动重启即可，
+    # 不需要热重载。故默认关闭 debug；确需调试时用 --debug 参数开启。
+    # （Flask 3 改用 app.debug 而不是传 debug= 给 run()）
+    app.debug = args.debug
+    app.run(host='127.0.0.1', port=5000, debug=args.debug)

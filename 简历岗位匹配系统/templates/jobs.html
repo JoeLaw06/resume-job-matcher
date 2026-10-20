@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位库 - 简历岗位匹配诊断系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ---- 本页专用样式 ----
+           只用 <style> 内联，不去改 static/css/style.css：
+           避免为单个页面污染全局样式表。
+        */
+        .filter-form {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .filter-form .form-group {
+            margin-bottom: 0;
+            min-width: 160px;
+        }
+        .filter-form .form-group.grow { flex: 1; min-width: 220px; }
+
+        .job-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+        .job-table th {
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--color-text-muted);
+            padding: 8px 10px;
+            border-bottom: 2px solid var(--color-border);
+            white-space: nowrap;
+        }
+        .job-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eef1f5;
+            vertical-align: top;
+        }
+        .job-table tr:hover td { background: #f8fafc; }
+
+        .job-link {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .job-link:hover { text-decoration: underline; }
+
+        .cat-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            background: #eaf0f8;
+            color: var(--color-primary);
+            white-space: nowrap;
+        }
+
+        .skill-cell { max-width: 320px; }
+        .skill-cell .tag { margin: 2px 4px 2px 0; }
+
+        .empty-hint {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-muted);
+            font-size: 14px;
+        }
+        .result-count {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <h1>岗位库</h1>
+            <p class="subtitle">{{ total }} 个真实招聘岗位 · 可按类别与关键词检索</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2 class="card-title">筛选条件</h2>
+            <form method="get" action="{{ url_for('job_bp.job_list') }}" class="filter-form">
+                <div class="form-group">
+                    <label class="form-label" for="category">岗位类别</label>
+                    <select name="category" id="category" class="form-select">
+                        <option value="">全部类别</option>
+                        {% for cat, cnt in categories.items() %}
+                        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>
+                            {{ cat }}（{{ cnt }}）
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group grow">
+                    <label class="form-label" for="keyword">关键词</label>
+                    <input type="text" name="keyword" id="keyword" class="form-input"
+                           value="{{ keyword }}" placeholder="搜索岗位名称、技能或 JD 正文，如 Python、RPA">
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">筛选</button>
+                </div>
+                {% if selected_category or keyword %}
+                <div class="form-group">
+                    <a href="{{ url_for('job_bp.job_list') }}" class="btn btn-secondary">重置</a>
+                </div>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">岗位列表</h2>
+            <p class="card-desc">
+                学历与经验取自 JD 标题区的企业硬性标注（招聘截图原样导入），
+                技能清单已用技能词典做同义词归一化，可直接用于匹配计算。
+            </p>
+            <p class="result-count">共 {{ jobs|length }} 个岗位{% if selected_category or keyword %}（已筛选，全部 {{ total }} 个）{% endif %}</p>
+
+            {% if jobs %}
+            <table class="job-table">
+                <thead>
+                    <tr>
+                        <th>岗位名称</th>
+                        <th>类别</th>
+                        <th>城市</th>
+                        <th>薪资</th>
+                        <th>学历要求</th>
+                        <th>经验要求</th>
+                        <th>技能要求</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in jobs %}
+                    <tr>
+                        <td>
+                            <a class="job-link" href="{{ url_for('job_bp.job_detail', job_id=j.id) }}">{{ j.position }}</a>
+                        </td>
+                        <td><span class="cat-badge">{{ j.category or '其他' }}</span></td>
+                        <td>{{ j.city or '不限' }}</td>
+                        <td>
+                            {% if j.salary_min and j.salary_max %}
+                            {{ j.salary_min // 1000 }}-{{ j.salary_max // 1000 }}K
+                            {% else %}面议{% endif %}
+                        </td>
+                        <td>{{ j.education or '不限' }}</td>
+                        <td>{{ j.experience or '不限' }}</td>
+                        <td class="skill-cell">
+                            {% for s in (j.skills_required or [])[:8] %}
+                            <span class="tag tag-hit">{{ s }}</span>
+                            {% else %}
+                            <span style="color:var(--color-text-muted)">未识别</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-hint">
+                没有符合条件的岗位。<br>
+                试试清空关键词，或换一个类别。
+            </div>
+            {% endif %}
+        </section>
+
+        <div class="btn-group" style="display:flex; gap:10px; margin-top:18px;">
+            <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
+            <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">去匹配诊断</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
+    </footer>
+</body>
+</html>

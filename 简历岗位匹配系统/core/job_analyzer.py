@@ -28,15 +28,22 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core.database import get_skill_dict
-from core.job_data import _detect_category, _detect_education, _detect_experience
 
-# ============ 章节切分关键词 ============
-# JD 常见章节标题。按出现顺序切分文本。
-_SECTION_PATTERNS = [
-    ('duty', ['岗位职责', '工作内容', '岗位描述', '职位描述', '工作职责', '主要职责']),
-    ('requirement', ['任职要求', '岗位要求', '任职资格', '应聘条件', '能力要求', '任职条件']),
-    ('bonus', ['加分项', '优先条件', '加分条件', '优先录用', '具备以下条件优先']),
-]
+# 【为什么要从 job_data 复用，而不是各写一份】
+# job_data.py 是 JD 文本解析的基础层（切章节 / 读标题区 / 判学历经验），
+# 本模块只在其之上做"画像"（技能集合、业务关键词）。
+# 学历与经验必须两处一致：岗位库页展示的大专，
+# 匹配引擎就不能按本科判——否则同一岗位在两个页面自相矛盾。
+# 复制实现的教训见 D-027 / D-028。
+from core.job_data import (
+    _detect_category,
+    _detect_education,
+    _detect_experience,
+    split_sections,
+    parse_header,
+    resolve_education,
+    resolve_experience,
+)
 
 # 技能词典（延迟加载）
 _SKILL_DICT = {}
@@ -47,42 +54,6 @@ def _load_skill_dict():
     if not _SKILL_DICT:
         _SKILL_DICT = get_skill_dict()
     return _SKILL_DICT
-
-
-def split_sections(text):
-    """
-    把 JD 文本切分成职责 / 要求 / 加分项三段。
-
-    思路：找到各章节标题首次出现的位置，按位置切片。
-    没找到的章节返回空字符串。
-    """
-    positions = {}   # {类型: 起始位置}
-
-    for kind, keywords in _SECTION_PATTERNS:
-        best = None
-        for kw in keywords:
-            idx = text.find(kw)
-            if idx != -1 and (best is None or idx < best):
-                best = idx
-        if best is not None:
-            positions[kind] = best
-
-    if not positions:
-        # 没有识别出任何章节标题：整篇当作任职要求处理
-        return {'duty': '', 'requirement': text, 'bonus': ''}
-
-    # 按位置排序，依次切片
-    ordered = sorted(positions.items(), key=lambda x: x[1])
-    result = {'duty': '', 'requirement': '', 'bonus': ''}
-
-    for i, (kind, start) in enumerate(ordered):
-        if i + 1 < len(ordered):
-            end = ordered[i + 1][1]
-        else:
-            end = len(text)
-        result[kind] = text[start:end]
-
-    return result
 
 
 def _match_skills(text, short_alias_needs_boundary=True):
@@ -155,30 +126,11 @@ def _extract_duty_keywords(duty_text):
     return found
 
 
-def _normalize_experience(text):
-    """把经验文本归一化为标准表述。"""
-    if not text:
-        return ''
-    t = text.strip()
-    if '不限' in t:
-        return '不限'
-    if '应届' in t or '毕业生' in t:
-        return '应届'
-    # 匹配「N年以内」「N-M年」「N年以上」
-    m = re.search(r'(\d+)\s*-\s*(\d+)\s*年', t)
-    if m:
-        lo, hi = int(m.group(1)), int(m.group(2))
-        if hi <= 1:
-            return '1年以内'
-        return f'{lo}-{hi}年'
-    m = re.search(r'(\d+)\s*年\s*以内', t)
-    if m:
-        return '1年以内' if int(m.group(1)) <= 1 else f'{int(m.group(1))}年以内'
-    m = re.search(r'(\d+)\s*年\s*以上', t)
-    if m:
-        return f'{int(m.group(1))}年以上'
-    return t
-
+# 经验归一化已迁至 job_data.normalize_experience（唯一一份）。
+# 原来这里有一份同名实现，与 job_data 的 _detect_experience 口径不同：
+#   本模块旧版只认「N年以内/N-M年/N年以上」，漏掉标题区常见的「1-3年」区间，
+#   导致「高级运维开发（游戏）」标题写 5-10年 却判成「不限」。
+# 归一化后判档只认一种字符串（D-027/D-028 的教训：复制实现必然漂移）。
 
 def analyze_jd_file(file_path):
     """
@@ -203,11 +155,8 @@ def analyze_jd_file(file_path):
     # 如果只读任职要求正文会误判
     # 例：「高级运维开发」标题写大专、任职条件写"统招本科及以上"，
     #     前者是企业硬性标注（更可信），后者是行业通用描述
-    header = {}
-    for key in ['学历', '经验', '薪资', '城市']:
-        m = re.search(rf'^{key}[:：]\s*(.+)$', content, flags=re.M)
-        if m:
-            header[key] = m.group(1).strip()
+    # 解析实现复用 job_data.parse_header（唯一一份，见 D-027/D-028）
+    header = parse_header(content)
 
     sections = split_sections(content)
     duty = sections['duty']
@@ -255,25 +204,11 @@ def analyze_jd_file(file_path):
     effective_core = [s for s in effective_core if s not in SOFT_SKILLS]
     core_skills_tech = [s for s in core_skills if s not in SOFT_SKILLS]
 
-    # 学历判定：头部字段优先于正文
-    edu = ''
-    if header.get('学历'):
-        # 头部写「学历不限」时不作为约束
-        if '不限' in header['学历']:
-            edu = '不限'
-        else:
-            edu = _detect_education(header['学历'])
-    if not edu:
-        edu = _detect_education(requirement or content)
-
-    # 经验判定：头部字段优先
-    exp = ''
-    if header.get('经验'):
-        exp = _normalize_experience(header['经验'])
-    if not exp or exp == '不限':
-        body_exp = _detect_experience(requirement or content)
-        # 头部明确写了经验时以头部为准（企业真实标注）
-        exp = body_exp if not header.get('经验') else exp
+    # 学历/经验判定：标题区优先（D-014）
+    # 判定实现复用 job_data.resolve_* —— 岗位库入库与岗位画像走同一条路径，
+    # 保证「岗位库页显示的学历」与「匹配引擎判定的学历」永远一致。
+    edu = resolve_education(content, header, requirement)
+    exp = resolve_experience(content, header, requirement)
 
     return {
         'position': position,
