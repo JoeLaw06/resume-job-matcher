@@ -1,0 +1,1039 @@
+{
+  "中-周雨桐-Cocos游戏开发.pdf|Cocos游戏开发工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 80,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "熟练使用 JavaScript、TypeScript",
+      "熟悉 Cocos Creator 2D 游戏开发",
+      "了解 Vue、Git",
+      "会基础动画与 UI 适配"
+    ],
+    "missing_skills": [
+      "网络优化经验"
+    ],
+    "highlights": [
+      "独立完成 2D 消除小游戏《果果消》",
+      "参与学院官网前端页面开发"
+    ],
+    "gaps": [
+      "缺乏一年以上 IAA 小游戏游戏行业相关经验",
+      "缺少三消类游戏开发经验"
+    ],
+    "advice": "建议加强网络优化方面的学习和实践，积累相关经验。",
+    "raw": "{\"total\":80,\"skill_score\":35,\"experience_score\":20,\"education_score\":15,\"understanding_score\":10,\"matched_skills\":[\"熟练使用 JavaScript、TypeScript\",\"熟悉 Cocos Creator 2D 游戏开发\",\"了解 Vue、Git\",\"会基础动画与 UI 适配\"],\"missing_skills\":[\"网络优化经验\"],\"highlights\":[\"独立完成 2D 消除小游戏《果果消》\",\"参与学院官网前端页面开发\"],\"gaps\":[\"缺乏一年以上 IAA 小游戏游戏行业相关经验\",\"缺少三消类游戏开发经验\"],\"advice\":\"建议加强网络优化方面的学习和实践，积累相关经验。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 9607,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-孙子墨-RPA电商相邻方向尝试.pdf|影刀RPA自动化搭建工程师（电商）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 78,
+    "dimensions": {
+      "skill_score": 32,
+      "experience_score": 18,
+      "education_score": 15,
+      "understanding_score": 13
+    },
+    "matched_skills": [
+      "影刀RPA",
+      "Python",
+      "Excel"
+    ],
+    "missing_skills": [
+      "电商业务经验",
+      "AI自动化项目搭建落地经验"
+    ],
+    "highlights": [
+      "有自动化流程项目经验",
+      "独立完成小型项目"
+    ],
+    "gaps": [
+      "缺少行业经验",
+      "缺乏电商场景搭建项目经验"
+    ],
+    "advice": "建议补充电商场景实践，提升AI自动化项目搭建落地经验。",
+    "raw": "{\"total\":78,\"skill_score\":32,\"experience_score\":18,\"education_score\":15,\"understanding_score\":13,\"matched_skills\":[\"影刀RPA\",\"Python\",\"Excel\"],\"missing_skills\":[\"电商业务经验\",\"AI自动化项目搭建落地经验\"],\"highlights\":[\"有自动化流程项目经验\",\"独立完成小型项目\"],\"gaps\":[\"缺少行业经验\",\"缺乏电商场景搭建项目经验\"],\"advice\":\"建议补充电商场景实践，提升AI自动化项目搭建落地经验。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 6940,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-张晨曦-大数据架构相邻方向尝试.pdf|大数据开发架构师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 60,
+    "dimensions": {
+      "skill_score": 25,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "HBase",
+      "HDFS",
+      "Hadoop",
+      "数据仓库"
+    ],
+    "missing_skills": [
+      "Spark",
+      "Flink",
+      "Kafka",
+      "Redis",
+      "Elasticsearch / Solr",
+      "Sqoop",
+      "湖仓一体架构"
+    ],
+    "highlights": [
+      "算法工程课程实践",
+      "特征工程小项目"
+    ],
+    "gaps": [
+      "5年以上大数据开发经验",
+      "2年以上架构设计经验"
+    ],
+    "advice": "建议补充相关项目经验，提升架构设计能力",
+    "raw": "{\"total\":60,\"skill_score\":25,\"experience_score\":10,\"education_score\":10,\"understanding_score\":15,\"matched_skills\":[\"HBase\",\"HDFS\",\"Hadoop\",\"数据仓库\"],\"missing_skills\":[\"Spark\",\"Flink\",\"Kafka\",\"Redis\",\"Elasticsearch / Solr\",\"Sqoop\",\"湖仓一体架构\"],\"highlights\":[\"算法工程课程实践\",\"特征工程小项目\"],\"gaps\":[\"5年以上大数据开发经验\",\"2年以上架构设计经验\"],\"advice\":\"建议补充相关项目经验，提升架构设计能力\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 8286,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-朱嘉伟-RPA电商相邻方向尝试.pdf|影刀RPA自动化搭建工程师（电商）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 78,
+    "dimensions": {
+      "skill_score": 32,
+      "experience_score": 18,
+      "education_score": 15,
+      "understanding_score": 13
+    },
+    "matched_skills": [
+      "影刀RPA",
+      "Python",
+      "Coze"
+    ],
+    "missing_skills": [
+      "电商业务经验",
+      "AI自动化项目搭建落地经验"
+    ],
+    "highlights": [
+      "有自动化流程项目经验",
+      "熟悉基本流程与开发规范"
+    ],
+    "gaps": [
+      "缺少行业经验",
+      "缺少AI自动化项目搭建落地经验"
+    ],
+    "advice": "建议补充电商场景实践和AI自动化项目搭建落地经验",
+    "raw": "{\"total\":78,\"skill_score\":32,\"experience_score\":18,\"education_score\":15,\"understanding_score\":13,\"matched_skills\":[\"影刀RPA\",\"Python\",\"Coze\"],\"missing_skills\":[\"电商业务经验\",\"AI自动化项目搭建落地经验\"],\"highlights\":[\"有自动化流程项目经验\",\"熟悉基本流程与开发规范\"],\"gaps\":[\"缺少行业经验\",\"缺少AI自动化项目搭建落地经验\"],\"advice\":\"建议补充电商场景实践和AI自动化项目搭建落地经验\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 6651,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-李博文-大数据架构相邻方向尝试.pdf|大数据开发架构师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 60,
+    "dimensions": {
+      "skill_score": 25,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "Elasticsearch",
+      "HBase",
+      "HDFS",
+      "Hadoop",
+      "Hive",
+      "Spark"
+    ],
+    "missing_skills": [
+      "湖仓一体架构落地经验",
+      "实时数据链路规划",
+      "大规模数据场景性能调优"
+    ],
+    "highlights": [
+      "熟悉Hadoop生态",
+      "了解Spark，能配合完成基础工作"
+    ],
+    "gaps": [
+      "学历为大专，低于岗位要求本科",
+      "项目经验与岗位要求有一定差距"
+    ],
+    "advice": "建议补充相关项目经验，提升学历至本科，加强湖仓一体架构和性能调优方面的学习与实践。",
+    "raw": "{\"total\":60,\"skill_score\":25,\"experience_score\":10,\"education_score\":10,\"understanding_score\":15,\"matched_skills\":[\"Elasticsearch\",\"HBase\",\"HDFS\",\"Hadoop\",\"Hive\",\"Spark\"],\"missing_skills\":[\"湖仓一体架构落地经验\",\"实时数据链路规划\",\"大规模数据场景性能调优\"],\"highlights\":[\"熟悉Hadoop生态\",\"了解Spark，能配合完成基础工作\"],\"gaps\":[\"学历为大专，低于岗位要求本科\",\"项目经验与岗位要求有一定差距\"],\"advice\":\"建议补充相关项目经验，提升学历至本科，加强湖仓一体架构和性能调优方面的学习与实践。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 9843,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-胡梓涵-大数据运维相邻方向尝试.pdf|大数据运维工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 60,
+    "dimensions": {
+      "skill_score": 25,
+      "experience_score": 15,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "HBase",
+      "ClickHouse",
+      "Hadoop",
+      "MaxCompute"
+    ],
+    "missing_skills": [
+      "Python/Shell脚本",
+      "容器工作原理"
+    ],
+    "highlights": [
+      "项目经验"
+    ],
+    "gaps": [
+      "3-5年工作经验"
+    ],
+    "advice": "建议补充相关工作经验和脚本语言能力",
+    "raw": "{\"total\":60,\"skill_score\":25,\"experience_score\":15,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"HBase\",\"ClickHouse\",\"Hadoop\",\"MaxCompute\"],\"missing_skills\":[\"Python/Shell脚本\",\"容器工作原理\"],\"highlights\":[\"项目经验\"],\"gaps\":[\"3-5年工作经验\"],\"advice\":\"建议补充相关工作经验和脚本语言能力\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 8430,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-苏婉婷-飞书RPA开发助理.pdf|飞书/RPA开发助理|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 22,
+      "education_score": 15,
+      "understanding_score": 13
+    },
+    "matched_skills": [
+      "熟练使用 Excel",
+      "熟悉飞书（多维表格、审批流、知识库）",
+      "了解 Python 基础语法",
+      "熟悉办公流程梳理"
+    ],
+    "missing_skills": [
+      "熟练Python及影刀RPA",
+      "掌握基础数据逻辑、条件判断及公式函数",
+      "会扣子、Make、n8等自动化工具"
+    ],
+    "highlights": [
+      "有自动化流程项目经验"
+    ],
+    "gaps": [
+      "缺少行业经验"
+    ],
+    "advice": "建议补充电商场景实践，提升Python和RPA工具的实战经验",
+    "raw": "{\"total\":85,\"skill_score\":35,\"experience_score\":22,\"education_score\":15,\"understanding_score\":13,\"matched_skills\":[\"熟练使用 Excel\",\"熟悉飞书（多维表格、审批流、知识库）\",\"了解 Python 基础语法\",\"熟悉办公流程梳理\"],\"missing_skills\":[\"熟练Python及影刀RPA\",\"掌握基础数据逻辑、条件判断及公式函数\",\"会扣子、Make、n8等自动化工具\"],\"highlights\":[\"有自动化流程项目经验\"],\"gaps\":[\"缺少行业经验\"],\"advice\":\"建议补充电商场景实践，提升Python和RPA工具的实战经验\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 9803,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-马雨桐-大数据运维相邻方向尝试.pdf|大数据运维工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 70,
+    "dimensions": {
+      "skill_score": 30,
+      "experience_score": 15,
+      "education_score": 15,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Hadoop",
+      "HBase",
+      "ClickHouse",
+      "Linux",
+      "Python"
+    ],
+    "missing_skills": [
+      "阿里云大数据产品运维或开发经验",
+      "Hive",
+      "Spark",
+      "Flink",
+      "Presto",
+      "容器工作原理"
+    ],
+    "highlights": [
+      "熟悉Hadoop生态组件",
+      "了解Docker"
+    ],
+    "gaps": [
+      "缺乏相关工作经验",
+      "缺少特定大数据组件经验"
+    ],
+    "advice": "建议通过实习或项目积累相关经验，提升在大数据平台运维方面的技能。",
+    "raw": "{\"total\":70,\"skill_score\":30,\"experience_score\":15,\"education_score\":15,\"understanding_score\":10,\"matched_skills\":[\"Hadoop\",\"HBase\",\"ClickHouse\",\"Linux\",\"Python\"],\"missing_skills\":[\"阿里云大数据产品运维或开发经验\",\"Hive\",\"Spark\",\"Flink\",\"Presto\",\"容器工作原理\"],\"highlights\":[\"熟悉Hadoop生态组件\",\"了解Docker\"],\"gaps\":[\"缺乏相关工作经验\",\"缺少特定大数据组件经验\"],\"advice\":\"建议通过实习或项目积累相关经验，提升在大数据平台运维方面的技能。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 8217,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "中-黄思远-GEO优化相邻方向尝试.pdf|GEO网络优化师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 78,
+    "dimensions": {
+      "skill_score": 32,
+      "experience_score": 18,
+      "education_score": 15,
+      "understanding_score": 13
+    },
+    "matched_skills": [
+      "了解DeepSeek",
+      "能够使用GEO优化",
+      "熟悉 Excel 等办公软件"
+    ],
+    "missing_skills": [
+      "缺少GEO或AI搜索优化相关工作经验",
+      "缺少AI内容生成、语义理解等技术趋势的深入理解"
+    ],
+    "highlights": [
+      "在课程实践中使用DeepSeek完成业务系统的基础实现",
+      "独立完成一个小型项目，实现核心功能并撰写说明文档"
+    ],
+    "gaps": [
+      "项目经历与岗位要求的相关性不足",
+      "学历与岗位要求匹配"
+    ],
+    "advice": "建议加强相关工作经验的积累，提升对AI内容生成、语义理解等技术趋势的深入理解",
+    "raw": "{\"total\":78,\"skill_score\":32,\"experience_score\":18,\"education_score\":15,\"understanding_score\":13,\"matched_skills\":[\"了解DeepSeek\",\"能够使用GEO优化\",\"熟悉 Excel 等办公软件\"],\"missing_skills\":[\"缺少GEO或AI搜索优化相关工作经验\",\"缺少AI内容生成、语义理解等技术趋势的深入理解\"],\"highlights\":[\"在课程实践中使用DeepSeek完成业务系统的基础实现\",\"独立完成一个小型项目，实现核心功能并撰写说明文档\"],\"gaps\":[\"项目经历与岗位要求的相关性不足\",\"学历与岗位要求匹配\"],\"advice\":\"建议加强相关工作经验的积累，提升对AI内容生成、语义理解等技术趋势的深入理解\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 8928,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-何俊杰-应届生投飞书RPA.pdf|飞书/RPA开发助理|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 60,
+    "dimensions": {
+      "skill_score": 20,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "Python",
+      "办公自动化"
+    ],
+    "missing_skills": [
+      "飞书低代码应用搭建",
+      "RPA自动化相关实操经验"
+    ],
+    "highlights": [
+      "正在自学Python与办公自动化"
+    ],
+    "gaps": [
+      "缺少飞书低代码应用搭建和RPA自动化相关实操经验"
+    ],
+    "advice": "建议加强飞书低代码应用搭建和RPA自动化相关实操经验的积累",
+    "raw": "{\"total\":60,\"skill_score\":20,\"experience_score\":10,\"education_score\":15,\"understanding_score\":15,\"matched_skills\":[\"Python\",\"办公自动化\"],\"missing_skills\":[\"飞书低代码应用搭建\",\"RPA自动化相关实操经验\"],\"highlights\":[\"正在自学Python与办公自动化\"],\"gaps\":[\"缺少飞书低代码应用搭建和RPA自动化相关实操经验\"],\"advice\":\"建议加强飞书低代码应用搭建和RPA自动化相关实操经验的积累\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 5429,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-何晨曦-RPA电商跨领域投递.pdf|影刀RPA自动化搭建工程师（电商）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 68,
+    "dimensions": {
+      "skill_score": 25,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 18
+    },
+    "matched_skills": [
+      "JavaScript",
+      "Spring Boot",
+      "Excel",
+      "MySQL",
+      "HTML/CSS"
+    ],
+    "missing_skills": [
+      "影刀RPA",
+      "电商业务经验",
+      "AI自动化项目搭建"
+    ],
+    "highlights": [
+      "具备良好的沟通与学习能力",
+      "系统学习相关技术"
+    ],
+    "gaps": [
+      "缺少RPA相关项目经验",
+      "缺少电商场景搭建经验"
+    ],
+    "advice": "建议补充RPA相关项目经验，特别是电商场景的搭建，同时加强AI自动化技术的学习。",
+    "raw": "{\"total\":68,\"skill_score\":25,\"experience_score\":10,\"education_score\":15,\"understanding_score\":18,\"matched_skills\":[\"JavaScript\",\"Spring Boot\",\"Excel\",\"MySQL\",\"HTML/CSS\"],\"missing_skills\":[\"影刀RPA\",\"电商业务经验\",\"AI自动化项目搭建\"],\"highlights\":[\"具备良好的沟通与学习能力\",\"系统学习相关技术\"],\"gaps\":[\"缺少RPA相关项目经验\",\"缺少电商场景搭建经验\"],\"advice\":\"建议补充RPA相关项目经验，特别是电商场景的搭建，同时加强AI自动化技术的学习。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 5388,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-吴美玲-财务行政投RPA.pdf|RPA开发工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 10,
+      "experience_score": 8,
+      "education_score": 15,
+      "understanding_score": 12
+    },
+    "matched_skills": [
+      "熟练使用办公软件"
+    ],
+    "missing_skills": [
+      "Python编程语言",
+      "RPA工具"
+    ],
+    "highlights": [
+      "正在学习办公自动化技能"
+    ],
+    "gaps": [
+      "缺少RPA相关项目经验"
+    ],
+    "advice": "建议参加RPA相关培训和实践项目",
+    "raw": "{\"total\":45,\"skill_score\":10,\"experience_score\":8,\"education_score\":15,\"understanding_score\":12,\"matched_skills\":[\"熟练使用办公软件\"],\"missing_skills\":[\"Python编程语言\",\"RPA工具\"],\"highlights\":[\"正在学习办公自动化技能\"],\"gaps\":[\"缺少RPA相关项目经验\"],\"advice\":\"建议参加RPA相关培训和实践项目\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 5584,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-张梓涵-大数据运维跨领域投递.pdf|大数据运维工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "熟悉Linux系统及常用操作"
+    ],
+    "missing_skills": [
+      "具备3年以上阿里云大数据产品运维或开发经验",
+      "熟悉Hadoop大数据生态",
+      "熟悉Python/Shell等至少一种脚本语言",
+      "了解容器工作原理"
+    ],
+    "highlights": [
+      "具备良好的沟通与学习能力",
+      "做事踏实有耐心"
+    ],
+    "gaps": [
+      "缺乏大数据运维相关经验",
+      "缺乏Hadoop大数据生态相关技能",
+      "缺乏脚本语言自动化处理经验",
+      "缺乏容器工作原理了解"
+    ],
+    "advice": "建议通过实际项目或培训提升大数据运维相关技能和经验",
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"熟悉Linux系统及常用操作\"],\"missing_skills\":[\"具备3年以上阿里云大数据产品运维或开发经验\",\"熟悉Hadoop大数据生态\",\"熟悉Python/Shell等至少一种脚本语言\",\"了解容器工作原理\"],\"highlights\":[\"具备良好的沟通与学习能力\",\"做事踏实有耐心\"],\"gaps\":[\"缺乏大数据运维相关经验\",\"缺乏Hadoop大数据生态相关技能\",\"缺乏脚本语言自动化处理经验\",\"缺乏容器工作原理了解\"],\"advice\":\"建议通过实际项目或培训提升大数据运维相关技能和经验\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 10139,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-李一鸣-RPA电商跨领域投递.pdf|影刀RPA自动化搭建工程师（电商）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 68,
+    "dimensions": {
+      "skill_score": 25,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 18
+    },
+    "matched_skills": [
+      "Excel",
+      "Java",
+      "HTML/CSS",
+      "JavaScript",
+      "MySQL"
+    ],
+    "missing_skills": [
+      "影刀RPA真实项目搭建经验",
+      "电商场景搭建项目经验",
+      "Python编程语言",
+      "AI自动化项目搭建落地经验"
+    ],
+    "highlights": [
+      "具备良好的沟通与学习能力",
+      "做事踏实有耐心"
+    ],
+    "gaps": [
+      "缺少RPA相关项目经验",
+      "缺少电商行业经验"
+    ],
+    "advice": "建议补充RPA相关项目经验，特别是电商场景的搭建，并学习Python编程语言和AI自动化技术。",
+    "raw": "{\"total\":68,\"skill_score\":25,\"experience_score\":10,\"education_score\":15,\"understanding_score\":18,\"matched_skills\":[\"Excel\",\"Java\",\"HTML/CSS\",\"JavaScript\",\"MySQL\"],\"missing_skills\":[\"影刀RPA真实项目搭建经验\",\"电商场景搭建项目经验\",\"Python编程语言\",\"AI自动化项目搭建落地经验\"],\"highlights\":[\"具备良好的沟通与学习能力\",\"做事踏实有耐心\"],\"gaps\":[\"缺少RPA相关项目经验\",\"缺少电商行业经验\"],\"advice\":\"建议补充RPA相关项目经验，特别是电商场景的搭建，并学习Python编程语言和AI自动化技术。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 12895,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-杨文博-GEO优化跨领域投递.pdf|GEO网络优化师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 68,
+    "dimensions": {
+      "skill_score": 25,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 18
+    },
+    "matched_skills": [
+      "Java",
+      "Spring Boot",
+      "MySQL"
+    ],
+    "missing_skills": [
+      "GEO或AI搜索优化相关工作经验",
+      "AI内容生成、语义理解技术"
+    ],
+    "highlights": [
+      "图书管理系统项目",
+      "学生成绩管理小程序"
+    ],
+    "gaps": [
+      "缺少行业相关经验",
+      "缺乏AI领域项目经验"
+    ],
+    "advice": "建议通过实习或项目积累相关经验，提升AI领域技能。",
+    "raw": "{\"total\":68,\"skill_score\":25,\"experience_score\":10,\"education_score\":15,\"understanding_score\":18,\"matched_skills\":[\"Java\",\"Spring Boot\",\"MySQL\"],\"missing_skills\":[\"GEO或AI搜索优化相关工作经验\",\"AI内容生成、语义理解技术\"],\"highlights\":[\"图书管理系统项目\",\"学生成绩管理小程序\"],\"gaps\":[\"缺少行业相关经验\",\"缺乏AI领域项目经验\"],\"advice\":\"建议通过实习或项目积累相关经验，提升AI领域技能。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 6426,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-杨浩然-大数据架构跨领域投递.pdf|大数据开发架构师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Java",
+      "Spring Boot",
+      "MySQL"
+    ],
+    "missing_skills": [
+      "Hadoop生态组件",
+      "湖仓一体架构",
+      "实时数据链路规划"
+    ],
+    "highlights": [
+      "具备基础的数据增删改查能力"
+    ],
+    "gaps": [
+      "缺乏大数据开发相关经验",
+      "缺少架构设计经验"
+    ],
+    "advice": "建议补充大数据开发相关项目经验，特别是Hadoop生态组件和湖仓一体架构方面的实践。",
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"Java\",\"Spring Boot\",\"MySQL\"],\"missing_skills\":[\"Hadoop生态组件\",\"湖仓一体架构\",\"实时数据链路规划\"],\"highlights\":[\"具备基础的数据增删改查能力\"],\"gaps\":[\"缺乏大数据开发相关经验\",\"缺少架构设计经验\"],\"advice\":\"建议补充大数据开发相关项目经验，特别是Hadoop生态组件和湖仓一体架构方面的实践。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 9574,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-梁雨桐-大数据架构跨领域投递.pdf|大数据开发架构师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "MySQL",
+      "Java",
+      "Spring Boot"
+    ],
+    "missing_skills": [
+      "Hadoop生态组件",
+      "湖仓一体架构",
+      "实时数据链路规划"
+    ],
+    "highlights": [
+      "具备基础开发能力"
+    ],
+    "gaps": [
+      "缺乏大数据相关经验"
+    ],
+    "advice": "建议补充大数据相关项目经验或培训",
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"MySQL\",\"Java\",\"Spring Boot\"],\"missing_skills\":[\"Hadoop生态组件\",\"湖仓一体架构\",\"实时数据链路规划\"],\"highlights\":[\"具备基础开发能力\"],\"gaps\":[\"缺乏大数据相关经验\"],\"advice\":\"建议补充大数据相关项目经验或培训\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 4671,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-胡梓涵-大数据运维跨领域投递.pdf|大数据运维工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "熟悉Linux系统及常用操作"
+    ],
+    "missing_skills": [
+      "具备3年以上阿里云大数据产品运维或开发经验",
+      "熟悉Hadoop大数据生态",
+      "熟悉Python/Shell等至少一种脚本语言",
+      "了解容器工作原理"
+    ],
+    "highlights": [
+      "具备良好的沟通与学习能力",
+      "做事踏实有耐心"
+    ],
+    "gaps": [
+      "学历为大专，未满足本科以上学历要求",
+      "项目经验与大数据运维岗位相关性较低"
+    ],
+    "advice": "建议补充相关的大数据运维项目经验，提升技能匹配度。",
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"熟悉Linux系统及常用操作\"],\"missing_skills\":[\"具备3年以上阿里云大数据产品运维或开发经验\",\"熟悉Hadoop大数据生态\",\"熟悉Python/Shell等至少一种脚本语言\",\"了解容器工作原理\"],\"highlights\":[\"具备良好的沟通与学习能力\",\"做事踏实有耐心\"],\"gaps\":[\"学历为大专，未满足本科以上学历要求\",\"项目经验与大数据运维岗位相关性较低\"],\"advice\":\"建议补充相关的大数据运维项目经验，提升技能匹配度。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 7104,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-郑凯-前端投数据分析广告.pdf|数据分析师（广告投放方向）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 25,
+    "dimensions": {
+      "skill_score": 5,
+      "experience_score": 5,
+      "education_score": 5,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "HTML/CSS",
+      "JavaScript",
+      "Vue",
+      "React",
+      "Bootstrap",
+      "微信小程序"
+    ],
+    "missing_skills": [
+      "SQL",
+      "数据分析工具",
+      "BI可视化工具",
+      "数字广告行业经验"
+    ],
+    "highlights": [
+      "前端开发经验丰富"
+    ],
+    "gaps": [
+      "缺乏数据分析相关技能和数字广告行业经验"
+    ],
+    "advice": "建议补充数据分析相关技能和数字广告行业经验",
+    "raw": "{\"total\":25,\"skill_score\":5,\"experience_score\":5,\"education_score\":5,\"understanding_score\":10,\"matched_skills\":[\"HTML/CSS\",\"JavaScript\",\"Vue\",\"React\",\"Bootstrap\",\"微信小程序\"],\"missing_skills\":[\"SQL\",\"数据分析工具\",\"BI可视化工具\",\"数字广告行业经验\"],\"highlights\":[\"前端开发经验丰富\"],\"gaps\":[\"缺乏数据分析相关技能和数字广告行业经验\"],\"advice\":\"建议补充数据分析相关技能和数字广告行业经验\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 11057,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "低-黄志强-Java后端投游戏客户端.pdf|客户端开发工程师（游戏）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 58,
+    "dimensions": {
+      "skill_score": 20,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 13
+    },
+    "matched_skills": [
+      "Java",
+      "Spring Boot",
+      "Spring Cloud",
+      "MyBatis",
+      "MySQL",
+      "Redis",
+      "Git",
+      "Maven"
+    ],
+    "missing_skills": [
+      "C/C++",
+      "计算机图形学",
+      "图形API",
+      "游戏引擎",
+      "游戏开发经验"
+    ],
+    "highlights": [
+      "熟练掌握后端技术栈",
+      "有项目经验"
+    ],
+    "gaps": [
+      "缺乏游戏开发相关技能和经验"
+    ],
+    "advice": "建议补充游戏开发相关技能和经验，如学习C/C++、图形API和游戏引擎",
+    "raw": "{\"total\":58,\"skill_score\":20,\"experience_score\":10,\"education_score\":15,\"understanding_score\":13,\"matched_skills\":[\"Java\",\"Spring Boot\",\"Spring Cloud\",\"MyBatis\",\"MySQL\",\"Redis\",\"Git\",\"Maven\"],\"missing_skills\":[\"C/C++\",\"计算机图形学\",\"图形API\",\"游戏引擎\",\"游戏开发经验\"],\"highlights\":[\"熟练掌握后端技术栈\",\"有项目经验\"],\"gaps\":[\"缺乏游戏开发相关技能和经验\"],\"advice\":\"建议补充游戏开发相关技能和经验，如学习C/C++、图形API和游戏引擎\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 7133,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-刘子轩-RPA开发工程师.pdf|RPA开发工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 22,
+      "education_score": 15,
+      "understanding_score": 13
+    },
+    "matched_skills": [
+      "Python",
+      "影刀RPA",
+      "uibot",
+      "MySQL",
+      "SQL查询",
+      "Excel数据处理",
+      "Flask",
+      "requests",
+      "接口测试与调试"
+    ],
+    "missing_skills": [],
+    "highlights": [
+      "熟练使用影刀RPA和uibot",
+      "有自动化流程项目经验",
+      "有影刀RPA认证工程师证书"
+    ],
+    "gaps": [],
+    "advice": "建议在电商场景方面积累更多实践经验",
+    "raw": "{\"total\":85,\"skill_score\":35,\"experience_score\":22,\"education_score\":15,\"understanding_score\":13,\"matched_skills\":[\"Python\",\"影刀RPA\",\"uibot\",\"MySQL\",\"SQL查询\",\"Excel数据处理\",\"Flask\",\"requests\",\"接口测试与调试\"],\"missing_skills\":[],\"highlights\":[\"熟练使用影刀RPA和uibot\",\"有自动化流程项目经验\",\"有影刀RPA认证工程师证书\"],\"gaps\":[],\"advice\":\"建议在电商场景方面积累更多实践经验\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 5652,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-周世杰-RPA电商目标岗位匹配.pdf|影刀RPA自动化搭建工程师（电商）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 95,
+    "dimensions": {
+      "skill_score": 40,
+      "experience_score": 25,
+      "education_score": 15,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "影刀RPA",
+      "Python",
+      "Coze",
+      "n8n",
+      "自动化流程开发",
+      "数据抓取",
+      "文件下载",
+      "需求拆解",
+      "流程建模",
+      "机器人上线部署",
+      "操作手册编写",
+      "版本管理",
+      "数据核对"
+    ],
+    "missing_skills": [],
+    "highlights": [
+      "有自动化流程项目经验",
+      "熟悉Coze等核心技术栈",
+      "有完整的自动化流程项目落地经验",
+      "注重结果交付与跨团队协作"
+    ],
+    "gaps": [],
+    "advice": "建议进一步了解电商行业，积累相关业务经验。",
+    "raw": "{\"total\":85,\"skill_score\":40,\"experience_score\":25,\"education_score\":15,\"understanding_score\":15,\"matched_skills\":[\"影刀RPA\",\"Python\",\"Coze\",\"n8n\",\"自动化流程开发\",\"数据抓取\",\"文件下载\",\"需求拆解\",\"流程建模\",\"机器人上线部署\",\"操作手册编写\",\"版本管理\",\"数据核对\"],\"missing_skills\":[],\"highlights\":[\"有自动化流程项目经验\",\"熟悉Coze等核心技术栈\",\"有完整的自动化流程项目落地经验\",\"注重结果交付与跨团队协作\"],\"gaps\":[],\"advice\":\"建议进一步了解电商行业，积累相关业务经验。\"}",
+    "warnings": [
+      "total(85) 与四维之和(95) 不符，已重算"
+    ],
+    "error": "",
+    "elapsed_ms": 6154,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-林思远-RPA电商目标岗位匹配.pdf|影刀RPA自动化搭建工程师（电商）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 36,
+      "experience_score": 23,
+      "education_score": 15,
+      "understanding_score": 11
+    },
+    "matched_skills": [
+      "影刀RPA",
+      "Python",
+      "Coze",
+      "n8n",
+      "Excel",
+      "Git"
+    ],
+    "missing_skills": [],
+    "highlights": [
+      "有自动化流程项目经验",
+      "熟练使用多种RPA工具",
+      "独立完成需求拆解、流程建模与机器人上线部署"
+    ],
+    "gaps": [
+      "缺少电商业务经验"
+    ],
+    "advice": "建议补充电商场景实践，以增强与岗位的匹配度。",
+    "raw": "{\"total\":85,\"skill_score\":36,\"experience_score\":23,\"education_score\":15,\"understanding_score\":11,\"matched_skills\":[\"影刀RPA\",\"Python\",\"Coze\",\"n8n\",\"Excel\",\"Git\"],\"missing_skills\":[],\"highlights\":[\"有自动化流程项目经验\",\"熟练使用多种RPA工具\",\"独立完成需求拆解、流程建模与机器人上线部署\"],\"gaps\":[\"缺少电商业务经验\"],\"advice\":\"建议补充电商场景实践，以增强与岗位的匹配度。\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 6253,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-林诗琪-GEO优化目标岗位匹配.pdf|GEO网络优化师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 36,
+      "experience_score": 22,
+      "education_score": 15,
+      "understanding_score": 12
+    },
+    "matched_skills": [
+      "DeepSeek",
+      "GEO优化",
+      "大模型应用",
+      "语义理解"
+    ],
+    "missing_skills": [],
+    "highlights": [
+      "独立承担模块设计与实现",
+      "自动化脚本编写",
+      "业务系统项目落地经验"
+    ],
+    "gaps": [],
+    "advice": "建议进一步了解AI搜索生态的具体运作和品牌AI利用率的提升策略",
+    "raw": "{\"total\":85,\"skill_score\":36,\"experience_score\":22,\"education_score\":15,\"understanding_score\":12,\"matched_skills\":[\"DeepSeek\",\"GEO优化\",\"大模型应用\",\"语义理解\"],\"missing_skills\":[],\"highlights\":[\"独立承担模块设计与实现\",\"自动化脚本编写\",\"业务系统项目落地经验\"],\"gaps\":[],\"advice\":\"建议进一步了解AI搜索生态的具体运作和品牌AI利用率的提升策略\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 5325,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-林锦程-大数据运维目标岗位匹配.pdf|大数据运维工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 36,
+      "experience_score": 23,
+      "education_score": 12,
+      "understanding_score": 14
+    },
+    "matched_skills": [
+      "ClickHouse",
+      "Docker",
+      "HBase",
+      "Hadoop",
+      "自动化脚本",
+      "服务器环境配置与发布流程",
+      "Excel",
+      "Git"
+    ],
+    "missing_skills": [
+      "Python/Shell脚本",
+      "容器工作原理",
+      "电商业务经验"
+    ],
+    "highlights": [
+      "深入理解ClickHouse、Docker、HBase、Hadoop，能独立承担相关模块的设计与实现",
+      "有自动化流程项目经验",
+      "有监控告警分析与看板搭建经验",
+      "有运维流程自动化实现经验"
+    ],
+    "gaps": [
+      "学历为大专，低于岗位要求的本科及以上",
+      "缺少Python/Shell脚本经验",
+      "缺少容器工作原理了解",
+      "缺少电商业务经验"
+    ],
+    "advice": "建议补充Python/Shell脚本学习，了解容器工作原理，积累电商业务经验",
+    "raw": "{\"total\":85,\"skill_score\":36,\"experience_score\":23,\"education_score\":12,\"understanding_score\":14,\"matched_skills\":[\"ClickHouse\",\"Docker\",\"HBase\",\"Hadoop\",\"自动化脚本\",\"服务器环境配置与发布流程\",\"Excel\",\"Git\"],\"missing_skills\":[\"Python/Shell脚本\",\"容器工作原理\",\"电商业务经验\"],\"highlights\":[\"深入理解ClickHouse、Docker、HBase、Hadoop，能独立承担相关模块的设计与实现\",\"有自动化流程项目经验\",\"有监控告警分析与看板搭建经验\",\"有运维流程自动化实现经验\"],\"gaps\":[\"学历为大专，低于岗位要求的本科及以上\",\"缺少Python/Shell脚本经验\",\"缺少容器工作原理了解\",\"缺少电商业务经验\"],\"advice\":\"建议补充Python/Shell脚本学习，了解容器工作原理，积累电商业务经验\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 11411,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-王一鸣-大数据运维目标岗位匹配.pdf|大数据运维工程师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 100,
+    "dimensions": {
+      "skill_score": 40,
+      "experience_score": 25,
+      "education_score": 15,
+      "understanding_score": 20
+    },
+    "matched_skills": [
+      "ClickHouse",
+      "Docker",
+      "HBase",
+      "Hadoop",
+      "Hive",
+      "Linux",
+      "MaxCompute",
+      "Python",
+      "Shell"
+    ],
+    "missing_skills": [],
+    "highlights": [
+      "熟练掌握多种大数据相关技术",
+      "有自动化流程项目经验",
+      "有监控告警开发经验"
+    ],
+    "gaps": [],
+    "advice": "无",
+    "raw": "{\"total\":90,\"skill_score\":40,\"experience_score\":25,\"education_score\":15,\"understanding_score\":20,\"matched_skills\":[\"ClickHouse\",\"Docker\",\"HBase\",\"Hadoop\",\"Hive\",\"Linux\",\"MaxCompute\",\"Python\",\"Shell\"],\"missing_skills\":[],\"highlights\":[\"熟练掌握多种大数据相关技术\",\"有自动化流程项目经验\",\"有监控告警开发经验\"],\"gaps\":[],\"advice\":\"无\"}",
+    "warnings": [
+      "total(90) 与四维之和(100) 不符，已重算"
+    ],
+    "error": "",
+    "elapsed_ms": 6701,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-罗子墨-大数据架构目标岗位匹配.pdf|大数据开发架构师|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 36,
+      "experience_score": 22,
+      "education_score": 15,
+      "understanding_score": 12
+    },
+    "matched_skills": [
+      "Elasticsearch",
+      "HBase",
+      "HDFS",
+      "Hadoop生态",
+      "Hive",
+      "Kafka",
+      "MapReduce",
+      "推荐模型项目经验",
+      "特征工程自动化实现"
+    ],
+    "missing_skills": [
+      "Spark / Spark Streaming / Flink",
+      "数据湖架构落地经验",
+      "实时数据链路规划与落地经验",
+      "大规模数据场景性能调优与稳定性治理实战经验"
+    ],
+    "highlights": [
+      "精通Elasticsearch，能独立承担相关模块的设计与实现",
+      "具备特征工程与模型评估实践经验",
+      "主导推荐模型的开发，覆盖算法工程与特征工程",
+      "通过流程与算法优化，人工处理时长从20分钟降至4分钟，覆盖70%业务场景"
+    ],
+    "gaps": [
+      "缺乏Spark相关技术经验",
+      "缺少湖仓一体架构落地经验",
+      "缺乏实时数据链路规划和落地经验",
+      "缺乏大规模数据场景性能调优与稳定性治理实战经验"
+    ],
+    "advice": "建议补充Spark相关技术经验，参与湖仓一体架构项目，积累实时数据链路规划和落地经验，以及在大规模数据场景中进行性能调优与稳定性治理实战",
+    "raw": "{\"total\":85,\"skill_score\":36,\"experience_score\":22,\"education_score\":15,\"understanding_score\":12,\"matched_skills\":[\"Elasticsearch\",\"HBase\",\"HDFS\",\"Hadoop生态\",\"Hive\",\"Kafka\",\"MapReduce\",\"推荐模型项目经验\",\"特征工程自动化实现\"],\"missing_skills\":[\"Spark / Spark Streaming / Flink\",\"数据湖架构落地经验\",\"实时数据链路规划与落地经验\",\"大规模数据场景性能调优与稳定性治理实战经验\"],\"highlights\":[\"精通Elasticsearch，能独立承担相关模块的设计与实现\",\"具备特征工程与模型评估实践经验\",\"主导推荐模型的开发，覆盖算法工程与特征工程\",\"通过流程与算法优化，人工处理时长从20分钟降至4分钟，覆盖70%业务场景\"],\"gaps\":[\"缺乏Spark相关技术经验\",\"缺少湖仓一体架构落地经验\",\"缺乏实时数据链路规划和落地经验\",\"缺乏大规模数据场景性能调优与稳定性治理实战经验\"],\"advice\":\"建议补充Spark相关技术经验，参与湖仓一体架构项目，积累实时数据链路规划和落地经验，以及在大规模数据场景中进行性能调优与稳定性治理实战\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 14697,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  },
+  "高-陈嘉铭-游戏客户端开发.pdf|客户端开发工程师（游戏）|v1.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 36,
+      "experience_score": 22,
+      "education_score": 15,
+      "understanding_score": 12
+    },
+    "matched_skills": [
+      "C/C++",
+      "计算机图形学",
+      "Unity3D",
+      "Git",
+      "Linux基本操作"
+    ],
+    "missing_skills": [
+      "UE4"
+    ],
+    "highlights": [
+      "3D 跑酷游戏《极速回廊》独立完成场景搭建、角色控制、碰撞检测与关卡系统",
+      "软件渲染器 MiniRenderer 使用 C++ 与 OpenGL 实现 Phong 光照、纹理映射与相机系统",
+      "UE4 场景 Demo 搭建开放场景并编写蓝图逻辑，完成交互机关与粒子特效"
+    ],
+    "gaps": [
+      "缺少UE4使用经验"
+    ],
+    "advice": "建议加强UE4引擎的学习和实践",
+    "raw": "{\"total\":85,\"skill_score\":36,\"experience_score\":22,\"education_score\":15,\"understanding_score\":12,\"matched_skills\":[\"C/C++\",\"计算机图形学\",\"Unity3D\",\"Git\",\"Linux基本操作\"],\"missing_skills\":[\"UE4\"],\"highlights\":[\"3D 跑酷游戏《极速回廊》独立完成场景搭建、角色控制、碰撞检测与关卡系统\",\"软件渲染器 MiniRenderer 使用 C++ 与 OpenGL 实现 Phong 光照、纹理映射与相机系统\",\"UE4 场景 Demo 搭建开放场景并编写蓝图逻辑，完成交互机关与粒子特效\"],\"gaps\":[\"缺少UE4使用经验\"],\"advice\":\"建议加强UE4引擎的学习和实践\"}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 9699,
+    "attempts": 1,
+    "prompt_version": "v1.0"
+  }
+}

@@ -1,0 +1,20 @@
+# 统一换行策略：仓库内一律存 LF，检出时 Windows 自动转 CRLF
+# 避免换机器/换系统后整个文件显示为「已修改」
+
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF，否则在 cmd 下可能无法执行
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件不做换行转换
+*.pdf binary
+*.db binary
+*.sqlite binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

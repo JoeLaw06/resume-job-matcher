@@ -1,0 +1,388 @@
+# -*- coding: utf-8 -*-
+"""
+blueprints/match.py —— 匹配页与报告页路由（M4/M5）
+
+【职责】
+1. /match/          匹配页：上传简历 + 选择岗位 + 触发双通道评分
+2. /match/run       接收表单，执行双通道评分（规则并发 + LLM 并发）
+3. /report/<id>     报告页：展示融合得分、双通道对比、四维雷达图、亮点与差距
+
+【双通道的执行顺序】
+    1. 规则算法通道（core/matcher.py）—— 本地计算，毫秒级
+    2. LLM 语义通道（core/llm_scorer.py）—— 网络调用，7-14 秒，6 线程并发
+    3. 融合（core/fusion.py）—— 加权融合 + 一致性检查
+    4. 落库（match_records 表）
+
+【为什么先算规则通道】
+    规则通道是 LLM 不可用时的兜底。先算它，即使 LLM 全部失败，
+    页面依然有完整的评分结果，不会白屏。
+"""
+
+import os
+import sys
+import json
+import time
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE_DIR)
+
+import warnings
+warnings.filterwarnings('ignore')
+
+from flask import Blueprint, render_template, request, session, flash, redirect, url_for
+from werkzeug.utils import secure_filename
+
+import config
+from core.parser import parse_resume, clean_text, split_sections
+from core.matcher import match as rule_match
+from core.llm_scorer import LLMScorer, score_batch
+from core.fusion import fuse
+from core.job_analyzer import analyze_jd_file
+from core.job_data import list_jobs, get_job
+from core.database import get_connection, get_skill_dict, get_edu_level
+
+bp = Blueprint('match_bp', __name__)
+
+# 岗位画像缓存（避免每次请求都重新解析 JD）
+_PROFILE_CACHE = {}
+
+
+def get_profile(job_position, job_text=None):
+    """获取岗位画像，带缓存。"""
+    if job_position in _PROFILE_CACHE:
+        return _PROFILE_CACHE[job_position]
+
+    profile = None
+    if job_text:
+        # 临时文件场景（上传的 JD），直接用文本分析
+        import tempfile
+        tmp = os.path.join(tempfile.gettempdir(), f'_jd_{abs(hash(job_position))}.txt')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(job_text)
+        try:
+            profile = analyze_jd_file(tmp)
+        finally:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+    else:
+        job_file = os.path.join(config.BASE_DIR, 'jobs', f'JD-{job_position}.txt')
+        if os.path.exists(job_file):
+            profile = analyze_jd_file(job_file)
+
+    if profile:
+        _PROFILE_CACHE[job_position] = profile
+    return profile
+
+
+def _load_jobs_for_match(job_ids):
+    """
+    加载待匹配的岗位，返回 (jobs, errors)。
+    jobs 每项含 id / name / text / skills / keywords / education / experience
+    """
+    jobs = []
+    errors = []
+
+    for jid in job_ids:
+        job = get_job(jid)
+        if not job:
+            errors.append(f'岗位 ID {jid} 不存在')
+            continue
+
+        profile = get_profile(job['position'])
+        if not profile:
+            errors.append(f'岗位「{job["position"]}」画像解析失败')
+            continue
+
+        job_text = job.get('description') or ''
+        jobs.append({
+            'id': jid,
+            'name': job['position'],
+            'text': job_text,
+            'skills': profile['effective_core'],
+            'keywords': profile['duty_keywords'],
+            'education': profile['education'],
+            'experience': profile['experience'],
+            'category': profile['category'],
+            'city': job.get('city', ''),
+            'salary_min': job.get('salary_min'),
+            'salary_max': job.get('salary_max'),
+        })
+
+    return jobs, errors
+
+
+def _page_context():
+    """构造匹配页所需的公共上下文。
+
+    【为什么要抽成函数】
+    早期版本在每个错误分支里手写 render_template('match.html', jobs=..., error=...)，
+    漏传了 categories 变量，导致 Jinja2 抛 UndefinedError，
+    所有错误提示都变成 500 错误页而不是友好提示。
+    抽出这个函数后，所有返回路径的上下文完全一致，不会再漏。
+    """
+    jobs = list_jobs()
+    categories = {}
+    for j in jobs:
+        cat = j['category'] or '其他'
+        categories[cat] = categories.get(cat, 0) + 1
+    return {
+        'jobs': jobs,
+        'categories': categories,
+        'resume_info': session.get('resume_info'),
+    }
+
+
+def _render_error(message):
+    """渲染带错误提示的匹配页。"""
+    ctx = _page_context()
+    ctx['error'] = message
+    return render_template('match.html', **ctx)
+
+
+@bp.route('/match/', methods=['GET'])
+def match_page():
+    """匹配页：显示上传表单与岗位列表。"""
+    return render_template('match.html', **_page_context())
+
+
+@bp.route('/match/run', methods=['POST'])
+def run_match():
+    """
+    执行双通道匹配。
+
+    表单字段：
+        resume_text   粘贴的简历文本（可选）
+        resume_file   上传的简历文件（可选）
+        job_ids       选中的岗位 ID 列表
+    """
+    t_start = time.time()
+
+    # ---------- 1. 获取简历文本 ----------
+    raw_text = (request.form.get('resume_text') or '').strip()
+    filename = ''
+
+    file = request.files.get('resume_file')
+    if file and file.filename:
+        safe_name = secure_filename(file.filename) or 'resume.pdf'
+        save_path = os.path.join(config.UPLOAD_FOLDER, safe_name)
+        file.save(save_path)
+        filename = safe_name
+        try:
+            parsed = parse_resume(save_path)
+            raw_text = parsed['raw_text']
+            contact = parsed['contact']
+            education = parsed['education']
+            sections = parsed['sections']
+        except Exception as e:
+            return _render_error(f'简历解析失败：{e}')
+    else:
+        if not raw_text:
+            return _render_error('请上传简历文件或粘贴简历内容')
+        if len(raw_text) < config.MIN_RESUME_LENGTH:
+            return _render_error(
+                f'简历内容过短（{len(raw_text)} 字），'
+                f'至少需要 {config.MIN_RESUME_LENGTH} 字')
+        cleaned = clean_text(raw_text)
+        raw_text = cleaned
+        sections = split_sections(cleaned)
+        contact = {'name': '', 'phone': '', 'email': ''}
+        education = {'education': '', 'major': '', 'graduation_year': ''}
+        filename = '粘贴的文本'
+
+    # ---------- 2. 获取岗位 ----------
+    job_ids = request.form.getlist('job_ids')
+    if not job_ids:
+        return _render_error('请至少选择一个目标岗位')
+    try:
+        job_ids = [int(x) for x in job_ids]
+    except ValueError:
+        return _render_error('岗位参数格式错误')
+
+    jobs, errors = _load_jobs_for_match(job_ids)
+    if not jobs:
+        return _render_error('；'.join(errors) or '没有可用的岗位')
+
+    # ---------- 3. 通道A：规则算法 ----------
+    t_rule = time.time()
+    resume_edu = get_edu_level(education.get('education', ''))
+    resume_info = {
+        'edu_level': resume_edu,
+        'major': education.get('major', ''),
+        'internship_months': 6,
+    }
+    skill_dict = get_skill_dict()
+
+    rule_results = {}
+    for job in jobs:
+        rule_results[job['id']] = rule_match(
+            raw_text, job['text'],
+            job_skills=job['skills'],
+            job_keywords=job['keywords'],
+            resume_edu_level=resume_edu,
+            job_edu_level=job['education'],
+            resume_major=resume_info['major'],
+            resume_internship=resume_info['internship_months'],
+            job_experience=job['experience'],
+            skill_dict=skill_dict,
+        )
+    rule_elapsed = int((time.time() - t_rule) * 1000)
+
+    # ---------- 4. 通道B：LLM 语义（并发）----------
+    t_llm = time.time()
+    llm_results = score_batch(
+        [{'id': j['id'], 'text': j['text'], 'skill_count': len(j['skills']),
+          'name': j['name']} for j in jobs],
+        raw_text,
+        concurrency=config.LLM_SCORE_CONCURRENCY,
+    )
+    llm_elapsed = int((time.time() - t_llm) * 1000)
+
+    # ---------- 5. 融合 + 落库 ----------
+    conn = get_connection()
+    cursor = conn.cursor()
+    # 确保简历记录存在
+    cursor.execute(
+        '''INSERT INTO resumes (filename, raw_text, education, major, graduation_year,
+                               internship_months, skills, projects, extract_method)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+        (filename, raw_text, education.get('education', ''), education.get('major', ''),
+         education.get('graduation_year', ''), resume_info['internship_months'],
+         json.dumps([], ensure_ascii=False), json.dumps([], ensure_ascii=False),
+         'manual'))
+    resume_id = cursor.lastrowid
+
+    results = []
+    for job in jobs:
+        rule = rule_results.get(job['id'], {})
+        llm = llm_results.get(job['id'], {'ok': False, 'status': 'failed',
+                                          'error': '未返回结果'})
+        fused = fuse(rule, llm)
+
+        cursor.execute('''
+            INSERT INTO match_records
+              (resume_id, job_id, score_total, score_hard, score_tfidf, score_skill,
+               score_edu, matched_skills, missing_skills, suggestions,
+               rule_score, llm_score, final_score, llm_detail, llm_status,
+               fusion_note, prompt_version, match_level)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            resume_id, job['id'],
+            fused['final_score'], rule.get('score_hard', 0),
+            rule.get('score_tfidf', 0), rule.get('score_skill', 0), rule.get('score_edu', 0),
+            json.dumps(fused['matched_skills'], ensure_ascii=False),
+            json.dumps(fused['missing_skills'], ensure_ascii=False),
+            fused['advice'],
+            fused['rule_score'], fused['llm_score'], fused['final_score'],
+            fused['raw'], fused['llm_status'], fused['note'],
+            fused['prompt_version'], fused['level'],
+        ))
+        record_id = cursor.lastrowid
+
+        results.append({
+            'record_id': record_id,
+            'job': job,
+            'rule': rule,
+            'llm': llm,
+            'fused': fused,
+        })
+
+    conn.commit()
+    conn.close()
+
+    # ---------- 6. 存 session，跳转报告页 ----------
+    session['match_result'] = {
+        'resume_id': resume_id,
+        'filename': filename,
+        'contact': contact,
+        'education': education,
+        'sections': sections,
+        'results': [{
+            'record_id': r['record_id'],
+            'job': r['job'],
+            'rule': r['rule'],
+            'llm': {k: v for k, v in r['llm'].items() if k != 'raw'},
+            'fused': r['fused'],
+        } for r in results],
+        'timing': {
+            'rule_ms': rule_elapsed,
+            'llm_ms': llm_elapsed,
+            'total_ms': int((time.time() - t_start) * 1000),
+        },
+    }
+    session.modified = True
+
+    return redirect(url_for('match_bp.show_report'))
+
+
+@bp.route('/report')
+def show_report():
+    """报告页：展示双通道评分结果。"""
+    data = session.get('match_result')
+    if not data:
+        return render_template('report.html', data=None,
+                               message='暂无匹配结果，请先执行一次匹配')
+
+    # 找到融合得分最高的岗位作为主展示
+    results = data['results']
+    main = max(results, key=lambda r: r['fused']['final_score'] or 0)
+
+    return render_template('report.html',
+                           data=data,
+                           main=main,
+                           results=results)
+
+
+@bp.route('/api/match', methods=['POST'])
+def api_match():
+    """
+    JSON API 版本，供答辩现场用 curl 或脚本快速验证。
+
+    请求体：{"resume_text": "...", "job_ids": [1, 2]}
+    """
+    payload = request.get_json(silent=True) or {}
+    raw_text = (payload.get('resume_text') or '').strip()
+    job_ids = payload.get('job_ids') or []
+
+    if not raw_text or not job_ids:
+        return {'ok': False, 'error': '缺少 resume_text 或 job_ids'}, 400
+
+    jobs, errors = _load_jobs_for_match([int(x) for x in job_ids])
+    if not jobs:
+        return {'ok': False, 'error': '；'.join(errors) or '没有可用岗位'}, 400
+
+    resume_edu = get_edu_level('')
+    skill_dict = get_skill_dict()
+
+    rule_results = {}
+    for job in jobs:
+        rule_results[job['id']] = rule_match(
+            raw_text, job['text'],
+            job_skills=job['skills'], job_keywords=job['keywords'],
+            job_edu_level=job['education'], job_experience=job['experience'],
+            skill_dict=skill_dict)
+
+    llm_results = score_batch(
+        [{'id': j['id'], 'text': j['text'], 'skill_count': len(j['skills'])} for j in jobs],
+        raw_text)
+
+    out = []
+    for job in jobs:
+        fused = fuse(rule_results.get(job['id'], {}), llm_results.get(job['id'], {}))
+        out.append({
+            'job': job['name'],
+            'final_score': fused['final_score'],
+            'level': fused['level'],
+            'rule_score': fused['rule_score'],
+            'llm_score': fused['llm_score'],
+            'consistency': fused['consistency'],
+            'dimensions': fused['dimensions'],
+            'matched_skills': fused['matched_skills'],
+            'missing_skills': fused['missing_skills'],
+            'highlights': fused['highlights'],
+            'gaps': fused['gaps'],
+            'advice': fused['advice'],
+        })
+
+    return {'ok': True, 'results': out}

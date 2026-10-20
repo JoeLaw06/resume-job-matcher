@@ -1,0 +1,331 @@
+/* ===============================================
+   style.css —— 全局样式（模块 M0）
+   职责：页面基础布局与视觉风格
+   说明：刻意保持简洁，答辩时视觉整洁比花哨更重要
+   =============================================== */
+
+/* ---------- CSS 变量：统一管理配色与尺寸 ---------- */
+:root {
+    --color-primary: #2c5aa0;
+    --color-primary-light: #4a7ec7;
+    --color-success: #2e9e5b;
+    --color-warning: #d68910;
+    --color-danger: #c0392b;
+    --color-text: #2c3e50;
+    --color-text-muted: #7f8c8d;
+    --color-border: #dfe4ea;
+    --color-bg: #f4f6f9;
+    --color-card: #ffffff;
+    --radius: 8px;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+/* ---------- 页头 ---------- */
+.header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    color: #fff;
+    padding: 36px 20px;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* ---------- 容器 ---------- */
+.container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+    background: var(--color-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 600;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--color-primary);
+    margin-bottom: 14px;
+}
+
+.card-desc {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+/* ---------- 提示条 ---------- */
+.alert {
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    font-size: 14px;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: #eaf7ef;
+    border-color: var(--color-success);
+    color: #1e6b3d;
+}
+
+.alert-warning {
+    background: #fdf6e8;
+    border-color: var(--color-warning);
+    color: #8a5a08;
+}
+
+.alert code {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+/* ---------- 模块卡片网格 ---------- */
+.module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+}
+
+.module-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: all 0.2s;
+}
+
+.module-card.done {
+    border-color: var(--color-success);
+    background: #f4fbf7;
+}
+
+.module-card.pending {
+    background: #fafbfc;
+}
+
+.module-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.module-code {
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    color: var(--color-primary);
+    background: #e8f0fa;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.module-status {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.module-card.done .module-status {
+    background: var(--color-success);
+    color: #fff;
+}
+
+.module-card.pending .module-status {
+    background: #e8eaed;
+    color: var(--color-text-muted);
+}
+
+.module-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.module-desc {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+/* ---------- 流程图 ---------- */
+.flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    flex: 1;
+    min-width: 120px;
+}
+
+.flow-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.flow-text {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.flow-text small {
+    display: block;
+    font-weight: normal;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.flow-arrow {
+    color: var(--color-text-muted);
+    font-size: 18px;
+}
+
+/* ---------- 页脚 ---------- */
+.footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--color-border);
+}
+
+/* ---------- 后续模块共用的基础样式 ---------- */
+/* 表单元素 */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.form-input, .form-textarea, .form-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.form-textarea {
+    min-height: 300px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+/* 按钮 */
+.btn {
+    display: inline-block;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--color-primary-light);
+}
+
+.btn-secondary {
+    background: #e8eaed;
+    color: var(--color-text);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 结果展示区 */
+.result-panel {
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin: 3px 5px 3px 0;
+}
+
+.tag-hit {
+    background: #e3f5ea;
+    color: #1e6b3d;
+    border: 1px solid #b8e0c8;
+}
+
+.tag-miss {
+    background: #fdecea;
+    color: #922b21;
+    border: 1px solid #f5c6c0;
+}

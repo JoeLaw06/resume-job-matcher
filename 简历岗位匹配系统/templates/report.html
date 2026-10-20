@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匹配诊断报告 - 简历岗位匹配诊断系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ---- 报告页专属样式 ---- */
+        .score-hero { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
+        @media (max-width: 800px) { .score-hero { grid-template-columns: 1fr; } }
+
+        .score-circle { width: 200px; height: 200px; border-radius: 50%; display: flex;
+            flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; }
+        .score-num { font-size: 52px; font-weight: 700; line-height: 1; }
+        .score-label { font-size: 13px; margin-top: 6px; }
+
+        .level-高度匹配 { background: #e3f5ea; color: #1e6b3d; }
+        .level-中度匹配 { background: #e6f0fa; color: #1f4e79; }
+        .level-低度匹配 { background: #fdf6e8; color: #8a5a08; }
+        .level-不匹配 { background: #fdecea; color: #922b21; }
+
+        /* 双通道对比表 */
+        .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .cmp-table th, .cmp-table td { padding: 9px 12px; border-bottom: 1px solid #eef1f5; text-align: center; }
+        .cmp-table th { background: #f7f9fc; font-weight: 600; color: var(--color-text-muted); font-size: 12px; }
+        .cmp-table td:first-child, .cmp-table th:first-child { text-align: left; }
+        .cmp-table tr:last-child td { border-bottom: none; }
+        .dim-exclusive { background: #f6f2fd; }
+        .dim-exclusive td { font-size: 11px; color: #6b46c1; }
+
+        .bar-track { background: #eef1f5; height: 7px; border-radius: 4px; overflow: hidden; min-width: 70px; }
+        .bar-fill { height: 100%; border-radius: 4px; transition: width .6s ease; }
+
+        .llm-only { font-size: 11px; color: #6b46c1; background: #f6f2fd; padding: 1px 6px; border-radius: 8px; }
+
+        .info-box { background: #f8fafc; border-left: 3px solid var(--color-primary);
+            padding: 12px 16px; border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.8; }
+        .info-box.warn { border-left-color: var(--color-warning); background: #fdf9f0; }
+        .info-box.danger { border-left-color: var(--color-danger); background: #fdf5f4; }
+
+        .gap-item { padding: 9px 12px; background: #fdf5f4; border-radius: 6px; margin-bottom: 7px;
+            font-size: 13px; border-left: 3px solid var(--color-danger); }
+        .highlight-item { padding: 9px 12px; background: #f0f9f4; border-radius: 6px; margin-bottom: 7px;
+            font-size: 13px; border-left: 3px solid var(--color-success); }
+
+        .job-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+        .job-tab { padding: 7px 14px; border: 1px solid var(--color-border); border-radius: 6px;
+            font-size: 13px; cursor: pointer; background: #fff; transition: all .15s; }
+        .job-tab:hover { border-color: var(--color-primary); }
+        .job-tab.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+        .job-panel { display: none; }
+        .job-panel.active { display: block; }
+
+        .detail-json { background: #1e2530; color: #c9d4e0; padding: 14px; border-radius: 6px;
+            font-family: Consolas, monospace; font-size: 11px; overflow-x: auto; max-height: 320px;
+            white-space: pre-wrap; word-break: break-all; line-height: 1.6; }
+
+        .timing { display: flex; gap: 20px; font-size: 12px; color: var(--color-text-muted); flex-wrap: wrap; }
+        .timing b { color: var(--color-text); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <h1>匹配诊断报告</h1>
+            <p class="subtitle">双通道评分结果与可解释性分析</p>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if not data %}
+        <div class="card">
+            <div class="alert alert-warning">{{ message or '暂无匹配结果' }}</div>
+            <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">去执行匹配</a>
+        </div>
+        {% else %}
+
+        <!-- 简历信息条 -->
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <strong>简历文件</strong>：{{ data.filename }}
+                    {% if data.contact.name %}　·　<strong>姓名</strong>：{{ data.contact.name }}{% endif %}
+                    {% if data.education.education %}　·　<strong>学历</strong>：{{ data.education.education }}{% endif %}
+                    {% if data.education.major %}　·　<strong>专业</strong>：{{ data.education.major }}{% endif %}
+                </div>
+                <div class="timing">
+                    <span>算法通道 <b>{{ data.timing.rule_ms }} ms</b></span>
+                    <span>AI 通道 <b>{{ data.timing.llm_ms }} ms</b></span>
+                    <span>总耗时 <b>{{ data.timing.total_ms }} ms</b></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 岗位切换标签 -->
+        {% if results|length > 1 %}
+        <div class="job-tabs">
+            {% for r in results %}
+            <div class="job-tab {% if loop.first %}active{% endif %}" data-idx="{{ loop.index0 }}"
+                 onclick="switchJob({{ loop.index0 }})">
+                {{ r.job.name[:14] }}　<b>{{ r.fused.final_score }}</b>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% for r in results %}
+        <div class="job-panel {% if loop.first %}active{% endif %}" id="job-{{ loop.index0 }}">
+
+            <!-- 得分总览 -->
+            <div class="card">
+                <div class="score-hero">
+                    <div class="score-circle level-{{ r.fused.level }}">
+                        <div class="score-num">{{ r.fused.final_score }}</div>
+                        <div class="score-label">综合匹配度 · {{ r.fused.level }}</div>
+                    </div>
+                    <div>
+                        <h2 class="card-title" style="border:none; margin-bottom:8px; padding-bottom:0;">
+                            {{ r.job.name }}
+                        </h2>
+                        <p class="card-desc" style="margin-bottom:14px;">
+                            {% if r.job.city %}📍 {{ r.job.city }}　{% endif %}
+                            {% if r.job.salary_min %}💰 {{ r.job.salary_min }}-{{ r.job.salary_max }}K　{% endif %}
+                            🎓 要求 {{ r.job.education }}　💼 {{ r.job.experience }}
+                        </p>
+
+                        <!-- 双通道对比 -->
+                        <table class="cmp-table">
+                            <thead>
+                            <tr>
+                                <th>评分维度</th>
+                                <th>规则算法</th>
+                                <th>AI 语义评估</th>
+                                <th>融合后</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% set dims = [
+                                ('skill_score', '技能匹配度', 40, false),
+                                ('experience_score', '经历相关度', 25, false),
+                                ('education_score', '学历门槛', 15, false),
+                                ('understanding_score', '岗位理解', 20, true)
+                            ] %}
+                            {% for key, name, mx, exclusive in dims %}
+                            <tr class="{{ 'dim-exclusive' if exclusive else '' }}">
+                                <td>
+                                    {{ name }} <span style="color:#9aa5b1; font-size:11px;">/ {{ mx }}</span>
+                                    {% if exclusive %}<br><span class="llm-only">AI 独家</span>{% endif %}
+                                </td>
+                                <td>
+                                    {% if exclusive %}
+                                    <span style="color:#b8c0cc;">不适用</span>
+                                    {% else %}
+                                    {{ r.fused.dimensions.rule[key] }} / {{ mx }}
+                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.rule[key] / mx * 100)|round(0) }}%; background:#2c5aa0;"></div></div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ r.fused.dimensions.llm.get(key, 0) }} / {{ mx }}
+                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.llm.get(key, 0) / mx * 100)|round(0) }}%; background:#6b46c1;"></div></div>
+                                </td>
+                                <td>
+                                    <b>{{ r.fused.dimensions.final[key] }}</b> / {{ mx }}
+                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.final[key] / mx * 100)|round(0) }}%; background:#2e9e5b;"></div></div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            <tr style="background:#f7f9fc; font-weight:700;">
+                                <td>总分</td>
+                                <td>{{ r.fused.rule_score }}</td>
+                                <td>{{ r.fused.llm_score if r.fused.llm_score is not none else 'N/A' }}</td>
+                                <td style="color:var(--color-primary); font-size:16px;">{{ r.fused.final_score }}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- 一致性说明 -->
+                        <div class="info-box {{ 'warn' if r.fused.consistency != '一致' }}" style="margin-top:14px;">
+                            <strong>双通道一致性：{{ r.fused.consistency }}</strong>（分差 {{ r.fused.diff }} 分）<br>
+                            {{ r.fused.note }}
+                            {% for n in r.fused.notes %}
+                            <br>· {{ n }}
+                            {% endfor %}
+                        </div>
+
+                        {% if not r.fused.llm_available %}
+                        <div class="info-box danger" style="margin-top:10px;">
+                            <strong>AI 语义评分不可用</strong>：{{ r.llm.get('error', '未知原因') }}<br>
+                            系统已自动降级为纯算法评分，演示功能不受影响。
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 技能与诊断 -->
+            <div class="match-layout">
+                <section class="card">
+                    <h2 class="card-title">技能匹配明细</h2>
+
+                    <div style="margin-bottom:16px;">
+                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">
+                            ✓ 已命中技能（{{ r.fused.matched_skills|length }}）
+                        </div>
+                        {% if r.fused.matched_skills %}
+                        {% for s in r.fused.matched_skills %}
+                        <span class="tag tag-hit">{{ s }}</span>
+                        {% endfor %}
+                        {% else %}
+                        <p style="font-size:13px; color:var(--color-text-muted);">未命中岗位要求的任何技能</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">
+                            ✗ 缺失技能（{{ r.fused.missing_skills|length }}）
+                        </div>
+                        {% if r.fused.missing_skills %}
+                        {% for s in r.fused.missing_skills %}
+                        <span class="tag tag-miss">{{ s }}</span>
+                        {% endfor %}
+                        {% else %}
+                        <p style="font-size:13px; color:var(--color-text-muted);">岗位要求技能已全部覆盖</p>
+                        {% endif %}
+                    </div>
+
+                    {% if r.rule.hard_details %}
+                    <div style="margin-top:20px;">
+                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">硬性条件检查</div>
+                        {% for name, ok, desc in r.rule.hard_details %}
+                        <div style="font-size:12px; margin-bottom:4px;">
+                            {{ '✓' if ok else '✗' }} <strong>{{ name }}</strong>：{{ desc }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </section>
+
+                <section class="card">
+                    <h2 class="card-title">AI 诊断</h2>
+
+                    {% if r.fused.highlights %}
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✓ 匹配亮点</div>
+                        {% for h in r.fused.highlights %}
+                        <div class="highlight-item">{{ h }}</div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✓ 匹配亮点</div>
+                        <p style="font-size:13px; color:var(--color-text-muted); padding:8px 0;">
+                            AI 未给出额外亮点说明，请参考上方命中技能与硬性条件检查。
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    {% if r.fused.gaps %}
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✗ 差距项</div>
+                        {% for g in r.fused.gaps %}
+                        <div class="gap-item">{{ g }}</div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✗ 差距项</div>
+                        <p style="font-size:13px; color:var(--color-text-muted); padding:8px 0;">
+                            AI 未识别出明显差距项，岗位要求的技能已全部覆盖。
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    {% if r.fused.advice %}
+                    <div class="info-box">
+                        <strong>改进建议</strong><br>{{ r.fused.advice }}
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <!-- 可追溯性 -->
+            <section class="card">
+                <h2 class="card-title">评分过程可追溯信息</h2>
+                <p class="card-desc">
+                    保留 AI 通道的原始输出，评分结果可被复核与质疑——
+                    这是「AI 不是黑箱」的设计体现。Prompt 版本：{{ r.fused.prompt_version }}
+                </p>
+                <details>
+                    <summary style="cursor:pointer; font-size:13px; color:var(--color-primary);">
+                        查看 AI 原始 JSON 输出
+                    </summary>
+                    <div class="detail-json" style="margin-top:10px;">{{ r.fused.raw or '（本次未产生 AI 输出）' }}</div>
+                </details>
+                {% if r.fused.warnings %}
+                <div class="info-box warn" style="margin-top:12px;">
+                    <strong>评分过程自动修正 {{ r.fused.warnings|length }} 项</strong>：
+                    {% for w in r.fused.warnings %}{{ w }}{% if not loop.last %}；{% endif %}{% endfor %}
+                </div>
+                {% endif %}
+            </section>
+        </div>
+        {% endfor %}
+
+        <div class="btn-group">
+            <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">重新匹配</a>
+            <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
+    </footer>
+
+    <script>
+    function switchJob(idx) {
+        document.querySelectorAll('.job-panel').forEach(function (p) {
+            p.classList.remove('active');
+        });
+        document.querySelectorAll('.job-tab').forEach(function (t) {
+            t.classList.remove('active');
+        });
+        document.getElementById('job-' + idx).classList.add('active');
+        document.querySelector('.job-tab[data-idx="' + idx + '"]').classList.add('active');
+    }
+    </script>
+</body>
+</html>

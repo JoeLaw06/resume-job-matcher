@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能匹配 - 简历岗位匹配诊断系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ---- 匹配页专属样式 ---- */
+        .match-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .match-layout { grid-template-columns: 1fr; } }
+
+        .job-list { max-height: 480px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 6px; }
+        .job-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #f0f2f5; transition: background .15s; }
+        .job-item:last-child { border-bottom: none; }
+        .job-item:hover { background: #f7f9fc; }
+        .job-item input[type=checkbox] { margin-top: 4px; width: 15px; height: 15px; cursor: pointer; }
+        .job-info { flex: 1; }
+        .job-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+        .job-meta { font-size: 12px; color: var(--color-text-muted); }
+        .job-meta span { margin-right: 10px; }
+
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+        .filter-btn { padding: 4px 12px; border: 1px solid var(--color-border); border-radius: 14px; font-size: 12px; cursor: pointer; background: #fff; transition: all .15s; }
+        .filter-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+        .filter-btn.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 18px; }
+        .step-hint { font-size: 12px; color: var(--color-text-muted); margin-top: 8px; line-height: 1.7; }
+        .selected-count { font-size: 13px; color: var(--color-primary); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <h1>智能匹配诊断</h1>
+            <p class="subtitle">双通道评分：TF-IDF 规则算法 + GLM-4-Flash 语义理解</p>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+        {% endif %}
+
+        {% if resume_info %}
+        <div class="alert alert-success">
+            已载入简历：<strong>{{ resume_info.filename }}</strong>
+            {% if resume_info.contact.name %}（{{ resume_info.contact.name }}）{% endif %}
+            · 识别到 {{ resume_info.sections|length }} 个段落
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('match_bp.run_match') }}" enctype="multipart/form-data">
+            <div class="match-layout">
+                <!-- 左：简历上传 -->
+                <section class="card">
+                    <h2 class="card-title">第一步 · 录入简历</h2>
+                    <p class="card-desc">支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析，表格型简历请用粘贴方式。</p>
+
+                    <div class="form-group">
+                        <label class="form-label">上传简历文件</label>
+                        <input type="file" name="resume_file" accept=".pdf,.docx,.txt" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">或直接粘贴简历内容</label>
+                        <textarea name="resume_text" class="form-textarea"
+                                  placeholder="把简历全文粘贴到这里……"></textarea>
+                    </div>
+                </section>
+
+                <!-- 右：岗位选择 -->
+                <section class="card">
+                    <h2 class="card-title">第二步 · 选择目标岗位</h2>
+                    <p class="card-desc">
+                        已选 <span class="selected-count" id="selCount">0</span> 个岗位。
+                        多选时 AI 通道并发评分，6 个岗位约 17 秒完成。
+                    </p>
+
+                    <div class="filter-bar">
+                        <button type="button" class="filter-btn active" data-cat="">全部（{{ jobs|length }}）</button>
+                        {% for cat, cnt in categories.items() %}
+                        <button type="button" class="filter-btn" data-cat="{{ cat }}">{{ cat }}（{{ cnt }}）</button>
+                        {% endfor %}
+                        <button type="button" class="filter-btn" id="selAll">全选</button>
+                        <button type="button" class="filter-btn" id="selNone">清空</button>
+                    </div>
+
+                    <div class="job-list" id="jobList">
+                        {% for j in jobs %}
+                        <label class="job-item" data-cat="{{ j.category or '其他' }}">
+                            <input type="checkbox" name="job_ids" value="{{ j.id }}">
+                            <div class="job-info">
+                                <div class="job-name">{{ j.position }}</div>
+                                <div class="job-meta">
+                                    {% if j.city %}<span>📍 {{ j.city }}</span>{% endif %}
+                                    {% if j.salary_min %}<span>💰 {{ j.salary_min }}-{{ j.salary_max }}K</span>{% endif %}
+                                    <span>🎓 {{ j.education or '不限' }}</span>
+                                    <span>💼 {{ j.experience or '不限' }}</span>
+                                    <span class="job-cat">{{ j.category or '其他' }}</span>
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">开始双通道匹配评分</button>
+                <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
+            </div>
+            <p class="step-hint">
+                评分流程：① 规则算法通道（TF-IDF 相似度 + 技能覆盖率 + 硬性条件，本地计算）→
+                ② AI 语义通道（GLM-4-Flash，四维语义评分）→
+                ③ 双通道加权融合 + 一致性检查 → ④ 生成诊断报告<br>
+                若 AI 通道不可用（断网/额度不足），系统自动降级为纯算法评分，功能不中断。
+            </p>
+        </form>
+    </main>
+
+    <footer class="footer">
+        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
+    </footer>
+
+    <script>
+    // 岗位筛选与选择计数
+    (function () {
+        var items = document.querySelectorAll('.job-item');
+        var btns = document.querySelectorAll('.filter-btn[data-cat]');
+        var countEl = document.getElementById('selCount');
+
+        function updateCount() {
+            var n = document.querySelectorAll('.job-item input:checked').length;
+            countEl.textContent = n;
+        }
+
+        btns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                btns.forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                var cat = btn.dataset.cat;
+                items.forEach(function (it) {
+                    var show = !cat || it.dataset.cat === cat;
+                    it.style.display = show ? '' : 'none';
+                });
+            });
+        });
+
+        items.forEach(function (it) {
+            it.querySelector('input').addEventListener('change', updateCount);
+        });
+
+        document.getElementById('selAll').addEventListener('click', function () {
+            var cat = document.querySelector('.filter-btn.active').dataset.cat;
+            items.forEach(function (it) {
+                var show = !cat || it.dataset.cat === cat;
+                if (show) it.querySelector('input').checked = true;
+            });
+            updateCount();
+        });
+
+        document.getElementById('selNone').addEventListener('click', function () {
+            items.forEach(function (it) { it.querySelector('input').checked = false; });
+            updateCount();
+        });
+
+        updateCount();
+    })();
+    </script>
+</body>
+</html>
