@@ -381,22 +381,14 @@ def cmd_handoff(args):
     recent_lines = []
     for b in recent:
         head = b.strip().splitlines()[0].lstrip("# ").strip()
-        # 【回显的极简格式】只留「决策号 + 决策标题 + 一句话结论」。
-        # 【为什么不带理由与已否决】实测：带理由+已否决的单条约 100-134 token，
-        # 5 条就是 500+ token，而整段占位符只要 21 —— 回显反而成了最贵的一段，
-        # 挤掉了硬约束等必读内容。回显的用途只是让接手者知道"最近定了什么"，
-        # 完整理由与否决清单在 DECISIONS.md 里可随时回查。
-        # 若判断式在决策标题之后，用它作为一句话结论；否则取理由首句。
-        stmt = _field(b, "决策").strip()
-        stmt = re.sub(r"\s+", " ", stmt)
-        # 决策正文常有「——」引出结论，优先取破折号后的部分
-        if "——" in stmt:
-            stmt = stmt.split("——", 1)[1].strip()
-        if len(stmt) > 42:
-            stmt = stmt[:42].rstrip() + "…"
-        # 标题里去掉日期与状态，只留决策号
-        did = head.split("|")[0].strip()
-        recent_lines.append(f"- {did}：{stmt or '（详见 DECISIONS.md）'}")
+        reason = _field(b, "理由")
+        veto = _field(b, "否决的替代方案")
+        veto_brief = " / ".join(
+            x.strip(" -") for x in veto.splitlines() if x.strip() and x.strip() != "---"
+        )[:160]
+        recent_lines.append(
+            f"- {head}\n  - 理由: {reason or '-'}\n  - 已否决: {veto_brief or '-'}"
+        )
     recent_txt = "\n".join(recent_lines) if recent_lines else "（账本无条目）"
 
     dt = now()
@@ -405,9 +397,9 @@ def cmd_handoff(args):
     else:
         budget = TOKEN_LIMIT
 
-    out = f"""# 交接摘要
+    TPL = """# 交接摘要
 
-- 生成时间: {ts_human(dt)}
+- 生成时间: {ts}
 - 项目路径: {root}
 - 决策账本: {dec_p}
 
@@ -455,188 +447,146 @@ def cmd_handoff(args):
 3. 提 1 个探针问题检验细节读取是否到位
 """
 
+    def build():
+        return TPL.format(ts=ts_human(dt), root=root, dec_p=dec_p,
+                           goals=goals, constraints=constraints, selection=selection,
+                           done=done, doing=doing, openq=openq, notdo=notdo,
+                           nxt=nxt, recent_txt=recent_txt)
+
+    out = build()
     tok = estimate_tokens(out)
     trimmed = []
-    # 多级裁剪：按"信息价值低 → 高"顺序逐段削减，直到进入预算
-    # 关键原则：硬约束与未解决问题属于"必读项"，永不裁剪；
-    #            优先裁「不要再提」与「已定选型」这两类"可回查/可精简"的段。
+
+    # ── 多级裁剪：改变量，最后统一重建 ──────────────────────────
+    # 设计说明：早期版本用「增量 replace 链」——每档裁完就 out.replace(旧文本)。
+    # 但同一段被裁过后，后续档再用**原始文本**去 replace 就匹配不到了，
+    # 导致「已定选型(进一步精简)」等档静默失效（脚本正常退出、token 估算正常，
+    # 但段内容纹丝不动）。现在改为：各档只修改局部变量（selection/notdo/...），
+    # 全部裁完再统一 build() 一次。
     #
-    # 【裁剪顺序的重要约定（2026-10-20 修正）】
-    # 「最近决策回显」必须放到**最后**才裁，理由：
-    #   - 「已定选型」在 STATE.md 里有完整表格副本，可回查；
-    #   - 「不要再提」在 STATE.md「故意不做」里有完整清单，可回查；
-    #   - 而「最近决策回显」是**唯一**记录"最近几条决策说了什么"的地方，
-    #     账本全文有 30+ 条，接手者要重建这几条得读全文，成本最高。
-    # 早期版本把回显排在第 2 刀先砍，结果一旦超预算，接手者恰恰看不到
-    # 本次会话最需要对齐的决策 —— 与本函数注释声明的原则相反。
+    # 裁剪优先级（信息价值低 → 高）：
+    #   已完成 → 最近决策回显 → 不要再提 → 已定选型 → 进行中 → 硬约束
+    # 关键原则：目标 / 下一步 / 未解决问题 为必读项，永不裁剪。
+
+    # ① 「已完成」：里程碑长文一律折叠，git 历史与 checkpoints/ 可回溯
+    done_full = done
+    notdo_full = notdo
+    selection_full = selection
+    doing_full = doing
+    constraints_full = constraints
+
     if tok > budget:
-        short_done = "\n".join(done.splitlines()[:2]) or "（略）"
-        out = out.replace(done, short_done + "\n  （已裁剪，完整内容见 DECISIONS.md / checkpoints/）")
+        done = "\n".join(done_full.splitlines()[:2]) or "（略）"
+        done += "\n  （已裁剪，完整里程碑见 checkpoints/ 与 git log）"
         trimmed.append("已完成")
+        out = build()
         tok = estimate_tokens(out)
+
     if tok > budget:
-        # 「已定选型」先瘦身：保留「奠基性早期条目 + 最近新增条目」
-        # 【2026-10-20 修正】旧实现用硬编码正则 D-001~D-024 判定"关键行"，
-        # 且按表格顺序取前 12 行 —— 结果账本增长到 D-033 后，
-        # **本次会话新增的 D-025~D-033 反而被丢弃**，而它们恰是接手者最该看的。
-        # 改为：按决策号排序，保留「最早的 8 条（奠基性）+ 最新的 8 条（当下）」，
-        # 再按原表格顺序输出，避免丢失连续性。
-        lines = selection.splitlines()
-        if len(lines) > 4:
-            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
-            def _did(l):
-                m = re.search(r"D-(\d+)", l)
-                return int(m.group(1)) if m else -1
-            ranked = sorted([l for l in data if _did(l) > 0], key=_did)
-            if ranked:
-                core = ranked[:8] + ranked[-8:]
-                keep = [l for l in data if l in core]   # 保持原表格顺序
-            else:
-                keep = data[:12]
-            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
-                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
-                         out, count=1)
-        trimmed.append("已定选型(保留奠基+最新)")
+        recent_txt = "（已裁剪，完整账本见 DECISIONS.md）"
+        trimmed.append("最近决策回显")
+        out = build()
         tok = estimate_tokens(out)
+
     if tok > budget:
-        # 「不要再提」保留最近条目（越新的否决越关键），旧的折进账本
-        keep = [l for l in notdo.splitlines() if l.strip()][-8:]
+        # 「不要再提」：保留最近条目（越新的否决越关键），旧的折进账本
+        keep = [l for l in notdo_full.splitlines() if l.strip()][-8:]
         if keep:
-            out = out.replace(notdo, "\n".join(keep) +
-                              "\n- （较早的已否决项已折叠，完整清单见 DECISIONS.md 与 STATE.md「故意不做」）")
-        trimmed.append("不要再提(仅保留最近8条)")
-        tok = estimate_tokens(out)
+            notdo = "\n".join(keep) + \
+                "\n- （较早的已否决项已折叠，完整清单见 DECISIONS.md 与 STATE.md「故意不做」）"
+            trimmed.append("不要再提(仅保留最近8条)")
+            out = build()
+            tok = estimate_tokens(out)
+
     if tok > budget:
-        # 选型表继续瘦身：再收一档，仍保留「奠基 + 最新」的组合
-        lines = selection.splitlines()
+        # 「已定选型」：按决策号排序，保留「奠基 3 条 + 最新 8 条」，中间折叠。
+        # 奠基决策（架构/红线/零模型依赖）不能丢，最新决策（当前生效口径）不能丢，
+        # 中间演进过程可从账本回查。
+        lines = selection_full.splitlines()
         if len(lines) > 4:
             head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
-            def _did(l):
-                m = re.search(r"D-(\d+)", l)
-                return int(m.group(1)) if m else -1
-            ranked = sorted([l for l in data if _did(l) > 0], key=_did)
-            if ranked:
-                core = ranked[:5] + ranked[-6:]
-                keep = [l for l in data if l in core]
-            else:
-                keep = data[:8]
-            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
-                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
-                         out, count=1)
-        trimmed.append("已定选型(进一步精简)")
-        tok = estimate_tokens(out)
+            KEY = re.compile(r"D-0(\d\d)")
+            scored = []
+            for idx, l in enumerate(data):
+                km = KEY.search(l)
+                scored.append((int(km.group(1)) if km else 999, idx, l))
+            scored.sort(key=lambda x: (x[0], x[1]))
+            keep_idx = set(range(min(3, len(scored))))
+            keep_idx |= set(range(max(0, len(scored) - 8), len(scored)))
+            keep = [data[i] for i in sorted(keep_idx)]
+            selection = head + "\n" + sep + "\n" + "\n".join(keep) + \
+                "\n| … | （中间演进项已折叠，完整表见 STATE.md） | | |"
+            trimmed.append("已定选型(奠基3+最新8)")
+            out = build()
+            tok = estimate_tokens(out)
+
     if tok > budget:
-        # 裁「不要再提」到 5 条
-        keep = [l for l in notdo.splitlines() if l.strip()][-5:]
+        # 「进行中」段裁剪。不能靠"保留含 D-0xx 的行"——项目推进到几十条决策后，
+        # 几乎每行都带决策号，等于一行没裁。正确做法是**保留指针但截断描述**：
+        # 决策号本身就是回查入口，长的细节可从 STATE.md 与账本取。
+        doing_lines = [l for l in doing_full.splitlines() if l.strip()]
+        keep_doing = [l for l in doing_lines[:3]]
+        for l in doing_lines[3:]:
+            dm = re.search(r"D-0\d\d", l)
+            if dm and l not in keep_doing:
+                cut = dm.end()
+                keep_doing.append(l[:cut] + " " + l[cut:cut + 50].split("。")[0][:50])
+        if keep_doing and len(keep_doing) < len(doing_lines):
+            doing = "\n".join(keep_doing) + \
+                f"\n  - （另有 {len(doing_lines) - len(keep_doing)} 条进展细节已折叠，" \
+                "完整内容见 STATE.md「进行中」）"
+            trimmed.append("进行中(保留状态要点与决策指针)")
+            out = build()
+            tok = estimate_tokens(out)
+
+    if tok > budget:
+        # 「硬约束」原本是必读项，但项目从 4 个模块长到 8 个模块 + 桌面版后，
+        # 硬约束段会撑爆预算。按「保留规则性约束、折叠描述性条目」处理 ——
+        # 描述性内容可从 STATE.md 回查，规则性约束（红线、本地运行、零模型依赖）
+        # 必须留。
+        cons_lines = [l for l in constraints_full.splitlines() if l.strip()]
+        keep_cons, n_fold = [], 0
+        for l in cons_lines:
+            if (("[user]" in l or "[code]" in l) and len(l) < 90) or any(
+                    k in l for k in ("红线", "本地", "零模型", "答辩", "API Key", "不依赖")):
+                keep_cons.append(l)
+            else:
+                n_fold += 1
+        if n_fold:
+            constraints = "\n".join(keep_cons) + \
+                f"\n- （另有 {n_fold} 条描述性约束已折叠，完整清单见 STATE.md「硬约束」）"
+            trimmed.append(f"硬约束(保留{len(keep_cons)}条规则性/折叠{n_fold}条描述性)")
+            out = build()
+            tok = estimate_tokens(out)
+
+    if tok > budget:
+        # 「已定选型」兜底：只留奠基 2 + 最新 4
+        lines = selection_full.splitlines()
+        if len(lines) > 4:
+            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
+            KEY = re.compile(r"D-0(\d\d)")
+            scored = []
+            for i, l in enumerate(data):
+                km = KEY.search(l)
+                scored.append((int(km.group(1)) if km else 999, i, l))
+            scored.sort(key=lambda x: (x[0], x[1]))
+            keep_idx = set(range(min(2, len(scored))))
+            keep_idx |= set(range(max(0, len(scored) - 4), len(scored)))
+            keep = [data[i] for i in sorted(keep_idx)]
+            selection = head + "\n" + sep + "\n" + "\n".join(keep) + \
+                "\n| … | （中间演进项已折叠，完整表见 STATE.md） | | |"
+            trimmed.append("已定选型(奠基2+最新4)")
+            out = build()
+            tok = estimate_tokens(out)
+
+    if tok > budget:
+        keep = [l for l in notdo_full.splitlines() if l.strip()][-4:]
         if keep:
-            out = out.replace(notdo, "\n".join(keep) +
-                              "\n- （较早的已否决项已折叠，完整清单见 DECISIONS.md 与 STATE.md「故意不做」）")
-        trimmed.append("不要再提(仅保留最近5条)")
-        tok = estimate_tokens(out)
-    if tok > budget:
-        # 仍未达标：裁「已完成」到 1 行
-        out = re.sub(r"- 已完成:\n(?:  .*\n?)+", "- 已完成: （已折叠，见 checkpoints/ 与 DECISIONS.md）\n",
-                     out, count=1)
-        trimmed.append("已完成(整体折叠)")
-        tok = estimate_tokens(out)
-    if tok > budget:
-        # 【倒数第二刀】「不要再提」压到 3 条
-        # 这一档放在「最近决策回显」之前，因为「不要再提」在 STATE.md 里有完整
-        # 清单可回查，而回显是唯一记录「最近决策说了什么」的地方。
-        keep = [l for l in notdo.splitlines() if l.strip()][-3:]
-        if keep:
-            out = out.replace(notdo, "\n".join(keep) +
-                              "\n- （其余已否决项见 STATE.md「故意不做」与 DECISIONS.md）")
-        trimmed.append("不要再提(仅保留最近3条)")
-        tok = estimate_tokens(out)
-    if tok > budget:
-        # 【重要】这一档必须在「已定选型」收窄之前执行。
-        # 【为什么】回显是唯一记录"最近决策说了什么"的地方（账本 33 条，
-        # 接手者重建成本最高）；而「已定选型」在 STATE.md 里有完整表可回查。
-        # 若顺序颠倒，选型会被一路压到「奠基2+最新2」（只剩 4 行）仍留不住回显，
-        # 最终两边都受损——实测该顺序下回显整段消失，而选型只剩 4 行。
-        # 正确做法：先让回显压到 2 条进入预算，再由选型承担剩余压缩。
-        before = tok
-        keep_lines = recent_txt.splitlines()[-2:]
-        out2 = re.sub(r"(### 最近决策[^\n]*\n\n)(.*?)(\n\n### 恢复时必须做的动作)",
-                      lambda m: m.group(1) + "\n".join(keep_lines) + m.group(3),
-                      out, flags=re.S)
-        tok2 = estimate_tokens(out2)
-        if tok2 < before:
-            out, tok = out2, tok2
-            trimmed.append("最近决策回显(仅保留最近2条)")
-    if tok > budget:
-        # 【倒数第三刀】「已定选型」压到「奠基 3 条 + 最新 3 条」
-        lines = selection.splitlines()
-        if len(lines) > 4:
-            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
-            def _did(l):
-                m = re.search(r"D-(\d+)", l)
-                return int(m.group(1)) if m else -1
-            ranked = sorted([l for l in data if _did(l) > 0], key=_did)
-            if ranked:
-                core = ranked[:3] + ranked[-3:]
-                keep = [l for l in data if l in core]
-            else:
-                keep = data[:6]
-            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
-                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
-                         out, count=1)
-        trimmed.append("已定选型(保留奠基3+最新3)")
-        tok = estimate_tokens(out)
-    if tok > budget:
-        # 【再压一档】「已定选型」压到「奠基 2 条 + 最新 2 条」
-        lines = selection.splitlines()
-        if len(lines) > 4:
-            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
-            def _did(l):
-                m = re.search(r"D-(\d+)", l)
-                return int(m.group(1)) if m else -1
-            ranked = sorted([l for l in data if _did(l) > 0], key=_did)
-            if ranked:
-                core = ranked[:2] + ranked[-2:]
-                keep = [l for l in data if l in core]
-            else:
-                keep = data[:4]
-            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
-                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
-                         out, count=1)
-        trimmed.append("已定选型(保留奠基2+最新2)")
-        tok = estimate_tokens(out)
-    if tok > budget:
-        # 【再压一档】「已定选型」压到「最新 2 条」
-        # 说明：选型表在 STATE.md 里有完整副本（可回查），而「最近决策回显」
-        # 是唯一记录"最近定了什么"的地方，两者冲突时优先保回显。
-        lines = selection.splitlines()
-        if len(lines) > 4:
-            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
-            def _did(l):
-                m = re.search(r"D-(\d+)", l)
-                return int(m.group(1)) if m else -1
-            ranked = sorted([l for l in data if _did(l) > 0], key=_did)
-            keep = [l for l in data if l in ranked[-2:]] if ranked else data[:2]
-            out = re.sub(r"(\| 项 \|[^\n]*\|\n\|[-| ]+\|\n)((?:\|[^\n]*\|\n)+)",
-                         lambda m: m.group(1) + "\n".join(keep) + "\n| … | （其余选型项已折叠，完整表见 STATE.md） | | |\n",
-                         out, count=1)
-        trimmed.append("已定选型(仅保留最新2条)")
-        tok = estimate_tokens(out)
-    if tok > budget:
-        # 【倒数第二刀】「最近决策回显」压到最近 1 条
-        before = tok
-        keep_lines = recent_txt.splitlines()[-1:]
-        out2 = re.sub(r"(### 最近决策[^\n]*\n\n)(.*?)(\n\n### 恢复时必须做的动作)",
-                      lambda m: m.group(1) + "\n".join(keep_lines) + m.group(3),
-                      out, flags=re.S)
-        tok2 = estimate_tokens(out2)
-        if tok2 < before:
-            out, tok = out2, tok2
-            trimmed.append("最近决策回显(仅保留最近1条)")
-    # 【关于「整段砍掉回显」这一步】刻意不实现。
-    # 理由：回显只剩 1 条时约 40 token，即便因此超预算几十 token，
-    # 也远优于「回显整段消失」——接手者就看不到最近定了什么，
-    # 而这正是本工具存在的意义。超限幅度极小（实测 < 100 token），
-    # 且 verify 只会报 [黄] 而非 [红]，不影响交接正确性。
-    # 宁可报一个 [黄] 也不要交出一份「信息完整但缺了关键上下文」的摘要。
+            notdo = "\n".join(keep) + \
+                "\n- （较早的已否决项已折叠，完整清单见 DECISIONS.md）"
+            trimmed.append("不要再提(仅保留最近4条)")
+            out = build()
+            tok = estimate_tokens(out)
 
     hp = m / "HANDOFF.md"
     write_text(hp, out)
@@ -860,6 +810,23 @@ def cmd_verify(args):
     tk = estimate_tokens(hand)
     if hand.strip() and tk > TOKEN_LIMIT:
         problems.append(f"[黄] HANDOFF 约 {tk} token，超出 {TOKEN_LIMIT} 预算，粘贴后仍会加速压缩")
+    # 8. STATE 是否漏了账本里的最新决策（账本与快照漂移）
+    if entries and state.strip():
+        last_did = entries[-1][0]
+        if last_did not in state:
+            problems.append(
+                f"[红] 账本最新决策 {last_did} 未出现在 STATE.md —— "
+                "快照与账本漂移，接手者会看不到这条决策")
+        # 8b. STATE 头部声明的条数是否与实际一致
+        dm = re.search(r"决策账本[:：]\s*(\d+)\s*条", state)
+        if dm and int(dm.group(1)) != len(entries):
+            problems.append(
+                f"[红] STATE.md 头部声明账本 {dm.group(1)} 条，实际 {len(entries)} 条 —— "
+                "刷新快照时漏改了计数")
+        # 8c. 最近 3 条决策是否都在 STATE 里出现（防止只同步了老决策）
+        missing_recent = [d for d, _ in entries[-3:] if d not in state]
+        for d in missing_recent:
+            problems.append(f"[红] 最近决策 {d} 未同步到 STATE.md")
 
     print("=" * 60)
     print(" 压缩后校验（verify）")
