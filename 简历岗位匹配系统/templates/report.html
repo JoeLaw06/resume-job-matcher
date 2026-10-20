@@ -15,10 +15,16 @@
         .score-num { font-size: 52px; font-weight: 700; line-height: 1; }
         .score-label { font-size: 13px; margin-top: 6px; }
 
+        /* CSS class 用单字（MatchLevel.value），展示文案用 display_name（D-027）
+           好处：改中文文案不会打乱样式绑定 */
+        .level-高 { background: #e3f5ea; color: #1e6b3d; }
+        .level-中 { background: #e6f0fa; color: #1f4e79; }
+        .level-低 { background: #fdf6e8; color: #8a5a08; }
+        .level-不匹配 { background: #fdecea; color: #922b21; }
+        /* 兼容历史落库数据（改枚举前存的中文全称） */
         .level-高度匹配 { background: #e3f5ea; color: #1e6b3d; }
         .level-中度匹配 { background: #e6f0fa; color: #1f4e79; }
         .level-低度匹配 { background: #fdf6e8; color: #8a5a08; }
-        .level-不匹配 { background: #fdecea; color: #922b21; }
 
         /* 双通道对比表 */
         .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -113,7 +119,7 @@
                 <div class="score-hero">
                     <div class="score-circle level-{{ r.fused.level }}">
                         <div class="score-num">{{ r.fused.final_score }}</div>
-                        <div class="score-label">综合匹配度 · {{ r.fused.level }}</div>
+                        <div class="score-label">综合匹配度 · {{ r.fused.level_display }}</div>
                     </div>
                     <div>
                         <h2 class="card-title" style="border:none; margin-bottom:8px; padding-bottom:0;">

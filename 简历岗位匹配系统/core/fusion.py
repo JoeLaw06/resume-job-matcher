@@ -15,14 +15,24 @@ core/fusion.py —— 双通道评分融合层
     两者互补，且可用带人工标注的测试集做相关性验证。
 
 【一致性检查】
-    两通道分差 ≤ 10  → 正常融合
-    10 < 分差 ≤ 25   → 正常融合，但用规则结果修正「技能覆盖率」维度
-    分差 > 25         → 以规则算法结果为准，LLM 结果仅作参考展示
-    理由：分差大说明模型可能理解偏了，此时规则算法的硬性判断更可信。
+    判定依据是「两通道的档位结论是否矛盾」，而非分差大小（见 D-017）。
+    档位相同   → 一致
+    相差一级   → 轻微分歧
+    相反       → 结论矛盾
+    理由：两通道评估口径本就不同（规则缺「岗位理解」维度、且 TF-IDF 在
+    简历-JD 短文本上判别力有限），30 分以上的分差是常态而非异常。
+    早期版本用固定绝对阈值 25 分判断，导致几乎所有样本被误判为分歧
+    而丢弃 LLM 结果，融合档位准确率实测仅 0%。
+
+【档位记号】
+    匹配等级统一定义在 MatchLevel 枚举里（D-027），本模块是唯一真相源。
+    展示用 display_name（中文全称），落库与统计用 value（单字）。
+    禁止在其他模块重新实现阈值判定。
 """
 
 import os
 import sys
+from enum import Enum
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -117,40 +127,88 @@ RULE_EVALUABLE_MAX = (DIM_MAX['skill_score'] + DIM_MAX['experience_score']
                       + DIM_MAX['education_score'])   # = 80
 
 
+class MatchLevel(str, Enum):
+    """
+    匹配等级枚举 —— 全系统档位记号的唯一真相源（D-027）。
+
+    【为什么用枚举而不是字符串常量】
+    早期版本 core/fusion.py:determine_level() 返回中文全称，
+    tools/validate_scoring.py:level_of() 返回单字，
+    两者是判定逻辑完全相同的复制实现。
+    D-024 记录的「准确率被误报为 0%」事故正是这类不一致的后果，
+    且事后已实证发生漂移（fusion.py 的 docstring 一度写着已废弃的旧阈值）。
+    枚举从类型层面阻止混用，并让阈值判定只有一处实现。
+
+    【两种记号的分工】
+        value        单字，'高'/'中'/'低'/'不匹配'
+                     → 用于落库 match_records.match_level
+                     → 用于页面 CSS class（稳定，不随展示文案改动而失效）
+                     → 用于与测试集人工标注（高/中/低）比对
+        display_name 中文全称，'高度匹配'/'中度匹配'/'低度匹配'/'不匹配'
+                     → 仅用于页面展示文案
+
+    继承 str 的原因：使成员可直接与字符串比较、可用作 dict 键、
+    可安全写入 sqlite（Jinja2 渲染时 str() 得到的是 value）。
+    """
+
+    LOW = '低', '低度匹配'
+    MID = '中', '中度匹配'
+    HIGH = '高', '高度匹配'
+    NONE = '不匹配', '不匹配'
+
+    def __new__(cls, value, display_name):
+        obj = str.__new__(cls, value)
+        obj._value_ = value
+        obj.display_name = display_name
+        return obj
+
+    @property
+    def rank(self):
+        """等级序号：NONE=0 / LOW=1 / MID=2 / HIGH=3。
+
+        用于 Spearman 秩相关计算与「档位距离」判断。
+        """
+        return _LEVEL_RANK[self.value]
+
+    def __str__(self):
+        return self.value
+
+
+# 等级序号表（供 rank 属性使用）
+_LEVEL_RANK = {'不匹配': 0, '低': 1, '中': 2, '高': 3}
+
+
 def determine_level(score):
     """
-    根据最终得分判定匹配等级。
+    根据最终得分判定匹配等级，返回 MatchLevel 成员。
 
-    阈值依据：29 份带人工标注测试集的实际分布（低 58 / 中 78 / 高 85），
-    恰好落在 60 与 80 边界两侧。
+    这是全系统唯一的档位判定实现。其他模块一律调用本函数，
+    不得自行复制阈值判断逻辑（D-027）。
+
+    阈值来源见 config.MATCH_LEVEL_HIGH / MID / LOW，
+    取值依据见决策 D-018（在 28 份带人工标注测试集上实测寻优得出）。
     """
     if score is None:
-        return '未知'
+        return MatchLevel.NONE
     if score >= config.MATCH_LEVEL_HIGH:
-        return '高度匹配'
+        return MatchLevel.HIGH
     if score >= config.MATCH_LEVEL_MID:
-        return '中度匹配'
+        return MatchLevel.MID
     if score >= config.MATCH_LEVEL_LOW:
-        return '低度匹配'
-    return '不匹配'
+        return MatchLevel.LOW
+    return MatchLevel.NONE
 
 
-# 匹配等级的顺序，用于计算两通道档位之间的距离
-LEVEL_SEQUENCE = ['不匹配', '低度匹配', '中度匹配', '高度匹配']
-
-
-def _level_distance(level_a, level_b):
+def level_distance(level_a, level_b):
     """
     计算两个匹配等级之间的距离（0 = 相同，2 = 相差两级）。
 
-    用于一致性检查：档位判定相反（距离 2）才是真正需要警惕的"分歧"。
+    用于一致性检查：档位判定相反（距离 2）才是真正需要警惕的「分歧」。
     """
     try:
-        ia = LEVEL_SEQUENCE.index(level_a)
-        ib = LEVEL_SEQUENCE.index(level_b)
-    except ValueError:
+        return abs(level_a.rank - level_b.rank)
+    except (AttributeError, KeyError):
         return 0
-    return abs(ia - ib)
 
 
 def fuse(rule_result, llm_result):
@@ -164,7 +222,7 @@ def fuse(rule_result, llm_result):
     返回:
         {
           'final_score': float,        # 融合后总分
-          'level': str,                # 匹配等级
+          'level': MatchLevel,         # 匹配等级枚举（.value 单字 / .display_name 全称）
           'rule_score': float,         # 规则算法原始总分
           'llm_score': float|None,     # LLM 原始总分
           'dimensions': {
@@ -306,15 +364,19 @@ def fuse(rule_result, llm_result):
         #
         rule_level = determine_level(rule_norm_total)
         llm_level = determine_level(llm_total)
-        distance = _level_distance(rule_level, llm_level)
+        distance = level_distance(rule_level, llm_level)
+
+        # 提示文案用中文全称（面向人读），枚举本身只提供单字 value
+        rule_label = rule_level.display_name
+        llm_label = llm_level.display_name
 
         if distance == 0:
             consistency = '一致'
-            note = f'两条评分通道均判定为「{llm_level}」，结论一致'
+            note = f'两条评分通道均判定为「{llm_label}」，结论一致'
         elif distance == 1:
             consistency = '略有差异'
-            note = (f'两条评分通道档位判定相差一级（规则「{rule_level}」/ '
-                    f'AI「{llm_level}」），融合结果以 AI 语义评估为主、'
+            note = (f'两条评分通道档位判定相差一级（规则「{rule_label}」/ '
+                    f'AI「{llm_label}」），融合结果以 AI 语义评估为主、'
                     f'算法评分作为参考')
         else:
             consistency = '明显分歧'
@@ -330,8 +392,8 @@ def fuse(rule_result, llm_result):
             #
             # 因此策略是：融合分数照常按权重计算（AI 为主），
             #           同时在界面明确标注分歧，提示评委人工关注。
-            note = (f'两通道档位判定相差较大（规则「{rule_level}」/ '
-                    f'AI「{llm_level}」），融合结果以 AI 语义评估为主，'
+            note = (f'两通道档位判定相差较大（规则「{rule_label}」/ '
+                    f'AI「{llm_label}」），融合结果以 AI 语义评估为主，'
                     f'建议结合算法评分明细人工复核')
         if rule_dims['understanding_score'] == 0 and llm_dims.get('understanding_score', 0) > 0:
             notes.append('「岗位理解」维度由 AI 语义通道独家提供，规则算法无法评估此项')
@@ -349,6 +411,8 @@ def fuse(rule_result, llm_result):
 
     return {
         'final_score': final_total,
+        # MatchLevel 枚举（继承 str，取 .value 得单字，.display_name 得中文全称）
+        # 页面展示用 display_name，CSS class 与落库用 value（D-027）
         'level': level,
         'rule_score': round(rule_total, 1),
         'llm_score': round(llm_total, 1) if llm_total is not None else None,

@@ -256,35 +256,84 @@ def check_hard_conditions(resume_edu_level, job_edu_level, resume_major='',
 
 
 def _check_experience(resume_months, job_experience):
-    """经验要求检查。返回 (是否通过, 说明)。"""
-    if not job_experience or job_experience in ('不限', ''):
-        return True, '岗位不限经验'
+    """
+    经验要求检查（分层口径，D-025）。返回 (是否通过, 说明)。
 
-    # 应届生岗位：实习经历达标即可
+    【为什么改成分层，而不是统一折算成年限】
+    早期实现把岗位经验要求统一折算成实习月数门槛
+    （1-3年→12月、3-5年→36月、5-10年→60月），实测导致 28 份测试样本中
+    24 份在经验项被判不通过并触发硬性封顶 55 分，档位准确率崩塌。
+    根因不是解析能力，而是**测试集构成与岗位经验要求结构性不匹配**：
+    简历多为应届，岗位多为社招。
+
+    真实招聘场景里，「应届/入门岗」看的是有没有动手过，
+    「社招岗」看的是攒没攒够年限——两者本就该用不同口径。
+
+    分层规则（见 config 中的分层配置与决策 D-025）：
+      · 要求 ≤1 年（含"经验不限"/"1年以内"）：有实习即通过；
+        无实习视为「在校可接受」，同样通过——**本档永不触发封顶**
+      · 要求 1-3 年：实习 ≥3 个月通过，≥6 个月记为「经验充足」，
+        <3 个月不通过（触发封顶）
+      · 要求 3-5 年 / 5-10 年 / N 年以上：保留严格年限折算。
+        当前测试集此类样本的实习月数普遍不足，该档标记为「未验证」
+
+    【返回值语义】
+        第一个元素为 True 表示该档不阻断硬性条件（不触发封顶）。
+    """
+    if not job_experience or job_experience in ('不限', '', '经验不限', '无经验要求'):
+        if resume_months > 0:
+            return True, f'岗位不限经验，有 {resume_months} 个月实习经历'
+        return True, '岗位不限经验，无实习经历亦可接受'
+
+    # --- 入门档：要求上限 ≤1 年（含"1年以内"）---
+    m = re.search(r'(\d+)\s*年\s*以内', job_experience)
+    if m:
+        if resume_months > 0:
+            return True, (f'岗位经验要求 {job_experience}，有 {resume_months} 个月实习经历，'
+                          f'满足入门档要求')
+        return True, (f'岗位经验要求 {job_experience}，无实习经历；'
+                      f'按在校/可接受处理，不参与封顶')
+
+    # --- 明确写"应届"的岗位：实习达标即可，无实习视为在校可接受 ---
     if '应届' in job_experience:
         if resume_months >= 1:
             return True, f'有 {resume_months} 个月实习经历，满足应届岗位实操要求'
-        return False, '岗位接受应届生但无实习经历'
+        return True, '岗位接受应届生，无实习经历按在校可接受处理，不参与封顶'
 
-    # 解析岗位要求的年限
+    # --- 区间档：1-3 年 / 3-5 年 / 5-10 年 ---
     m = re.search(r'(\d+)\s*-\s*(\d+)\s*年', job_experience)
     if m:
-        lo = int(m.group(1))
+        lo, hi = int(m.group(1)), int(m.group(2))
+
+        # 1-3 年 → 初级档：实习月数门槛
+        if lo <= config.EXPERIENCE_TIER_ENTRY_MAX_YEARS < hi:
+            min_m = config.EXPERIENCE_TIER_JUNIOR_MIN_MONTHS
+            full_m = config.EXPERIENCE_TIER_JUNIOR_FULL_MONTHS
+            if resume_months >= full_m:
+                return True, (f'实习 {resume_months} 个月，达到 {lo}-{hi} 年岗位的'
+                              f'初级档要求（经验充足，≥{full_m} 个月）')
+            if resume_months >= min_m:
+                return True, (f'实习 {resume_months} 个月，达到 {lo}-{hi} 年岗位的'
+                              f'初级档要求（≥{min_m} 个月）')
+            return False, (f'实习 {resume_months} 个月，低于 {lo}-{hi} 年岗位的'
+                           f'初级档门槛 {min_m} 个月')
+
+        # 3-5 年 / 5-10 年 → 社招档：保留严格年限折算，标记未验证
         need = lo * 12
         if resume_months >= need:
             return True, f'实习 {resume_months} 个月，满足 {lo} 年经验要求'
-        return False, f'实习 {resume_months} 个月，低于要求的 {lo} 年'
+        return False, (f'实习 {resume_months} 个月，低于要求的 {lo} 年'
+                       f'（社招档口径，测试集未验证）')
 
+    # --- N 年以上 ---
     m = re.search(r'(\d+)\s*年\s*以上', job_experience)
     if m:
-        need = int(m.group(1)) * 12
+        years = int(m.group(1))
+        need = years * 12
         if resume_months >= need:
-            return True, f'实习 {resume_months} 个月，满足 {int(m.group(1))} 年以上要求'
-        return False, f'实习 {resume_months} 个月，低于要求的 {int(m.group(1))} 年'
-
-    m = re.search(r'(\d+)\s*年\s*以内', job_experience)
-    if m:
-        return True, '岗位接受无经验者'
+            return True, f'实习 {resume_months} 个月，满足 {years} 年以上要求'
+        return False, (f'实习 {resume_months} 个月，低于要求的 {years} 年'
+                       f'（社招档口径，测试集未验证）')
 
     return True, '岗位未明确经验要求'
 

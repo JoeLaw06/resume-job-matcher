@@ -45,8 +45,10 @@ warnings.filterwarnings('ignore')
 import config
 from core.matcher import match
 from core.llm_scorer import LLMScorer
-from core.fusion import fuse, determine_level, _rule_dimensions, RULE_EVALUABLE_MAX, DIM_MAX
+from core.fusion import (fuse, determine_level, MatchLevel,
+                       _rule_dimensions, RULE_EVALUABLE_MAX, DIM_MAX)
 from core.parser import parse_resume
+from core.resume_extractor import extract_resume_fields
 from core.job_analyzer import analyze_jd_file
 from core.database import get_edu_level, get_skill_dict
 
@@ -147,37 +149,27 @@ def spearman(x, y):
     return 1 - 6 * d2 / (n * (n * n - 1))
 
 
-def level_of(score):
-    """
-    按配置阈值判定等级，返回与人工标注一致的档位记号。
-
-    【重要】必须返回单字（高/中/低），不能返回中文全称（高度匹配等）。
-    早期版本返回中文全称，而人工标注是单字，
-    导致比对时永远不相等，档位准确率被误报为 0%。
-    """
-    if score >= config.MATCH_LEVEL_HIGH:
-        return '高'
-    if score >= config.MATCH_LEVEL_MID:
-        return '中'
-    if score >= config.MATCH_LEVEL_LOW:
-        return '低'
-    return '不匹配'
-
-
 def _level_from_rank(rank):
-    """把人工档位序号转回等级记号。"""
+    """把人工档位序号转回等级记号（单字）。
+
+    单字记号与 MatchLevel.value 一致，两侧可比。
+    """
     return {1: '低', 2: '中', 3: '高'}.get(rank, '不匹配')
 
 
 def _lvl(score, hi, mid, lo):
-    """按给定阈值判定等级（寻优时用可变阈值）。"""
+    """按给定阈值判定等级（寻优时用可变阈值）。
+
+    阈值寻优必须能扫任意阈值组合，因此这里无法调用 determine_level()，
+    但仍返回 MatchLevel 枚举成员，保证记号与主判定路径同源。
+    """
     if score >= hi:
-        return '高'
+        return MatchLevel.HIGH
     if score >= mid:
-        return '中'
+        return MatchLevel.MID
     if score >= lo:
-        return '低'
-    return '不匹配'
+        return MatchLevel.LOW
+    return MatchLevel.NONE
 
 
 def main():
@@ -260,6 +252,10 @@ def main():
         resume_text = rr['raw_text']
         resume_edu = get_edu_level(rr['education']['education'])
 
+        # 实习月数用 M2 结构化抽取的真实值，不再硬编码 6（D-025 的前提）
+        fields = extract_resume_fields(rr['raw_text'], rr['sections'])
+        resume_internship = fields['internship']['total_months']
+
         # --- 通道A：规则算法 ---
         rule = match(
             resume_text, job_text,
@@ -267,13 +263,14 @@ def main():
             job_keywords=profile['duty_keywords'],
             resume_edu_level=resume_edu,
             job_edu_level=profile['education'],
-            resume_major=rr['education']['major'],
-            resume_internship=6,
+            resume_major=fields['education']['major'],
+            resume_internship=resume_internship,
             job_experience=profile['experience'],
             skill_dict=skill_dict,
-            # 验证阶段用宽松模式：实习月数的准确解析属于 M2 的职责，
-            # 此处若严格执行经验门槛，大量样本会被封顶，掩盖算法真实表现
-            strict_experience=False,
+            # 经验门槛按 D-025 的分层口径判定：
+            # 入门档（≤1年/不限）不参与封顶，1-3年按实习月数分档，
+            # 社招档保留严格年限折算。
+            strict_experience=True,
         )
 
         # --- 通道B：LLM 语义（带缓存）---
@@ -299,18 +296,21 @@ def main():
             'rule_score': rule['score_total'],
             'llm_score': llm.get('score'),
             'final_score': fused['final_score'],
-            'rule_level': level_of(rule['score_total']),
-            'llm_level': level_of(llm['score']) if llm.get('score') is not None else None,
-            'final_level': level_of(fused['final_score']),
+            'rule_level': determine_level(rule['score_total']).value,
+            'llm_level': (determine_level(llm['score']).value
+                           if llm.get('score') is not None else None),
+            'final_level': determine_level(fused['final_score']).value,
             'consistency': fused['consistency'],
             'matched_skills': len(rule['matched_skills']),
             'missing_skills': len(rule['missing_skills']),
             # 保留原始维度数据，供权重寻优使用
             '_rule_dims': _rule_dimensions(rule),
             '_llm_dims': llm.get('dimensions') or {},
-            # 规则通道的原始百分比数据（用于按新折算方式重建）
+            # 规则通道的原始百分比数据（供 rebuild 复用 fuse() 时重建输入）
             'rule_tfidf_pct': rule.get('score_tfidf', 0),
             'rule_skill_pct': rule.get('score_skill', 0),
+            'rule_edu_pct': rule.get('score_edu', 0),
+            'rule_kw_pct': rule.get('keywords_ratio', 0),
         }
         rows.append(row)
 
@@ -391,32 +391,41 @@ def main():
         print('=' * 72)
 
         # 用缓存的维度数据重建融合结果（不重新调用 LLM）
+        #
+        # 【必须复用 core.fusion.fuse()，不得自行重算 —— D-028】
+        # 早期版本在这里写了一份简化重算（rebuild 内部直接对原始规则维度加权），
+        # 漏掉了 fuse() 的两个关键步骤：
+        #   步骤1-2 规则三维和 → 归一化到 100 分制 → 再按各维度满分比例拆回
+        #   步骤3   学历维度固定取规则算法结果（不再乘 w_rule）
+        # 结果是寻优路径算出的分数与主路径不同口径：
+        # 寻优报「现行阈值准确率 75.0%」，而主报告实为 92.9%，
+        # 同一份数据两个结论，寻优结果不可信。
+        # 这与 D-027 是同一类问题（复制实现导致漂移），故一并消除。
         def rebuild(wr, wl, use_new_rule_dims):
-            """按给定权重重算融合分。use_new_rule_dims 决定用哪套规则维度。"""
-            scale = 100.0 / RULE_EVALUABLE_MAX
-            outs = []
-            for r in rows:
-                if not r['_llm_dims']:
-                    continue
-                rd = r['_rule_dims']
-                ld = r['_llm_dims']
-                if use_new_rule_dims:
-                    # 用「技能覆盖主导」的新折算方式
-                    skill_blend = (r.get('rule_skill_pct', 0) * 0.8
-                                   + r.get('rule_tfidf_pct', 0) * 0.2)
-                    rd = dict(rd)
-                    rd['skill_score'] = round(
-                        skill_blend / 100 * DIM_MAX['skill_score'], 1)
-                total = 0.0
-                for dim in DIM_MAX:
-                    if dim == 'education_score' and config.LLM_EDU_DIM_FIXED_TO_RULE:
-                        v = min(DIM_MAX[dim], rd[dim])
-                    elif dim == 'understanding_score':
-                        v = ld.get(dim, 0)
-                    else:
-                        v = min(DIM_MAX[dim], rd[dim]) * wr + ld.get(dim, 0) * wl
-                    total += v
-                outs.append((round(total, 1), LEVEL_ORDER[r['human_level']]))
+            """按给定权重重算融合分。复用 fuse()，保证与主路径同口径。"""
+            old_wr, old_wl = config.FUSION_WEIGHT_RULE, config.FUSION_WEIGHT_LLM
+            config.FUSION_WEIGHT_RULE, config.FUSION_WEIGHT_LLM = wr, wl
+            try:
+                outs = []
+                for r in rows:
+                    if not r['_llm_dims']:
+                        continue
+                    rule_stub = {
+                        'score_tfidf': r.get('rule_tfidf_pct', 0),
+                        'score_skill': r.get('rule_skill_pct', 0),
+                        'score_edu': r.get('rule_edu_pct', 0),
+                        'keywords_ratio': r.get('rule_kw_pct', 0),
+                    }
+                    llm_stub = {
+                        'ok': True,
+                        'score': r.get('llm_score'),
+                        'dimensions': r['_llm_dims'],
+                    }
+                    fused = fuse(rule_stub, llm_stub)
+                    outs.append((round(fused['final_score'], 1),
+                                 LEVEL_ORDER[r['human_level']]))
+            finally:
+                config.FUSION_WEIGHT_RULE, config.FUSION_WEIGHT_LLM = old_wr, old_wl
             return outs
 
         print('\n【A. 融合权重寻优】')
@@ -436,7 +445,10 @@ def main():
             hs = [o[1] for o in outs]
             rho = spearman(hs, fs)
             acc = sum(1 for f_, h in zip(fs, hs)
-                      if level_of(f_) == _level_from_rank(h)) / len(fs)
+                      if _lvl(f_, config.MATCH_LEVEL_HIGH,
+                              config.MATCH_LEVEL_MID,
+                              config.MATCH_LEVEL_LOW).value
+                      == _level_from_rank(h)) / len(fs)
             hi = [f_ for f_, h in zip(fs, hs) if h == 3]
             lo = [f_ for f_, h in zip(fs, hs) if h == 1]
             span = (statistics.mean(hi) - statistics.mean(lo)) if hi and lo else 0
@@ -460,7 +472,7 @@ def main():
             for mid_th in range(20, hi_th, 2):
                 for lo_th in range(5, mid_th, 2):
                     acc = sum(1 for f_, h in zip(fs, hs)
-                              if _lvl(f_, hi_th, mid_th, lo_th)
+                              if _lvl(f_, hi_th, mid_th, lo_th).value
                               == _level_from_rank(h)) / len(fs)
                     if best_t is None or acc > best_t[0]:
                         best_t = (acc, hi_th, mid_th, lo_th)
@@ -469,7 +481,7 @@ def main():
                   f'准确率={best_t[0]:.1%}')
         cur = sum(1 for f_, h in zip(fs, hs)
                   if _lvl(f_, config.MATCH_LEVEL_HIGH, config.MATCH_LEVEL_MID,
-                          config.MATCH_LEVEL_LOW) == _level_from_rank(h)) / len(fs)
+                          config.MATCH_LEVEL_LOW).value == _level_from_rank(h)) / len(fs)
         print(f'  现行阈值 {config.MATCH_LEVEL_HIGH}/{config.MATCH_LEVEL_MID}/'
               f'{config.MATCH_LEVEL_LOW} 准确率: {cur:.1%}')
 

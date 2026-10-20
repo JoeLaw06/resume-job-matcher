@@ -6,7 +6,7 @@
     "高": 8
   },
   "spearman": {
-    "rule": 0.8519,
+    "rule": 0.8544,
     "llm": 0.8834,
     "final": 0.9153
   },
@@ -17,13 +17,13 @@
   },
   "level_means": {
     "高": {
-      "rule": 64.44,
+      "rule": 64.36,
       "llm": 88.12,
       "final": 81.96,
       "count": 8
     },
     "中": {
-      "rule": 47.47,
+      "rule": 46.97,
       "llm": 72.11,
       "final": 65.22,
       "count": 9
@@ -62,13 +62,15 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 17.03,
-      "rule_skill_pct": 100.0
+      "rule_skill_pct": 100.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.8667
     },
     {
       "file": "中-孙子墨-RPA电商相邻方向尝试.pdf",
       "human_level": "中",
       "job": "影刀RPA自动化搭建工程师（电商）",
-      "rule_score": 59.45,
+      "rule_score": 55,
       "llm_score": 78,
       "final_score": 71.5,
       "rule_level": "中",
@@ -90,7 +92,9 @@
         "understanding_score": 13
       },
       "rule_tfidf_pct": 14.82,
-      "rule_skill_pct": 75.0
+      "rule_skill_pct": 75.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.53
     },
     {
       "file": "中-张晨曦-大数据架构相邻方向尝试.pdf",
@@ -118,7 +122,9 @@
         "understanding_score": 15
       },
       "rule_tfidf_pct": 8.8,
-      "rule_skill_pct": 46.15
+      "rule_skill_pct": 46.15,
+      "rule_edu_pct": 0.5,
+      "rule_kw_pct": 0.2769
     },
     {
       "file": "中-朱嘉伟-RPA电商相邻方向尝试.pdf",
@@ -146,7 +152,9 @@
         "understanding_score": 13
       },
       "rule_tfidf_pct": 11.08,
-      "rule_skill_pct": 50.0
+      "rule_skill_pct": 50.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.38
     },
     {
       "file": "中-李博文-大数据架构相邻方向尝试.pdf",
@@ -174,7 +182,9 @@
         "understanding_score": 15
       },
       "rule_tfidf_pct": 11.57,
-      "rule_skill_pct": 61.54
+      "rule_skill_pct": 61.54,
+      "rule_edu_pct": 0.5,
+      "rule_kw_pct": 0.3692
     },
     {
       "file": "中-胡梓涵-大数据运维相邻方向尝试.pdf",
@@ -202,7 +212,9 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 10.74,
-      "rule_skill_pct": 41.67
+      "rule_skill_pct": 41.67,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.45
     },
     {
       "file": "中-苏婉婷-飞书RPA开发助理.pdf",
@@ -230,7 +242,9 @@
         "understanding_score": 13
       },
       "rule_tfidf_pct": 13.64,
-      "rule_skill_pct": 40.0
+      "rule_skill_pct": 40.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.3543
     },
     {
       "file": "中-马雨桐-大数据运维相邻方向尝试.pdf",
@@ -258,7 +272,9 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 13.67,
-      "rule_skill_pct": 58.33
+      "rule_skill_pct": 58.33,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.55
     },
     {
       "file": "中-黄思远-GEO优化相邻方向尝试.pdf",
@@ -286,7 +302,9 @@
         "understanding_score": 13
       },
       "rule_tfidf_pct": 10.67,
-      "rule_skill_pct": 50.0
+      "rule_skill_pct": 50.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.5
     },
     {
       "file": "低-何俊杰-应届生投飞书RPA.pdf",
@@ -314,7 +332,9 @@
         "understanding_score": 15
       },
       "rule_tfidf_pct": 5.77,
-      "rule_skill_pct": 40.0
+      "rule_skill_pct": 40.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.2971
     },
     {
       "file": "低-何晨曦-RPA电商跨领域投递.pdf",
@@ -342,7 +362,9 @@
         "understanding_score": 18
       },
       "rule_tfidf_pct": 3.97,
-      "rule_skill_pct": 0.0
+      "rule_skill_pct": 0.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.16
     },
     {
       "file": "低-吴美玲-财务行政投RPA.pdf",
@@ -370,7 +392,9 @@
         "understanding_score": 12
       },
       "rule_tfidf_pct": 4.67,
-      "rule_skill_pct": 0.0
+      "rule_skill_pct": 0.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.0
     },
     {
       "file": "低-张梓涵-大数据运维跨领域投递.pdf",
@@ -398,7 +422,9 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 6.28,
-      "rule_skill_pct": 0.0
+      "rule_skill_pct": 0.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.2
     },
     {
       "file": "低-李一鸣-RPA电商跨领域投递.pdf",
@@ -426,7 +452,9 @@
         "understanding_score": 18
       },
       "rule_tfidf_pct": 3.8,
-      "rule_skill_pct": 0.0
+      "rule_skill_pct": 0.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.16
     },
     {
       "file": "低-杨文博-GEO优化跨领域投递.pdf",
@@ -454,7 +482,9 @@
         "understanding_score": 18
       },
       "rule_tfidf_pct": 5.61,
-      "rule_skill_pct": 25.0
+      "rule_skill_pct": 25.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.25
     },
     {
       "file": "低-杨浩然-大数据架构跨领域投递.pdf",
@@ -482,7 +512,9 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 4.76,
-      "rule_skill_pct": 7.69
+      "rule_skill_pct": 7.69,
+      "rule_edu_pct": 0.5,
+      "rule_kw_pct": 0.1795
     },
     {
       "file": "低-梁雨桐-大数据架构跨领域投递.pdf",
@@ -510,7 +542,9 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 4.43,
-      "rule_skill_pct": 7.69
+      "rule_skill_pct": 7.69,
+      "rule_edu_pct": 0.5,
+      "rule_kw_pct": 0.1795
     },
     {
       "file": "低-胡梓涵-大数据运维跨领域投递.pdf",
@@ -538,7 +572,9 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 6.1,
-      "rule_skill_pct": 0.0
+      "rule_skill_pct": 0.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.2
     },
     {
       "file": "低-郑凯-前端投数据分析广告.pdf",
@@ -566,7 +602,9 @@
         "understanding_score": 10
       },
       "rule_tfidf_pct": 4.17,
-      "rule_skill_pct": 25.0
+      "rule_skill_pct": 25.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.23
     },
     {
       "file": "低-黄志强-Java后端投游戏客户端.pdf",
@@ -594,7 +632,9 @@
         "understanding_score": 13
       },
       "rule_tfidf_pct": 2.95,
-      "rule_skill_pct": 0.0
+      "rule_skill_pct": 0.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.2
     },
     {
       "file": "高-刘子轩-RPA开发工程师.pdf",
@@ -622,7 +662,9 @@
         "understanding_score": 13
       },
       "rule_tfidf_pct": 16.12,
-      "rule_skill_pct": 100.0
+      "rule_skill_pct": 100.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.5
     },
     {
       "file": "高-周世杰-RPA电商目标岗位匹配.pdf",
@@ -650,7 +692,9 @@
         "understanding_score": 15
       },
       "rule_tfidf_pct": 18.19,
-      "rule_skill_pct": 100.0
+      "rule_skill_pct": 100.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.84
     },
     {
       "file": "高-林思远-RPA电商目标岗位匹配.pdf",
@@ -678,7 +722,9 @@
         "understanding_score": 11
       },
       "rule_tfidf_pct": 17.69,
-      "rule_skill_pct": 100.0
+      "rule_skill_pct": 100.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.84
     },
     {
       "file": "高-林诗琪-GEO优化目标岗位匹配.pdf",
@@ -706,7 +752,9 @@
         "understanding_score": 12
       },
       "rule_tfidf_pct": 9.43,
-      "rule_skill_pct": 100.0
+      "rule_skill_pct": 100.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 1.0
     },
     {
       "file": "高-林锦程-大数据运维目标岗位匹配.pdf",
@@ -734,7 +782,9 @@
         "understanding_score": 14
       },
       "rule_tfidf_pct": 10.09,
-      "rule_skill_pct": 33.33
+      "rule_skill_pct": 33.33,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.4
     },
     {
       "file": "高-王一鸣-大数据运维目标岗位匹配.pdf",
@@ -762,13 +812,15 @@
         "understanding_score": 20
       },
       "rule_tfidf_pct": 12.24,
-      "rule_skill_pct": 66.67
+      "rule_skill_pct": 66.67,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.6
     },
     {
       "file": "高-罗子墨-大数据架构目标岗位匹配.pdf",
       "human_level": "高",
       "job": "大数据开发架构师",
-      "rule_score": 55.61,
+      "rule_score": 55,
       "llm_score": 85,
       "final_score": 77.1,
       "rule_level": "中",
@@ -790,7 +842,9 @@
         "understanding_score": 12
       },
       "rule_tfidf_pct": 13.56,
-      "rule_skill_pct": 69.23
+      "rule_skill_pct": 69.23,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.5487
     },
     {
       "file": "高-陈嘉铭-游戏客户端开发.pdf",
@@ -818,7 +872,9 @@
         "understanding_score": 12
       },
       "rule_tfidf_pct": 15.89,
-      "rule_skill_pct": 100.0
+      "rule_skill_pct": 100.0,
+      "rule_edu_pct": 1.0,
+      "rule_kw_pct": 0.68
     }
   ],
   "config": {

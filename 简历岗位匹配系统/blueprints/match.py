@@ -141,6 +141,25 @@ def _render_error(message):
     return render_template('match.html', **ctx)
 
 
+def _fused_for_session(fused):
+    """
+    把融合结果转成可安全放进 session 的普通 dict。
+
+    【为什么要多这一步 —— D-027 的连带坑】
+    fused['level'] 现在是 MatchLevel 枚举。它虽然继承 str，
+    但 session 会被 JSON 序列化成普通字符串「高」，
+    display_name 属性随之丢失，模板里取不到展示文案。
+    因此这里显式补一个 level_display 字段，
+    模板用 {{ r.fused.level_display }} 展示中文全称，
+    用 {{ r.fused.level }} 作 CSS class（单字）。
+    """
+    out = dict(fused)
+    level = fused.get('level')
+    out['level'] = getattr(level, 'value', level)
+    out['level_display'] = getattr(level, 'display_name', level)
+    return out
+
+
 @bp.route('/match/', methods=['GET'])
 def match_page():
     """匹配页：显示上传表单与岗位列表。"""
@@ -276,7 +295,7 @@ def run_match():
             fused['advice'],
             fused['rule_score'], fused['llm_score'], fused['final_score'],
             fused['raw'], fused['llm_status'], fused['note'],
-            fused['prompt_version'], fused['level'],
+            fused['prompt_version'], fused['level'].value,
         ))
         record_id = cursor.lastrowid
 
@@ -303,7 +322,7 @@ def run_match():
             'job': r['job'],
             'rule': r['rule'],
             'llm': {k: v for k, v in r['llm'].items() if k != 'raw'},
-            'fused': r['fused'],
+            'fused': _fused_for_session(r['fused']),
         } for r in results],
         'timing': {
             'rule_ms': rule_elapsed,
