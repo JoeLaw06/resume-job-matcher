@@ -12,34 +12,83 @@ Flask 中一个蓝图就是一个"功能模块的路由集合"。
 3. 结构清晰，答辩时能直接按文件讲系统架构
 """
 
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, current_app
 
 import config
 
 bp = Blueprint('main_bp', __name__)
 
 
+# 各模块的静态说明（能力描述不随注册状态变化，故与状态分开维护）
+_MODULE_META = {
+    'M0': ('系统骨架与数据库', 'Flask 框架、SQLite 建表、技能词典导入'),
+    'M1': ('简历录入与文本解析', '上传/粘贴 → 解析结果与结构化抽取一览'),
+    'M2': ('简历结构化抽取', '教育四字段 / 实习月数 / 项目 / 技能（纯规则）'),
+    'M3': ('岗位库管理', '岗位种子数据、检索与查看'),
+    'M4': ('规则算法匹配引擎', 'TF-IDF 相似度、技能覆盖率、硬性条件检查'),
+    'M5': ('AI 语义评分通道', 'GLM-4-Flash 四维评分 + 五道输出校验防线'),
+    'M6': ('双通道融合与报告', '加权融合、一致性检查、可解释性报告'),
+}
+
+# 蓝图名 → 模块编号（用于从 app.blueprints 反推哪些模块真的注册了）
+_BLUEPRINT_TO_MODULE = {
+    'main_bp': 'M0',
+    'resume_bp': 'M1',
+    'match_bp': 'M4/M5/M6',
+}
+
+
+def _registered_modules():
+    """
+    从 Flask 实际注册的蓝图反推已上线的模块编号集合。
+
+    【为什么要改成自动推导 —— D-034】
+    旧实现是一份手写的静态数组（'done': True/False），
+    结果出现过「首页标 M1 已就绪」与「app.py 启动打 [SKIP] M1 简历录入」
+    同时成立的自相矛盾——手写的状态会与真实交付物脱节。
+    改成从 current_app.blueprints 取真实注册情况后，
+    状态显示**不可能说谎**。
+
+    【局限与取舍】
+    蓝图注册只代表「该模块的页面存在」，不代表「模块功能完全做完」。
+    所以对 M2 这类「没有独立页面、但能力已完成」的模块，
+    仍需要额外标记 —— 见下面的 EXTRA_DONE。
+    """
+    registered = set()
+    try:
+        names = set(current_app.blueprints.keys())
+    except RuntimeError:
+        names = set()
+    for bp_name, module_code in _BLUEPRINT_TO_MODULE.items():
+        if bp_name in names:
+            if '/' in module_code:
+                registered.update(module_code.split('/'))
+            else:
+                registered.add(module_code)
+    return registered
+
+
+# 没有独立页面、但能力已完成的模块（不体现在蓝图注册里）
+EXTRA_DONE = {'M2'}
+
+
 @bp.route('/')
 def index():
     """
     首页。同时显示各模块的完成状态，便于了解开发进度。
+
+    状态由蓝图实际注册情况自动推导（D-034），不再手写。
     """
-    module_status = [
-        {'code': 'M0', 'name': '系统骨架与数据库', 'done': True,
-         'desc': 'Flask 框架、SQLite 建表、技能词典导入'},
-        {'code': 'M1', 'name': '简历录入与文本解析', 'done': True,
-         'desc': '文本粘贴 / .docx 解析、分段'},
-        {'code': 'M2', 'name': '简历结构化抽取', 'done': False,
-         'desc': 'GLM-4-Flash 抽取 + 规则兜底'},
-        {'code': 'M3', 'name': '岗位库管理', 'done': False,
-         'desc': '岗位种子数据、检索与查看'},
-        {'code': 'M4', 'name': '规则算法匹配引擎', 'done': True,
-         'desc': 'TF-IDF 相似度、技能覆盖率、硬性条件检查'},
-        {'code': 'M5', 'name': 'AI 语义评分通道', 'done': True,
-         'desc': 'GLM-4-Flash 四维评分 + 五道输出校验防线'},
-        {'code': 'M6', 'name': '双通道融合与报告', 'done': True,
-         'desc': '加权融合、一致性检查、可解释性报告'},
-    ]
+    registered = _registered_modules() | EXTRA_DONE
+
+    module_status = []
+    for code in ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6']:
+        name, desc = _MODULE_META[code]
+        module_status.append({
+            'code': code, 'name': name, 'desc': desc,
+            'done': code in registered,
+        })
+
     return render_template('index.html',
                            modules=module_status,
                            api_configured=bool(config.API_KEY))

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简历录入与解析 - 简历岗位匹配诊断系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ---- 本页专用样式 ----
+           只用 <style> 内联，不去改 static/css/style.css：
+           避免为单个页面污染全局样式表（答辩时讲模块化更清爽）。
+        */
+        .resume-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 860px) {
+            .resume-layout { grid-template-columns: 1fr; }
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .info-item {
+            background: #ffffff;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 10px 12px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: var(--color-text-light);
+            margin-bottom: 4px;
+        }
+        .info-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text);
+            word-break: break-all;
+        }
+        .info-value.empty { color: #94a3b8; font-weight: 400; }
+
+        .section-block {
+            border-left: 3px solid var(--color-primary);
+            padding: 10px 0 10px 14px;
+            margin-top: 16px;
+        }
+        .section-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 6px;
+        }
+        .section-body {
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--color-text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .section-len {
+            font-size: 12px;
+            color: var(--color-text-light);
+            font-weight: 400;
+            margin-left: 8px;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .raw-statements {
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--color-text-light);
+        }
+        .raw-statements li { margin-bottom: 4px; }
+
+        .hint-box {
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--color-text-light);
+            margin-top: 12px;
+        }
+        .hint-box code {
+            background: #f1f5f9;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <h1>简历录入与文本解析</h1>
+            <p class="subtitle">模块 M1 · 上传或粘贴简历，查看解析与结构化抽取结果</p>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if error %}
+        <div class="alert alert-warning">
+            <strong>解析未完成</strong> —— {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- ========== 第一步：录入 ========== -->
+        <section class="card">
+            <h2 class="card-title">第一步 · 录入简历</h2>
+            <p class="card-desc">
+                支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析
+                （PyMuPDF → pypdf → pdfplumber），表格型简历请用粘贴方式。
+            </p>
+
+            <!-- 【硬性要求】enctype 必须写 multipart/form-data，
+                 漏了会导致 request.files 永远是空的且不报错 -->
+            <form method="post" action="{{ url_for('resume_bp.upload') }}"
+                  enctype="multipart/form-data">
+                <div class="resume-layout">
+                    <div class="form-group">
+                        <label class="form-label">上传简历文件</label>
+                        <input type="file" name="file" accept=".pdf,.docx,.txt"
+                               class="form-input">
+                        <div class="hint-box">
+                            单文件上限 16MB。仅接受 .pdf / .docx / .txt。
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">或直接粘贴简历内容</label>
+                        <textarea name="raw_text" class="form-textarea"
+                                  rows="12"
+                                  placeholder="把简历全文粘贴到这里……至少 100 字"></textarea>
+                        <div class="hint-box">
+                            粘贴入口与上传入口并行：PDF 解析失败或表格型简历失真时用它兜底。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">开始解析</button>
+                    <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
+                </div>
+            </form>
+        </section>
+
+        {% if result %}
+        <!-- ========== 第二步：解析结果 ========== -->
+        <section class="card" style="margin-top: 20px;">
+            <h2 class="card-title">第二步 · 解析结果</h2>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">文件名</div>
+                    <div class="info-value">{{ result.filename }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">格式</div>
+                    <div class="info-value">{{ (result.format or '-') | upper }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">字符数</div>
+                    <div class="info-value">{{ result.char_count }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">识别段落数</div>
+                    <div class="info-value">{{ section_items | length }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">姓名</div>
+                    <div class="info-value {{ 'empty' if not result.contact.name }}">
+                        {{ result.contact.name or '未识别' }}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">手机</div>
+                    <div class="info-value {{ 'empty' if not result.contact.phone }}">
+                        {{ result.contact.phone or '未识别' }}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">邮箱</div>
+                    <div class="info-value {{ 'empty' if not result.contact.email }}">
+                        {{ result.contact.email or '未识别' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- M2 结构化抽取结果：教育四字段 -->
+            {% if edu_fields %}
+            <div class="result-panel">
+                <h3 class="card-title" style="font-size:16px;">
+                    结构化抽取 · 教育四字段
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">毕业院校</div>
+                        <div class="info-value {{ 'empty' if not edu_fields.school }}">
+                            {{ edu_fields.school or '未识别' }}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">专业</div>
+                        <div class="info-value {{ 'empty' if not edu_fields.major }}">
+                            {{ edu_fields.major or '未识别' }}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">学历</div>
+                        <div class="info-value {{ 'empty' if not edu_fields.education }}">
+                            {{ edu_fields.education or '未识别' }}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">教育起止</div>
+                        <div class="info-value {{ 'empty' if not edu_fields.edu_time }}">
+                            {{ edu_fields.edu_time or '未识别' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- M2 结构化抽取结果：实习月数（含计算明细） -->
+            {% if intern and intern.has_internship %}
+            <div class="result-panel">
+                <h3 class="card-title" style="font-size:16px;">
+                    结构化抽取 · 实习经历
+                </h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">累计实习月数</div>
+                        <div class="info-value">{{ intern.total_months }} 个月</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">最长单段</div>
+                        <div class="info-value">{{ intern.longest_months }} 个月</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">来源</div>
+                        <div class="info-value" style="font-size:13px;">
+                            {{ intern.source or '-' }}
+                        </div>
+                    </div>
+                </div>
+                {% if intern.entries %}
+                <ul class="raw-statements">
+                    {% for e in intern.entries %}
+                    <li>· {{ e.title }}
+                        {% if e.start and e.end %}({{ e.start[0] }}.{{ e.start[1] }} ~
+                        {{ e.end[0] }}.{{ e.end[1] }}){% endif %}
+                        —— {{ e.months }} 个月
+                        {% if e.source %}［{{ e.source }}］{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="hint-box">
+                    月数按「月份区间并集」计算（重叠月份只算一次，不重叠累加），
+                    采用闭区间口径。
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- M2 结构化抽取结果：技能清单 -->
+            {% if skills and skills.normalized %}
+            <div class="result-panel">
+                <h3 class="card-title" style="font-size:16px;">
+                    结构化抽取 · 技能清单
+                </h3>
+                <div class="tag-list">
+                    {% for s in skills.normalized %}
+                    <span class="tag tag-hit">{{ s }}</span>
+                    {% endfor %}
+                </div>
+                {% if skills.raw %}
+                <div class="raw-statements">
+                    <strong>原文条目：</strong>
+                    <ul>
+                        {% for r in skills.raw %}
+                        <li>{{ r }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="hint-box">
+                    上方为归一化后的规范技能名（供算法做集合运算），
+                    下方为简历原文条目（供人工核对）。归一化使用项目内技能词典。
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 分段结果全文 -->
+            <div class="result-panel">
+                <h3 class="card-title" style="font-size:16px;">
+                    分段结果（共 {{ section_items | length }} 类）
+                </h3>
+                {% if section_items %}
+                    {% for name, content in section_items %}
+                    <div class="section-block">
+                        <div class="section-name">
+                            {{ name }}<span class="section-len">{{ content | length }} 字</span>
+                        </div>
+                        <div class="section-body">{{ content }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="hint-box">
+                    未识别到标准段落标题。系统按「教育背景 / 专业技能 / 项目经历 /
+                    实习经历 / 自我评价」五类关键词切分，若简历排版差异过大，
+                    建议改用粘贴入口并检查是否包含这些小标题。
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="btn-group" style="margin-top: 20px;">
+                <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">
+                    用这份简历去做岗位匹配 →
+                </a>
+                <a href="{{ url_for('resume_bp.page') }}" class="btn btn-secondary">再解析一份</a>
+                <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
+            </div>
+        </section>
+        {% endif %}
+
+        <footer class="footer">
+            <p>模块 M1 · 简历录入与文本解析 ·
+               解析逻辑位于 <code>core/parser.py</code>（PDF 三级降级），
+               结构化抽取位于 <code>core/resume_extractor.py</code>（纯规则，零模型依赖）</p>
+        </footer>
+    </main>
+</body>
+</html>

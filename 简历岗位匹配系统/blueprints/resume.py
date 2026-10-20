@@ -1,0 +1,213 @@
+# -*- coding: utf-8 -*-
+"""
+blueprints/resume.py —— 简历录入与文本解析路由（模块 M1）
+
+【本模块的定位】
+M1 任务书原文：「你只需要写页面和路由」——解析逻辑（core/parser.py）
+已交付并实测通过，本文件只负责 HTTP 层：
+    GET  /resume/         显示简历上传页面
+    POST /resume/upload   处理上传或粘贴，渲染解析结果
+
+【为什么不复用匹配页的逻辑】
+匹配页（blueprints/match.py）里的上传分支是「为匹配服务」的：
+解析完立刻拿字段去算分，用户看不到解析结果本身。
+M1 需要的是「检视解析结果」的能力——这是两件不同的事，故独立成页。
+底层解析调用的是同一个 parse_resume()，不存在复制实现。
+
+【安全设计（答辩安全加分项）】
+1. secure_filename() —— 防路径穿越。用户在文件名里写 "../../config.py"
+   可能覆盖配置文件，这是文件上传类应用的标准防护。
+2. 扩展名白名单 —— 只接受 .pdf / .docx / .txt，
+   避免上传 .py / .exe 之类的可执行文件落到 uploads 目录。
+3. 大小限制 —— 走 app.config['MAX_CONTENT_LENGTH']（16MB），
+   超限由 app.py 的 413 错误处理器统一兜底。
+"""
+
+import os
+
+from flask import Blueprint, request, render_template
+from werkzeug.utils import secure_filename
+
+import config
+from core.parser import parse_resume, clean_text, split_sections
+
+bp = Blueprint('resume_bp', __name__)
+
+
+# 允许上传的扩展名白名单
+# 【为什么要白名单而不是黑名单】黑名单要枚举所有危险类型，永远枚举不全；
+# 白名单只放行确知安全的 3 种，漏掉的风险面积为 0。
+ALLOWED_EXT = {'.pdf', '.docx', '.txt'}
+
+# 分段结果的中文显示名（parser.py 的 SECTION_KEYWORDS 就是这几个）
+SECTION_LABELS = {
+    '教育背景': '教育背景',
+    '专业技能': '专业技能',
+    '项目经历': '项目经历',
+    '实习经历': '实习经历',
+    '自我评价': '自我评价',
+}
+
+
+def _build_result_from_text(raw_text):
+    """
+    从粘贴的文本构造与 parse_resume() 同构的结果字典。
+
+    【为什么要单独写这个函数而不是直接调 parse_resume()】
+    parse_resume() 接收的是**文件路径**（PDF 库都按路径读文件），
+    粘贴的文本没有路径可传，故走「先清洗分段、再补齐其他字段」的路线。
+
+    【关键】粘贴分支同样要走 M2 结构化抽取，与上传文件保持同一条链路——
+    否则会出现「上传能抽技能、粘贴抽不出」的诡异差异。
+    """
+    cleaned = clean_text(raw_text)
+    sections = split_sections(cleaned)
+
+    contact = {'name': '', 'phone': '', 'email': ''}
+    education = {'education': '', 'major': '', 'graduation_year': ''}
+    fields = {}
+
+    # 复用 parser 的联系方式/教育信息抽取（与文件分支同一套规则）
+    try:
+        from core.parser import extract_contact, extract_education
+        contact = extract_contact(cleaned)
+        education = extract_education(cleaned)
+    except Exception:
+        pass
+
+    # M2 结构化抽取（与文件分支同一条链路）
+    try:
+        from core.resume_extractor import extract_resume_fields
+        fields = extract_resume_fields(cleaned, sections)
+    except Exception:
+        fields = {}
+
+    return {
+        'filename': '粘贴的文本',
+        'format': 'txt',
+        'raw_text': cleaned,
+        'sections': sections,
+        'contact': contact,
+        'education': education,
+        'fields': fields,
+        'char_count': len(cleaned),
+    }
+
+
+def _build_result_from_file(save_path, safe_name, display_name=None):
+    """从已保存的文件构造结果字典。异常由调用方捕获。
+
+    【display_name 与 safe_name 的区别 —— 中文文件名会被 secure_filename 吃掉】
+    `secure_filename('中-周雨桐-Cocos游戏开发.pdf')` 实测返回 `'--Cocos.pdf'`——
+    中文全被替换掉了。落盘用 safe_name 是对的（防路径穿越），
+    但**展示必须用原始文件名**，否则用户看到的是 '--Cocos.pdf'，
+    完全认不出自己传的是哪份简历。
+    """
+    parsed = parse_resume(save_path)
+    # parse_resume() 已返回 fields（M2 结构化结果），但为防旧版本缺失做兜底
+    if 'fields' not in parsed:
+        try:
+            from core.resume_extractor import extract_resume_fields
+            parsed['fields'] = extract_resume_fields(
+                parsed['raw_text'], parsed['sections'])
+        except Exception:
+            parsed['fields'] = {}
+    # 展示用原始文件名（保留中文），落盘用的 safe_name 不外露
+    parsed['filename'] = display_name or safe_name
+    parsed['saved_as'] = safe_name
+    return parsed
+
+
+@bp.route('/resume/', methods=['GET'])
+def page():
+    """显示简历上传页面。"""
+    return render_template('resume.html')
+
+
+@bp.route('/resume/upload', methods=['POST'])
+def upload():
+    """
+    处理简历上传或文本粘贴，渲染解析结果。
+
+    返回的不是重定向，而是直接渲染带结果的页面——
+    这样用户能立刻看到解析出的内容，不用再点一次。
+    """
+    error = None
+    result = None
+
+    file = request.files.get('file')
+    raw_text = (request.form.get('raw_text') or '').strip()
+
+    if file and file.filename:
+        # ---------- 情况 1：上传了文件 ----------
+        orig_name = file.filename
+        # secure_filename：防路径穿越。中文会被保留，特殊字符被替换
+        safe_name = secure_filename(orig_name)
+        if not safe_name:
+            error = '文件名不合法，请重新命名后上传'
+        else:
+            ext = os.path.splitext(safe_name)[1].lower()
+            if ext not in ALLOWED_EXT:
+                error = (f'不支持的文件格式「{ext or "未知"}」，'
+                         f'仅支持 PDF / Word / TXT 三种格式')
+            else:
+                save_path = os.path.join(config.UPLOAD_FOLDER, safe_name)
+                try:
+                    # 【必须用 file.save()，不能用 file.read()】
+                    # parse_resume() 接收的是文件路径，PDF 库都按路径读文件
+                    file.save(save_path)
+                    result = _build_result_from_file(save_path, safe_name,
+                                                    display_name=orig_name)
+                except Exception as e:
+                    error = f'解析失败：{type(e).__name__} —— {e}'
+                finally:
+                    # 解析完删除临时文件，避免 uploads 目录堆积
+                    # 【为什么删】这是"用完即走"的上传解析，不需要留存原件；
+                    # 留存反而会让 uploads 目录越积越多（且原文件属个人隐私）。
+                    try:
+                        if os.path.exists(save_path):
+                            os.remove(save_path)
+                    except OSError:
+                        pass
+    else:
+        # ---------- 情况 2：粘贴的文本 ----------
+        if not raw_text:
+            error = '请上传简历文件或粘贴简历内容'
+        elif len(raw_text) < config.MIN_RESUME_LENGTH:
+            error = (f'简历内容过短（{len(raw_text)} 字），'
+                     f'至少需要 {config.MIN_RESUME_LENGTH} 字')
+        else:
+            result = _build_result_from_text(raw_text)
+
+    # 补充给模板用的展示数据
+    context = {
+        'error': error,
+        'result': result,
+        'section_items': [],
+        'edu_fields': {},
+        'intern': {},
+        'skills': {},
+    }
+
+    if result:
+        sections = result.get('sections') or {}
+        # 按固定顺序展示（教育 → 技能 → 项目 → 实习 → 其他），不按字典顺序
+        order = ['教育背景', '专业技能', '项目经历', '实习经历', '自我评价']
+        used = set()
+        items = []
+        for key in order:
+            if key in sections:
+                items.append((SECTION_LABELS.get(key, key), sections[key]))
+                used.add(key)
+        for k, v in sections.items():
+            if k not in used:
+                items.append((k, v))
+        context['section_items'] = items
+
+        # M2 结构化字段（教育四字段 / 实习月数 / 技能）
+        fields = result.get('fields') or {}
+        context['edu_fields'] = fields.get('education') or {}
+        context['intern'] = fields.get('internship') or {}
+        context['skills'] = fields.get('skills') or {}
+
+    return render_template('resume.html', **context)
