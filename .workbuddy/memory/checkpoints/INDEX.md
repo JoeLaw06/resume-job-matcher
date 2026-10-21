@@ -12,3 +12,4 @@
 | 2026-10-20 23:20 | parse-consolidation-fixes | 四步校准确认后完成 D-039~D-041：JD 解析收敛单一实现、岗位数据源统一 jobs/、上传文件名 safe_upload_name（修中文名传不上去）、技能词典去重+只补 Cocos Creator；基线 Spearman 0.9153 / 档位 92.9% 无回归 | 报告页展示 internship_detail 明细（D-030） |
 | 2026-10-21 10:49 | desktop-pkg-phase2 | 换会话交接：M0~M6 七模块全完成，桌面版 D-042 阶段一（launcher+build.spec）已写完，打包未执行 | 执行 PyInstaller --onedir 打包，产出 dist/，并在无 Python 环境的干净机上验证双击 exe 可启动 |
 | 2026-10-21 11:06 | desktop-pkg-phase2 | 换会话交接：M0~M6 七模块全完成，桌面版 D-042 阶段一（launcher+build.spec）已写完，打包未执行 | 执行 PyInstaller --onedir 打包，产出 dist/，并在无 Python 环境的干净机上验证双击 exe 可启动 |
+| 2026-10-21 11:29 | d050-mainline-reorder | 四步校准后落账 D-050：主线顺序改为 验收M0-M6 → UI设计 → 整合 → 功能测试 → 打包 | M0~M6 全量验收：跑三条基线 + 补 validate_m3.py + 逐模块核查产出验收清单，产出后停下汇报 |
