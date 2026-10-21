@@ -10,3 +10,4 @@
 | 2026-10-20 22:36 | m1-m2-accepted-m3 | 换会话交接：M1/M2 完成并验收，M3 前置就绪，下一步 M3 岗位库页 | M3 岗位库页 blueprints/job.py（job_data.py 解析器与 jd_file 列已就绪） |
 | 2026-10-20 22:37 | all-modules-done-report | 换会话交接：M0~M6 全部完成，下一步报告页展示实习明细 + 论文正文 | templates/report.html 展示 internship_detail 明细（D-030） |
 | 2026-10-20 23:20 | parse-consolidation-fixes | 四步校准确认后完成 D-039~D-041：JD 解析收敛单一实现、岗位数据源统一 jobs/、上传文件名 safe_upload_name（修中文名传不上去）、技能词典去重+只补 Cocos Creator；基线 Spearman 0.9153 / 档位 92.9% 无回归 | 报告页展示 internship_detail 明细（D-030） |
+| 2026-10-21 10:49 | desktop-pkg-phase2 | 换会话交接：M0~M6 七模块全完成，桌面版 D-042 阶段一（launcher+build.spec）已写完，打包未执行 | 执行 PyInstaller --onedir 打包，产出 dist/，并在无 Python 环境的干净机上验证双击 exe 可启动 |
