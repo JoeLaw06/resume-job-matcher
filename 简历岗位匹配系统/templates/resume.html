@@ -27,7 +27,14 @@
         </div>
         {% endif %}
 
-        <!-- ========== 第一步：录入 ========== -->
+        <!-- ========== 第一步：录入 ==========
+             【为什么解析成功后整块隐藏】
+             用户上传完简历就是要看结果，此时「第一步」已执行完毕，
+             继续占着页面上半屏会把真正的产出（解析结果）挤到折叠线以下，
+             观感上像是「上传框挡住了结果」。
+             隐藏而非删除：解析失败（result 为空）时这块必须回来，
+             且结果区底部有「再解析一份」，重新上传的路径不受影响。 -->
+        {% if not result %}
         <section class="card">
             <h2 class="card-title">第一步 · 录入简历</h2>
             <p class="card-desc">
@@ -66,11 +73,12 @@
                 </div>
             </form>
         </section>
+        {% endif %}
 
         {% if result %}
-        <!-- ========== 第二步：解析结果 ========== -->
-        <section class="card" style="margin-top: 20px;">
-            <h2 class="card-title">第二步 · 解析结果</h2>
+        <!-- ========== 解析结果 ========== -->
+        <section class="card">
+            <h2 class="card-title">解析结果</h2>
 
             <div class="info-grid">
                 <div class="info-item">
