@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>简历岗位匹配诊断系统</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/index.css') }}">
+{% from 'nav.html' import nav_bar %}
 </head>
 <body>
     <header class="header">
@@ -13,6 +16,9 @@
             <p class="subtitle">基于大模型的语义匹配与求职诊断工具</p>
         </div>
     </header>
+
+    <!-- 全局导航栏 -->
+    {{ nav_bar('home') }}
 
     <main class="container">
         <!-- API 配置状态提示 -->
@@ -28,6 +34,46 @@
             <code>ZHIPU_API_KEY = "你的API Key"</code>。
         </div>
         {% endif %}
+
+        <!-- ========== 快速开始（最重要的一块）========== -->
+        <!-- 【为什么要放在最上面】
+        原先首页只有模块状态展示，没有任何可点的入口 ——
+        用户进来看到「七个模块都已完成」，却不知道下一步该干什么，
+        只能手动改 URL。这是可用性上的致命缺口。
+        答辩时评委的第一反应也是「怎么用」，所以入口必须在第一屏最显眼处。 -->
+        <section class="card quick-start">
+            <h2 class="card-title">快速开始</h2>
+            <p class="card-desc">三步完成一次完整的岗位匹配诊断。</p>
+
+            <div class="quick-grid">
+                <a class="quick-item" href="{{ url_for('resume_bp.page') }}">
+                    <div class="quick-num">1</div>
+                    <div class="quick-body">
+                        <div class="quick-title">上传简历</div>
+                        <div class="quick-desc">支持 PDF / Word / 粘贴文本<br>自动解析出教育、实习、项目、技能</div>
+                    </div>
+                    <div class="quick-go">上传 →</div>
+                </a>
+
+                <a class="quick-item" href="{{ url_for('match_bp.match_page') }}">
+                    <div class="quick-num">2</div>
+                    <div class="quick-body">
+                        <div class="quick-title">选择目标岗位</div>
+                        <div class="quick-desc">在 14 个岗位中勾选目标<br>上一步的简历会自动带入，不用重传</div>
+                    </div>
+                    <div class="quick-go">匹配 →</div>
+                </a>
+
+                <a class="quick-item" href="{{ url_for('job_bp.job_list') }}">
+                    <div class="quick-num">3</div>
+                    <div class="quick-body">
+                        <div class="quick-title">查看诊断报告</div>
+                        <div class="quick-desc">双通道评分 + 雷达图对比<br>命中与缺失技能一目了然</div>
+                    </div>
+                    <div class="quick-go">岗位库 →</div>
+                </a>
+            </div>
+        </section>
 
         <!-- 模块进度总览 -->
         <section class="card">

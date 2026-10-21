@@ -25,3 +25,31 @@
         .btn-group { display: flex; gap: 10px; margin-top: 18px; }
         .step-hint { font-size: 12px; color: var(--color-text-muted); margin-top: 8px; line-height: 1.7; }
         .selected-count { font-size: 13px; color: var(--color-primary); font-weight: 600; }
+
+/* ---------- 已载入简历（M1 暂存复用）---------- */
+.loaded-resume {
+    padding: 16px 18px;
+    border: 1px solid #cfe3d6;
+    border-left: 4px solid var(--color-success);
+    border-radius: var(--radius);
+    background: #f2faf5;
+}
+.loaded-name { font-size: 16px; font-weight: 700; color: var(--color-text); }
+.loaded-meta { font-size: 13px; color: var(--color-text-muted); margin: 6px 0 8px; }
+.loaded-hint { font-size: 12px; color: var(--color-text-muted); margin-bottom:12px; }
+
+/* 折叠的「换一份简历」区 */
+.replace-resume { margin-top: 16px; }
+.replace-resume > summary {
+    cursor: pointer; font-size: 13px; color: var(--color-primary);
+    padding: 8px 12px; border: 1px dashed var(--color-border);
+    border-radius: 6px; list-style: none; user-select: none;
+}
+.replace-resume > summary::-webkit-details-marker { display: none; }
+.replace-resume > summary::before { content: '▸ '; }
+.replace-resume[open] > summary::before { content: '▾ '; }
+.replace-resume > summary:hover { border-color: var(--color-primary); background: #f7f9fc; }
+
+.form-desc { font-size: 12px; color: var(--color-text-muted); margin-top: 8px; }
+.form-desc a { color: var(--color-primary); }
+

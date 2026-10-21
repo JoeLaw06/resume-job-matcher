@@ -25,9 +25,10 @@ M1 需要的是「检视解析结果」的能力——这是两件不同的事�
 
 import os
 
-from flask import Blueprint, request, render_template
+from flask import Blueprint, request, render_template, session
 
 import config
+from core import resume_cache
 from core.parser import (parse_resume, clean_text, split_sections,
                          safe_upload_name, ALLOWED_EXT)
 
@@ -211,5 +212,36 @@ def upload():
         context['edu_fields'] = fields.get('education') or {}
         context['intern'] = fields.get('internship') or {}
         context['skills'] = fields.get('skills') or {}
+
+        # ========== 存入服务端暂存，供 M4/M5/M6 复用 ==========
+        # 【为什么要做这一步 —— 修复 M1 与匹配模块之间的断链】
+        # 原先解析结果只渲染在页面上，跳到 /match/ 时就丢了，
+        # 用户必须重新上传一次。/match/ 页面里那段「已载入简历」的模板
+        # 逻辑也因为读不到数据而永远不显示 —— 属于「写了 UI 没连数据」。
+        #
+        # 【为什么用服务端暂存而不是 session】
+        # 简历全文 + 分段 + 抽取结果远超 Flask cookie 的 4KB 上限，
+        # 塞进 session 会**静默失败**（不报错但读不到）。详见 core/resume_cache.py。
+        # session 里只放一个 token（约 32 字符）。
+        try:
+            token = resume_cache.store({
+                'filename': result.get('filename', ''),
+                'raw_text': result.get('raw_text', ''),
+                'contact': result.get('contact') or {},
+                'education': result.get('education') or {},
+                'sections': sections,
+                'fields': fields,
+            })
+            if token:
+                # 换新简历时清掉上一份，避免残留
+                old = session.pop('resume_token', None)
+                if old:
+                    resume_cache.drop(old)
+                session['resume_token'] = token
+                session.modified = True
+                context['resume_saved'] = True
+        except Exception as e:
+            # 暂存失败不阻断解析结果展示，用户仍可复制内容去匹配页手动粘贴
+            print(f'[WARN] 简历暂存失败：{e}')
 
     return render_template('resume.html', **context)

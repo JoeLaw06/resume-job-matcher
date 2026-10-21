@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/match.css') }}">
+{% from 'nav.html' import nav_bar %}
 </head>
 <body>
     <header class="header">
@@ -15,6 +16,9 @@
             <p class="subtitle">双通道评分：TF-IDF 规则算法 + GLM-4-Flash 语义理解</p>
         </div>
     </header>
+
+    <!-- 全局导航栏 -->
+    {{ nav_bar('match') }}
 
     <main class="container">
         {% if error %}
@@ -33,6 +37,51 @@
             <div class="match-layout">
                 <!-- 左：简历上传 -->
                 <section class="card">
+                    {% if resume_info %}
+                    <!-- ========== 已载入简历（M1 暂存复用）========== -->
+                    <h2 class="card-title">第一步 · 简历已就绪</h2>
+                    <div class="loaded-resume">
+                        <div class="loaded-name">{{ resume_info.filename or '（未命名）' }}</div>
+                        <div class="loaded-meta">
+                            {% if resume_info.contact and resume_info.contact.name %}
+                            姓名 {{ resume_info.contact.name }}　·　
+                            {% endif %}
+                            {% if resume_info.education and resume_info.education.education %}
+                            学历 {{ resume_info.education.education }}　·　
+                            {% endif %}
+                            {% if resume_info.fields and resume_info.fields.get('internship') %}
+                            实习 {{ resume_info.fields.internship.get('total_months', 0) }} 个月　·　
+                            {% endif %}
+                            识别到 {{ (resume_info.sections or {})|length }} 个段落
+                        </div>
+                        <div class="loaded-hint">
+                            来自「简历录入」页的解析结果，直接勾选岗位即可开始匹配，无需重新上传。
+                        </div>
+                        <a href="{{ url_for('resume_bp.page') }}" class="btn btn-secondary btn-sm">
+                            更换简历
+                        </a>
+                    </div>
+
+                    <!-- 折叠区：需要重新上传时展开 -->
+                    <details class="replace-resume">
+                        <summary>我要换一份简历（重新上传或粘贴）</summary>
+                        <div style="padding-top:14px;">
+                            <div class="form-group">
+                                <label class="form-label">上传简历文件</label>
+                                <input type="file" name="resume_file" accept=".pdf,.docx,.txt" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">或直接粘贴简历内容</label>
+                                <textarea name="resume_text" class="form-textarea"
+                                          placeholder="把简历全文粘贴到这里……"></textarea>
+                            </div>
+                            <div class="form-desc">
+                                上传或粘贴后，将<b>以新的一份为准</b>并覆盖当前简历。
+                            </div>
+                        </div>
+                    </details>
+                    {% else %}
+                    <!-- ========== 首次进入：正常上传 ========== -->
                     <h2 class="card-title">第一步 · 录入简历</h2>
                     <p class="card-desc">支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析，表格型简历请用粘贴方式。</p>
 
@@ -46,6 +95,12 @@
                         <textarea name="resume_text" class="form-textarea"
                                   placeholder="把简历全文粘贴到这里……"></textarea>
                     </div>
+
+                    <div class="form-desc">
+                        提示：也可以先到<a href="{{ url_for('resume_bp.page') }}" style="color:var(--color-primary);">「简历录入」</a>页解析，
+                        解析完成后回来就<b>不用再传一次</b>。
+                    </div>
+                    {% endif %}
                 </section>
 
                 <!-- 右：岗位选择 -->

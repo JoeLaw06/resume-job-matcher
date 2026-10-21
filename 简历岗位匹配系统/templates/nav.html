@@ -1,0 +1,36 @@
+{#
+    nav.html —— 全局导航栏片段（Jinja 宏）
+
+    【为什么要做成宏而不是在 7 个模板里各写一份】
+    导航是全站共用的 UI，如果在每个模板里各写一遍 HTML，
+    改一次菜单要改 7 个文件，漏一个就出现「某页少了导航」的不一致。
+    做成宏，在各模板里一行调用，改一次全局生效。
+
+    【用法】
+    {% from 'nav.html' import nav_bar %}
+    ...
+    {{ nav_bar('home') }}
+    current 取值：home / resume / match / jobs / about
+#}
+
+{% macro nav_bar(current) -%}
+<nav class="nav">
+    <div class="nav-inner">
+        <a class="nav-brand" href="{{ url_for('main_bp.index') }}">
+            简历岗位匹配诊断
+        </a>
+        <div class="nav-links">
+            <a class="nav-link {{ 'active' if current == 'home' }}"
+               href="{{ url_for('main_bp.index') }}">首页</a>
+            <a class="nav-link {{ 'active' if current == 'resume' }}"
+               href="{{ url_for('resume_bp.page') }}">简历录入</a>
+            <a class="nav-link {{ 'active' if current == 'match' }}"
+               href="{{ url_for('match_bp.match_page') }}">岗位匹配</a>
+            <a class="nav-link {{ 'active' if current == 'jobs' }}"
+               href="{{ url_for('job_bp.job_list') }}">岗位库</a>
+            <a class="nav-link {{ 'active' if current == 'about' }}"
+               href="{{ url_for('main_bp.about') }}">关于</a>
+        </div>
+    </div>
+</nav>
+{%- endmacro %}

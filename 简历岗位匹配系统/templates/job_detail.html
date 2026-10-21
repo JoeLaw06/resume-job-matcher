@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/job_detail.css') }}">
+{% from 'nav.html' import nav_bar %}
 </head>
 <body>
     <header class="header">
@@ -15,6 +16,9 @@
             <p class="subtitle">岗位详情 · 硬性条件与技能要求</p>
         </div>
     </header>
+
+    <!-- 全局导航栏 -->
+    {{ nav_bar('jobs') }}
 
     <main class="container">
         <section class="card">

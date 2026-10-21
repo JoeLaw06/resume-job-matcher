@@ -32,6 +32,7 @@ warnings.filterwarnings('ignore')
 from flask import Blueprint, render_template, request, session, flash, redirect, url_for
 
 import config
+from core import resume_cache
 from core.parser import (parse_resume, clean_text, split_sections,
                          safe_upload_name, ALLOWED_EXT)
 from core.resume_extractor import to_db_fields
@@ -174,6 +175,12 @@ def _page_context():
     漏传了 categories 变量，导致 Jinja2 抛 UndefinedError，
     所有错误提示都变成 500 错误页而不是友好提示。
     抽出这个函数后，所有返回路径的上下文完全一致，不会再漏。
+
+    【resume_info 从哪来 —— 修复 M1→M4 断链】
+    之前这里读 session.get('resume_info')，但**全项目没有任何代码写过这个键**
+    （resume.py 完全不碰 session），所以模板里那段「已载入简历」的判断
+    永远为假 —— 写了 UI 没连数据。现在改为读服务端暂存的简历
+    （core/resume_cache），由 M1 上传/粘贴成功后写入。
     """
     jobs = list_jobs()
     categories = {}
@@ -183,8 +190,16 @@ def _page_context():
     return {
         'jobs': jobs,
         'categories': categories,
-        'resume_info': session.get('resume_info'),
+        'resume_info': _load_cached_resume(),
     }
+
+
+def _load_cached_resume():
+    """从服务端暂存取回当前简历，取不到返回 None。"""
+    token = session.get('resume_token')
+    if not token:
+        return None
+    return resume_cache.load(token)
 
 
 def _render_error(message):
@@ -232,8 +247,13 @@ def run_match():
     t_start = time.time()
 
     # ---------- 1. 获取简历文本 ----------
+    # 【优先级：新上传 > 新粘贴 > 复用暂存】
+    # 修复 M1→M4 断链：若表单既没传文件也没粘文本，就复用 M1 暂存的简历，
+    # 用户在 M1 解析完直接跳过来勾岗位即可，不必再上传一次。
+    # 「以新传的为准」——只要用户在匹配页传了新简历，就用新的并覆盖暂存。
     raw_text = (request.form.get('resume_text') or '').strip()
     filename = ''
+    from_cache = False
 
     file = request.files.get('resume_file')
     if file and file.filename:
@@ -278,23 +298,59 @@ def run_match():
                 pass
     else:
         if not raw_text:
-            return _render_error('请上传简历文件或粘贴简历内容')
+            # ---------- 复用 M1 暂存的简历 ----------
+            cached = _load_cached_resume()
+            if cached:
+                raw_text = cached['raw_text']
+                contact = cached.get('contact') or {'name': '', 'phone': '', 'email': ''}
+                education = cached.get('education') or {}
+                sections = cached.get('sections') or {}
+                fields = cached.get('fields') or {}
+                filename = cached.get('filename') or '（来自简历录入）'
+                from_cache = True
+        if not raw_text:
+            return _render_error(
+                '请上传简历文件、粘贴简历内容，'
+                '或先到「简历录入」页解析一份简历后再回来')
         if len(raw_text) < config.MIN_RESUME_LENGTH:
             return _render_error(
                 f'简历内容过短（{len(raw_text)} 字），'
                 f'至少需要 {config.MIN_RESUME_LENGTH} 字')
-        cleaned = clean_text(raw_text)
-        raw_text = cleaned
-        sections = split_sections(cleaned)
-        contact = {'name': '', 'phone': '', 'email': ''}
-        education = {'education': '', 'major': '', 'graduation_year': ''}
-        filename = '粘贴的文本'
-        # 粘贴文本同样走 M2 结构化抽取（与上传文件保持同一条链路）
+        if not from_cache:
+            cleaned = clean_text(raw_text)
+            raw_text = cleaned
+            sections = split_sections(cleaned)
+            contact = {'name': '', 'phone': '', 'email': ''}
+            education = {'education': '', 'major': '', 'graduation_year': ''}
+            filename = '粘贴的文本'
+            # 粘贴文本同样走 M2 结构化抽取（与上传文件保持同一条链路）
+            try:
+                from core.resume_extractor import extract_resume_fields
+                fields = extract_resume_fields(raw_text, sections)
+            except Exception:
+                fields = {}
+
+    # ---------- 1b. 统一写缓存 ----------
+    # 「以新传的为准」：只要本次不是复用缓存，就把新简历写进暂存并替换 token。
+    # 这样用户在匹配页换了简历，返回上一页时看到的也是新的一份。
+    if not from_cache:
         try:
-            from core.resume_extractor import extract_resume_fields
-            fields = extract_resume_fields(raw_text, sections)
-        except Exception:
-            fields = {}
+            new_token = resume_cache.store({
+                'filename': filename,
+                'raw_text': raw_text,
+                'contact': contact,
+                'education': education,
+                'sections': sections,
+                'fields': fields,
+            })
+            if new_token:
+                old = session.get('resume_token')
+                session['resume_token'] = new_token
+                session.modified = True
+                if old and old != new_token:
+                    resume_cache.drop(old)
+        except Exception as e:
+            print(f'[WARN] 简历暂存失败：{e}')
 
     # ---------- 2. 获取岗位 ----------
     job_ids = request.form.getlist('job_ids')
@@ -421,7 +477,14 @@ def run_match():
     conn.close()
 
     # ---------- 6. 存 session，跳过报告页 ----------
-    session['match_result'] = {
+    # ---------- 6. 存报告，跳转报告页 ----------
+    # 【为什么改用服务端暂存 —— 修 session 超限】
+    # 报告数据含简历全文 + 多岗位评分明细 + LLM 原始 JSON 输出，
+    # 实测放进 session 后 cookie 从 103 字节涨到 5190 字节，
+    # **超过 Flask cookie 的 4KB 上限**。超限后 Flask 会静默丢弃 session，
+    # 报告页就读不到数据（表现为「刚跑完就报暂无匹配结果」）。
+    # 现在改为：报告存服务端文件，session 里只留一个 token。
+    report_payload = {
         'resume_id': resume_id,
         'filename': filename,
         'contact': contact,
@@ -444,15 +507,34 @@ def run_match():
             'total_ms': int((time.time() - t_start) * 1000),
         },
     }
-    session.modified = True
+    report_token = resume_cache.store_report(report_payload)
+    if report_token:
+        old = session.get('report_token')
+        session['report_token'] = report_token
+        session.modified = True
+        if old and old != report_token:
+            resume_cache.drop(old, resume_cache.PREFIX_REPORT)
+    else:
+        # 暂存失败：降级为把报告塞 session（小报告能装下，大的会超限但至少不崩）
+        session['match_result'] = report_payload
+        session.modified = True
 
     return redirect(url_for('match_bp.show_report'))
 
 
 @bp.route('/report')
 def show_report():
-    """报告页：展示双通道评分结果。"""
-    data = session.get('match_result')
+    """报告页：展示双通道评分结果。
+
+    【数据来源】优先从服务端暂存取（session 里只有 token），
+    暂存不可用时回退到 session['match_result']（小报告能装下的情况）。
+    """
+    data = None
+    token = session.get('report_token')
+    if token:
+        data = resume_cache.load_report(token)
+    if not data:
+        data = session.get('match_result')
     if not data:
         return render_template('report.html', data=None,
                                message='暂无匹配结果，请先执行一次匹配')
