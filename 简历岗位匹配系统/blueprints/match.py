@@ -195,9 +195,24 @@ def _page_context():
 
 
 def _load_cached_resume():
-    """从服务端暂存取回当前简历，取不到返回 None。"""
+    """
+    从服务端暂存取回当前简历，取不到返回 None。
+
+    【一次性语义 —— 方案 A】
+    若这份简历已被标记为「已使用」（即已经完成过一次匹配），
+    则**清除它并返回 None** —— 用户刷新匹配页时看到的应该是空白上传界面，
+    而不是上一份简历残留。
+    报告页的「重新匹配」不依赖这条路径：它带 report_token 走
+    restore_from_report() 从报告数据重新恢复一份简历。
+    """
     token = session.get('resume_token')
     if not token:
+        return None
+    if resume_cache.is_used(token):
+        # 已用过 → 清除，返回空白态
+        resume_cache.drop(token)
+        session.pop('resume_token', None)
+        session.modified = True
         return None
     return resume_cache.load(token)
 
@@ -230,7 +245,23 @@ def _fused_for_session(fused):
 
 @bp.route('/match/', methods=['GET'])
 def match_page():
-    """匹配页：显示上传表单与岗位列表。"""
+    """
+    匹配页：显示上传表单与岗位列表。
+
+    【from_report 参数】报告页的「重新匹配」会带 report_token 过来，
+    表示「我要用刚才那份简历换个岗位再试一次」。
+    此时从报告数据里恢复一份新的简历暂存（报告数据独立存服务端，
+    不受简历暂存被清除的影响）。
+    """
+    from_report = request.args.get('from_report')
+    if from_report:
+        new_token = resume_cache.restore_from_report(from_report)
+        if new_token:
+            old = session.get('resume_token')
+            session['resume_token'] = new_token
+            session.modified = True
+            if old and old != new_token:
+                resume_cache.drop(old)
     return render_template('match.html', **_page_context())
 
 
@@ -490,6 +521,13 @@ def run_match():
         'contact': contact,
         'education': education,
         'sections': sections,
+        # 简历内容一并存入报告数据。
+        # 【为什么】报告页的「重新匹配」按钮要能换岗位再跑一次，
+        # 而简历暂存在匹配完成后会被标记为「已使用」并清除。
+        # 报告数据本身不依赖简历暂存（它独立存服务端），
+        # 所以把简历内容带在报告里，就能随时恢复出一份新的简历暂存。
+        'raw_text': raw_text,
+        'fields': fields,
         # 实习明细：数据在 D-004 落库时就写全了，但此前只入库不展示。
         # 报告页展示它是为了「可解释性」——让答辩时能说清
         # 「实习 3 个月」这个数字是从哪几段经历、哪几个月算出来的。
@@ -518,6 +556,15 @@ def run_match():
         # 暂存失败：降级为把报告塞 session（小报告能装下，大的会超限但至少不崩）
         session['match_result'] = report_payload
         session.modified = True
+
+    # ---------- 7. 标记简历为「已使用」 ----------
+    # 【为什么】完成一次匹配后，简历不该继续留在「已载入」状态 ——
+    # 用户刷新匹配页还看到上一份简历，会被当成脏数据残留。
+    # 这里只打标记不删除：报告页的「重新匹配」还要靠报告数据恢复它。
+    # 真正的清除发生在下次访问 /match/ 时（见 match_page）。
+    resume_token = session.get('resume_token')
+    if resume_token:
+        resume_cache.mark_used(resume_token)
 
     return redirect(url_for('match_bp.show_report'))
 

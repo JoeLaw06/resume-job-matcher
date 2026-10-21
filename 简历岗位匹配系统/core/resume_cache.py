@@ -97,6 +97,8 @@ def _store(prefix, data):
     token = uuid.uuid4().hex
     payload = dict(data)
     payload['_saved_at'] = time.time()
+    # used 标记：用于「一次性」语义 —— 见 mark_used / is_used
+    payload['used'] = False
     try:
         with io.open(_path_for(token, prefix), 'w', encoding='utf-8') as f:
             json.dump(payload, f, ensure_ascii=False)
@@ -105,6 +107,72 @@ def _store(prefix, data):
         print(f'[WARN] {prefix} 暂存失败（{e}）')
         return None
     return token
+
+
+def mark_used(token, prefix=PREFIX_RESUME):
+    """
+    把一份暂存标记为「已使用」。
+
+    【为什么需要这个 —— 一次性语义】
+    用户完成一次匹配后，简历就不该继续留在「已载入」状态：
+    刷新匹配页还看到上一份简历，会被当成脏数据残留。
+    但报告页的「重新匹配」按钮还要能继续用这份简历 ——
+    所以不能直接删，得先标记，下次访问 /match/ 时再判断并清除。
+
+    返回是否标记成功。
+    """
+    p = _path_for(token, prefix)
+    if not p or not os.path.exists(p):
+        return False
+    try:
+        with io.open(p, encoding='utf-8') as f:
+            data = json.load(f)
+        data['used'] = True
+        with io.open(p, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def is_used(token, prefix=PREFIX_RESUME):
+    """判断一份暂存是否已被标记为「已使用」。文件不存在时返回 False。"""
+    p = _path_for(token, prefix)
+    if not p or not os.path.exists(p):
+        return False
+    try:
+        with io.open(p, encoding='utf-8') as f:
+            return bool(json.load(f).get('used'))
+    except (OSError, ValueError):
+        return False
+
+
+def restore_from_report(report_token):
+    """
+    从报告数据里恢复出一份可用的简历暂存，返回新 token。
+
+    【为什么需要】
+    报告页的「重新匹配」按钮要能继续用同一份简历换岗位再跑。
+    但简历暂存在匹配完成后已被标记为「已使用」，
+    而报告数据本身不依赖简历暂存（它独立存服务端）——
+    所以从报告里取出简历内容，重新写一份新的暂存即可。
+
+    返回新 token；报告不存在或缺关键字段时返回 None。
+    """
+    report = load(report_token, PREFIX_REPORT)
+    if not report:
+        return None
+    raw_text = report.get('raw_text')
+    if not raw_text:
+        return None
+    return store({
+        'filename': report.get('filename', ''),
+        'raw_text': raw_text,
+        'contact': report.get('contact') or {},
+        'education': report.get('education') or {},
+        'sections': report.get('sections') or {},
+        'fields': report.get('fields') or {},
+    })
 
 
 def store(data):

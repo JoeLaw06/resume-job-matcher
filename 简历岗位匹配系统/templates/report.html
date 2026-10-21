@@ -365,7 +365,9 @@
         {% endfor %}
 
         <div class="btn-group">
-            <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">重新匹配</a>
+            <!-- 带 report_token：换岗位再跑一次，沿用刚才那份简历 -->
+            <a href="{{ url_for('match_bp.match_page', from_report=session.get('report_token')) }}"
+               class="btn btn-primary">重新匹配</a>
             <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
         </div>
         {% endif %}

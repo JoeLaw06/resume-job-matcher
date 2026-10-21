@@ -179,14 +179,12 @@ body {
     transition: all 0.2s;
 }
 
-.module-card.done {
-    border-color: var(--color-success);
-    background: #f4fbf7;
-}
-
-.module-card.pending {
-    background: #fafbfc;
-}
+/* 【关于页的「系统能力构成」卡片】
+   原先这组卡片在首页，带「已完成 / 待开发」徽标与绿色完成态。
+   那是开发过程产物 —— 答辩时观众看到「已完成」会想「那还有没完成的？」，
+   一个求职诊断工具给用户看开发进度也不像成品。
+   现在移到关于页，改成中性的「能力构成」样式：去掉状态徽标与完成态配色，
+   只保留模块编号与说明。 */
 
 .module-head {
     display: flex;
@@ -203,22 +201,6 @@ body {
     padding: 2px 8px;
     border-radius: 4px;
     font-size: 13px;
-}
-
-.module-status {
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 10px;
-}
-
-.module-card.done .module-status {
-    background: var(--color-success);
-    color: #fff;
-}
-
-.module-card.pending .module-status {
-    background: #e8eaed;
-    color: var(--color-text-muted);
 }
 
 .module-name {

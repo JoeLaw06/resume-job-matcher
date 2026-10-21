@@ -82,32 +82,49 @@ def _registered_modules():
 EXTRA_DONE = {'M2'}
 
 
-@bp.route('/')
-def index():
+def _module_list():
     """
-    首页。同时显示各模块的完成状态，便于了解开发进度。
+    构造能力模块清单（供首页与关于页使用）。
 
-    状态由蓝图实际注册情况自动推导（D-034），不再手写。
+    【为什么从 index 抽出来】
+    模块清单原先只在首页渲染，带「已完成 / 待开发」徽标。
+    那是**开发过程产物**而非产品功能 —— 答辩时观众看到「已完成」
+    会想「那还有没完成的？」，一个求职诊断工具给用户看开发进度
+    也不像成品。现在移到「关于」页，措辞改成产品视角。
+    （done 字段保留：它反映的是「该模块的路由入口是否真的注册了」，
+      在关于页作为「能力是否真的存在」的如实依据，不再对外展示成徽标。）
     """
     registered = _registered_modules() | EXTRA_DONE
-
-    module_status = []
+    module_list = []
     for code in ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6']:
         name, desc = _MODULE_META[code]
-        module_status.append({
+        module_list.append({
             'code': code, 'name': name, 'desc': desc,
             'done': code in registered,
         })
+    return module_list
 
+
+@bp.route('/')
+def index():
+    """
+    首页。展示「快速开始」入口与核心工作流程。
+
+    【模块清单为什么不在这里】
+    那是开发过程产物，不是产品功能。已移到「关于」页，
+    首页聚焦「用户现在该做什么」。
+    """
     return render_template('index.html',
-                           modules=module_status,
                            api_configured=bool(config.API_KEY))
 
 
 @bp.route('/about')
 def about():
-    """系统说明页。可选模块，用于答辩时补充展示设计思路。"""
-    return render_template('about.html')
+    """系统说明页。含系统定位、能力构成、技术选型与效果验证。
+
+    答辩时用于展示设计思路与可解释性依据。
+    """
+    return render_template('about.html', modules=_module_list())
 
 
 @bp.route('/test/health')

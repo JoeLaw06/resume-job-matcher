@@ -25,7 +25,7 @@
             <h2 class="card-title">系统定位</h2>
             <p class="card-desc">
                 本系统面向应届求职者与实习求职者，解决「简历写了什么、岗位要什么、差在哪」的问题。
-                核心不是给一个分数，而是给一份**可复算、可解释**的诊断。
+                核心不是给一个分数，而是给一份<strong>可复算、可解释</strong>的诊断。
             </p>
             <div class="about-section">
                 <h3>三步工作流</h3>
@@ -34,6 +34,33 @@
                     <li><strong>结构化抽取</strong>：纯规则抽取教育四字段、实习月数、项目与技能清单，不依赖大模型，保证结果确定可复现。</li>
                     <li><strong>双通道诊断</strong>：规则算法通道（TF-IDF 相似度 + 技能覆盖率 + 硬性条件）与 AI 语义通道（GLM-4-Flash 四维评分）并行，加权融合后输出报告。</li>
                 </ul>
+            </div>
+        </section>
+
+        <!-- ========== 系统能力构成 ==========
+             【为什么放在「关于」页而不是首页】
+             这份清单原先在首页，带「已完成 / 待开发」徽标。
+             它是「开发过程产物」，不是产品功能：
+               · 答辩现场观众看到「已完成」，第一反应是「那还有没完成的？」；
+               · 一个求职诊断工具给用户看「我的开发进度」，本身不像成品。
+             现在移到关于页，措辞也从开发视角改成产品视角。
+             位置依据：关于页的读者正是想了解「这东西怎么做的」的人。 -->
+        <section class="card">
+            <h2 class="card-title">系统能力构成</h2>
+            <p class="card-desc">
+                系统由以下能力模块协同完成一次诊断，各模块职责边界清晰、结果可追溯。
+            </p>
+
+            <div class="module-grid">
+                {% for m in modules %}
+                <div class="module-card">
+                    <div class="module-head">
+                        <span class="module-code">{{ m.code }}</span>
+                    </div>
+                    <h3 class="module-name">{{ m.name }}</h3>
+                    <p class="module-desc">{{ m.desc }}</p>
+                </div>
+                {% endfor %}
             </div>
         </section>
 
@@ -72,7 +99,7 @@
                 </tr>
                 <tr>
                     <td>JD 硬性条件</td>
-                    <td>取招聘截图标题区</td>
+                    <td>取 JD 标题区</td>
                     <td>标题区是企业真实标注；任职要求正文里的「统招本科及以上」是行业通用描述，会误伤大专求职者</td>
                 </tr>
                 <tr>
