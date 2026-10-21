@@ -118,13 +118,51 @@ def index():
                            api_configured=bool(config.API_KEY))
 
 
+def _load_validation_report():
+    """
+    读取量化验证报告（tools/validation_report.json）。
+
+    【为什么要动态读而不是把数字写死在模板里】
+    写死的数字会与实际验证结果漂移 —— 提示词或阈值一变，
+    模板里的「0.9153 / 92.9%」就变成过时的假数据，
+    而答辩时评委可能追问「这个数怎么来的」。
+    动态读保证页面上的数字**永远等于最近一次真实验证的结果**。
+
+    报告文件由 tools/validate_scoring.py 生成（跑一次约 13 分钟）。
+    读不到时返回 None，模板会退回到不显示该表（而不是显示假数据）。
+    """
+    import json
+    import os
+    path = os.path.join(config.BASE_DIR, 'tools', 'validation_report.json')
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    sp = data.get('spearman') or {}
+    acc = data.get('level_accuracy') or {}
+    return {
+        'sample_count': data.get('sample_count', 0),
+        'spearman_rule': sp.get('rule'),
+        'spearman_llm': sp.get('llm'),
+        'spearman_final': sp.get('final'),
+        'acc_rule': acc.get('rule_level'),
+        'acc_llm': acc.get('llm'),
+        'acc_final': acc.get('final_level'),
+        'prompt_version': (data.get('config') or {}).get('prompt_version', ''),
+        'thresholds': (data.get('config') or {}).get('thresholds') or {},
+    }
+
+
 @bp.route('/about')
 def about():
     """系统说明页。含系统定位、能力构成、技术选型与效果验证。
 
     答辩时用于展示设计思路与可解释性依据。
     """
-    return render_template('about.html', modules=_module_list())
+    return render_template('about.html',
+                           modules=_module_list(),
+                           validation=_load_validation_report())
 
 
 @bp.route('/test/health')

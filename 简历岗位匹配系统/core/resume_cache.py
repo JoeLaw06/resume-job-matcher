@@ -57,10 +57,12 @@ PREFIX_REPORT = 'report'
 
 def cache_dir():
     """暂存目录。优先用可写目录（打包态下 exe 所在位置可能只读）。"""
-    base = getattr(config, 'WRITABLE_DIR', None) or config.BASE_DIR
-    path = os.path.join(base, 'cache')
-    os.makedirs(path, exist_ok=True)
-    return path
+    base = getattr(config, 'CACHE_FOLDER', None)
+    if not base:
+        base = os.path.join(getattr(config, 'WRITABLE_DIR', None) or config.BASE_DIR,
+                            'cache')
+    os.makedirs(base, exist_ok=True)
+    return base
 
 
 def _path_for(token, prefix=PREFIX_RESUME):

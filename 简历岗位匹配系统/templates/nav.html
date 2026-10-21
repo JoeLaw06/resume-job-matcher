@@ -7,9 +7,11 @@
     做成宏，在各模板里一行调用，改一次全局生效。
 
     【用法】
-    {% from 'nav.html' import nav_bar %}
-    ...
-    {{ nav_bar('home') }}
+    nav_bar 已注册为 Jinja 全局函数（见 app.py 的 create_app），
+    任何模板直接写 {{ nav_bar('home') }} 即可，**不需要 import**。
+    （早期版本要求每个模板写 {% from 'nav.html' import nav_bar %}，
+      结果新增页面时忘了加，直接 500。改成全局注册后不会再漏。）
+
     current 取值：home / resume / match / jobs / about
 #}
 

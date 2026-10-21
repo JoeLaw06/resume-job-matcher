@@ -240,6 +240,7 @@ def fuse(rule_result, llm_result):
           'highlights': [...],         # 仅 LLM 提供
           'gaps': [...],
           'advice': str,
+          'match_detail': {...},       # v2.0：四维判断依据（仅 LLM 提供）
           'raw': str,                  # LLM 原始 JSON（可追溯）
           'warnings': [...],
         }
@@ -273,6 +274,9 @@ def fuse(rule_result, llm_result):
         missing = rule_result.get('missing_skills') or []
         highlights, gaps, advice = [], [], rule_result.get('suggestions', '')
         llm_status = (llm_result or {}).get('status', 'failed')
+        # v2.0：降级时没有 AI 的判断依据，给空对象
+        # （不加这行会在降级路径抛 UnboundLocalError —— 变量只在 else 分支赋值）
+        match_detail = {}
 
     else:
         # ===== 正常融合 =====
@@ -405,6 +409,8 @@ def fuse(rule_result, llm_result):
         gaps = llm_result.get('gaps') or []
         advice = llm_result.get('advice') or rule_result.get('suggestions', '')
         llm_status = llm_result.get('status', 'ok')
+        # v2.0 新增：四维判断依据（AI 通道提供），供报告页「详细分析」展示
+        match_detail = (llm_result.get('match_detail') or {}) if llm_ok else {}
 
     if warnings:
         note += f'（评分过程有 {len(warnings)} 项自动修正）'
@@ -433,6 +439,8 @@ def fuse(rule_result, llm_result):
         'highlights': highlights,
         'gaps': gaps,
         'advice': advice,
+        # v2.0 新增：四维判断依据
+        'match_detail': match_detail,
         'raw': (llm_result or {}).get('raw', ''),
         'warnings': warnings,
         'prompt_version': config.LLM_PROMPT_VERSION,

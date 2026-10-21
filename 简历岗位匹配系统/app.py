@@ -63,6 +63,22 @@ def create_app():
     # ---------- 首页路由在 blueprints/main.py 中定义 ----------
     # 各模块的完成状态也在那里统一维护，避免两处不同步
 
+    # ---------- 全局导航栏（注册为 Jinja 全局函数）----------
+    #
+    # 【为什么注册成全局，而不是每个模板写 {% from 'nav.html' import nav_bar %}】
+    # 之前用的是「每个模板 import 一次」，结果新增 waiting.html 时忘了加，
+    # 页面直接 500（UndefinedError: 'nav_bar' is undefined）。
+    # 改成全局注册后，任何模板直接写 {{ nav_bar('match') }} 就能用，
+    # 新增页面不会再漏 —— 这类「靠人记着做」的事情越少越好。
+    #
+    # 【怎么把 Jinja 模板里的宏变成 Python 函数】
+    # nav.html 定义的是一个 Jinja 宏，它不是 Python 模块，没法直接 import。
+    # 做法：用 Jinja 自己加载这个模板，取出宏对象，注册进 jinja_env.globals。
+    # 宏在 Jinja 内部调用时会自动拿到当前渲染上下文，
+    # 所以宏里的 url_for 依然能正常工作。
+    _nav_tpl = app.jinja_env.get_template('nav.html')
+    app.jinja_env.globals['nav_bar'] = _nav_tpl.module.nav_bar
+
     @app.errorhandler(413)
     def file_too_large(e):
         """上传文件超过大小限制时的友好提示。"""
@@ -73,7 +89,7 @@ def create_app():
 
 # 确保目录存在
 import os
-for folder in [config.UPLOAD_FOLDER, config.DATA_FOLDER]:
+for folder in [config.UPLOAD_FOLDER, config.DATA_FOLDER, config.CACHE_FOLDER]:
     os.makedirs(folder, exist_ok=True)
 
 # 启动时自动初始化数据库（幂等操作，重复执行安全）

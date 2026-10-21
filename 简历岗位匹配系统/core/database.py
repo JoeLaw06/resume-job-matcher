@@ -64,9 +64,17 @@ def get_connection():
     # 打包态首次运行：把种子库复制到可写位置
     _seed_database_if_needed()
 
-    conn = sqlite3.connect(DATABASE_PATH)
+    conn = sqlite3.connect(DATABASE_PATH, timeout=15)
     # 开启外键约束支持（默认关闭）
     conn.execute('PRAGMA foreign_keys = ON')
+    # 【为什么要开 WAL —— 异步改造后引入的】
+    # v2.0 把匹配改成后台线程后，可能出现「一个任务在写库、另一个任务在读库」
+    # 的并发场景。SQLite 默认用「写锁独占」模式，并发写会直接报
+    # "database is locked"。WAL（预写日志）模式允许多读单写并发，
+    # 显著降低锁冲突。
+    # timeout=15 则是在极端情况下（真的撞上了）等待锁释放而不是立刻报错。
+    conn.execute('PRAGMA journal_mode = WAL')
+    conn.execute('PRAGMA busy_timeout = 15000')
     return conn
 
 

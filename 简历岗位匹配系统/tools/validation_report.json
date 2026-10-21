@@ -7,31 +7,31 @@
   },
   "spearman": {
     "rule": 0.8451,
-    "llm": 0.8834,
-    "final": 0.9153
+    "llm": 0.9226,
+    "final": 0.9101
   },
   "level_accuracy": {
-    "rule_level": 0.1786,
-    "final_level": 0.9286,
-    "llm": 0.6429
+    "rule_level": 0.4643,
+    "final_level": 0.8571,
+    "llm": 0.8462
   },
   "level_means": {
     "高": {
       "rule": 64.36,
-      "llm": 88.12,
-      "final": 81.96,
+      "llm": 81.43,
+      "final": 74.05,
       "count": 8
     },
     "中": {
       "rule": 47.05,
-      "llm": 72.11,
-      "final": 65.22,
+      "llm": 51.11,
+      "final": 44.8,
       "count": 9
     },
     "低": {
       "rule": 16.27,
-      "llm": 52,
-      "final": 42.85,
+      "llm": 39,
+      "final": 31.95,
       "count": 11
     }
   },
@@ -41,12 +41,12 @@
       "human_level": "中",
       "job": "Cocos游戏开发工程师",
       "rule_score": 75.78,
-      "llm_score": 80,
-      "final_score": 75.8,
-      "rule_level": "中",
-      "llm_level": "高",
+      "llm_score": 60,
+      "final_score": 57.3,
+      "rule_level": "高",
+      "llm_level": "中",
       "final_level": "中",
-      "consistency": "略有差异",
+      "consistency": "一致",
       "matched_skills": 4,
       "missing_skills": 0,
       "_rule_dims": {
@@ -56,10 +56,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 35,
-        "experience_score": 20,
+        "skill_score": 25,
+        "experience_score": 15,
         "education_score": 15,
-        "understanding_score": 10
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 19.26,
       "rule_skill_pct": 100.0,
@@ -71,12 +71,12 @@
       "human_level": "中",
       "job": "影刀RPA自动化搭建工程师（电商）",
       "rule_score": 55,
-      "llm_score": 78,
-      "final_score": 71.5,
+      "llm_score": 50,
+      "final_score": 46.0,
       "rule_level": "中",
-      "llm_level": "高",
+      "llm_level": "中",
       "final_level": "中",
-      "consistency": "明显分歧",
+      "consistency": "一致",
       "matched_skills": 3,
       "missing_skills": 1,
       "_rule_dims": {
@@ -86,10 +86,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 32,
-        "experience_score": 18,
+        "skill_score": 15,
+        "experience_score": 10,
         "education_score": 15,
-        "understanding_score": 13
+        "understanding_score": 10
       },
       "rule_tfidf_pct": 14.82,
       "rule_skill_pct": 75.0,
@@ -101,8 +101,8 @@
       "human_level": "中",
       "job": "大数据开发架构师",
       "rule_score": 35.33,
-      "llm_score": 60,
-      "final_score": 54.2,
+      "llm_score": 45,
+      "final_score": 40.2,
       "rule_level": "低",
       "llm_level": "中",
       "final_level": "低",
@@ -116,10 +116,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 25,
+        "skill_score": 15,
         "experience_score": 10,
         "education_score": 10,
-        "understanding_score": 15
+        "understanding_score": 10
       },
       "rule_tfidf_pct": 8.8,
       "rule_skill_pct": 46.15,
@@ -131,12 +131,12 @@
       "human_level": "中",
       "job": "影刀RPA自动化搭建工程师（电商）",
       "rule_score": 43.32,
-      "llm_score": 78,
-      "final_score": 68.7,
-      "rule_level": "低",
-      "llm_level": "高",
+      "llm_score": 50,
+      "final_score": 43.2,
+      "rule_level": "中",
+      "llm_level": "中",
       "final_level": "中",
-      "consistency": "明显分歧",
+      "consistency": "略有差异",
       "matched_skills": 2,
       "missing_skills": 2,
       "_rule_dims": {
@@ -146,10 +146,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 32,
-        "experience_score": 18,
+        "skill_score": 15,
+        "experience_score": 10,
         "education_score": 15,
-        "understanding_score": 13
+        "understanding_score": 10
       },
       "rule_tfidf_pct": 11.08,
       "rule_skill_pct": 50.0,
@@ -161,11 +161,11 @@
       "human_level": "中",
       "job": "大数据开发架构师",
       "rule_score": 45.39,
-      "llm_score": 60,
-      "final_score": 56.0,
-      "rule_level": "低",
+      "llm_score": 45,
+      "final_score": 36.5,
+      "rule_level": "中",
       "llm_level": "中",
-      "final_level": "中",
+      "final_level": "低",
       "consistency": "略有差异",
       "matched_skills": 8,
       "missing_skills": 5,
@@ -176,10 +176,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 25,
+        "skill_score": 20,
         "experience_score": 10,
-        "education_score": 10,
-        "understanding_score": 15
+        "education_score": 15,
+        "understanding_score": 0
       },
       "rule_tfidf_pct": 11.57,
       "rule_skill_pct": 61.54,
@@ -191,8 +191,8 @@
       "human_level": "中",
       "job": "大数据运维工程师",
       "rule_score": 38.22,
-      "llm_score": 60,
-      "final_score": 55.8,
+      "llm_score": 55,
+      "final_score": 46.8,
       "rule_level": "低",
       "llm_level": "中",
       "final_level": "中",
@@ -206,9 +206,9 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 25,
-        "experience_score": 15,
-        "education_score": 10,
+        "skill_score": 20,
+        "experience_score": 10,
+        "education_score": 15,
         "understanding_score": 10
       },
       "rule_tfidf_pct": 10.74,
@@ -221,12 +221,12 @@
       "human_level": "中",
       "job": "飞书/RPA开发助理",
       "rule_score": 38.09,
-      "llm_score": 85,
-      "final_score": 74.0,
+      "llm_score": 60,
+      "final_score": 51.2,
       "rule_level": "低",
-      "llm_level": "高",
+      "llm_level": "中",
       "final_level": "中",
-      "consistency": "明显分歧",
+      "consistency": "略有差异",
       "matched_skills": 2,
       "missing_skills": 3,
       "_rule_dims": {
@@ -236,10 +236,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 35,
-        "experience_score": 22,
+        "skill_score": 20,
+        "experience_score": 15,
         "education_score": 15,
-        "understanding_score": 13
+        "understanding_score": 10
       },
       "rule_tfidf_pct": 13.64,
       "rule_skill_pct": 40.0,
@@ -251,12 +251,12 @@
       "human_level": "中",
       "job": "大数据运维工程师",
       "rule_score": 49.1,
-      "llm_score": 70,
-      "final_score": 62.3,
-      "rule_level": "低",
+      "llm_score": 50,
+      "final_score": 43.8,
+      "rule_level": "中",
       "llm_level": "中",
       "final_level": "中",
-      "consistency": "略有差异",
+      "consistency": "一致",
       "matched_skills": 7,
       "missing_skills": 5,
       "_rule_dims": {
@@ -266,10 +266,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 30,
-        "experience_score": 15,
+        "skill_score": 20,
+        "experience_score": 10,
         "education_score": 15,
-        "understanding_score": 10
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 13.67,
       "rule_skill_pct": 58.33,
@@ -281,12 +281,12 @@
       "human_level": "中",
       "job": "GEO网络优化师",
       "rule_score": 43.2,
-      "llm_score": 78,
-      "final_score": 68.7,
-      "rule_level": "低",
-      "llm_level": "高",
-      "final_level": "中",
-      "consistency": "明显分歧",
+      "llm_score": 45,
+      "final_score": 38.2,
+      "rule_level": "中",
+      "llm_level": "中",
+      "final_level": "低",
+      "consistency": "略有差异",
       "matched_skills": 2,
       "missing_skills": 2,
       "_rule_dims": {
@@ -296,10 +296,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 32,
-        "experience_score": 18,
+        "skill_score": 15,
+        "experience_score": 10,
         "education_score": 15,
-        "understanding_score": 13
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 10.67,
       "rule_skill_pct": 50.0,
@@ -311,8 +311,8 @@
       "human_level": "低",
       "job": "飞书/RPA开发助理",
       "rule_score": 35.73,
-      "llm_score": 60,
-      "final_score": 51.6,
+      "llm_score": 45,
+      "final_score": 37.1,
       "rule_level": "低",
       "llm_level": "中",
       "final_level": "低",
@@ -326,10 +326,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 20,
+        "skill_score": 15,
         "experience_score": 10,
         "education_score": 15,
-        "understanding_score": 15
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 5.77,
       "rule_skill_pct": 40.0,
@@ -341,8 +341,8 @@
       "human_level": "低",
       "job": "影刀RPA自动化搭建工程师（电商）",
       "rule_score": 11.19,
-      "llm_score": 68,
-      "final_score": 54.7,
+      "llm_score": 45,
+      "final_score": 32.7,
       "rule_level": "不匹配",
       "llm_level": "中",
       "final_level": "低",
@@ -356,10 +356,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 25,
+        "skill_score": 15,
         "experience_score": 10,
         "education_score": 15,
-        "understanding_score": 18
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 3.97,
       "rule_skill_pct": 0.0,
@@ -371,8 +371,8 @@
       "human_level": "低",
       "job": "RPA开发工程师",
       "rule_score": 11.4,
-      "llm_score": 45,
-      "final_score": 33.4,
+      "llm_score": 35,
+      "final_score": 24.2,
       "rule_level": "不匹配",
       "llm_level": "低",
       "final_level": "低",
@@ -386,10 +386,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 10,
-        "experience_score": 8,
+        "skill_score": 5,
+        "experience_score": 5,
         "education_score": 15,
-        "understanding_score": 12
+        "understanding_score": 10
       },
       "rule_tfidf_pct": 4.67,
       "rule_skill_pct": 0.0,
@@ -401,8 +401,8 @@
       "human_level": "低",
       "job": "大数据运维工程师",
       "rule_score": 11.88,
-      "llm_score": 45,
-      "final_score": 37.8,
+      "llm_score": 35,
+      "final_score": 28.8,
       "rule_level": "不匹配",
       "llm_level": "低",
       "final_level": "低",
@@ -416,8 +416,8 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 15,
-        "experience_score": 10,
+        "skill_score": 10,
+        "experience_score": 5,
         "education_score": 10,
         "understanding_score": 10
       },
@@ -431,8 +431,8 @@
       "human_level": "低",
       "job": "影刀RPA自动化搭建工程师（电商）",
       "rule_score": 11.14,
-      "llm_score": 68,
-      "final_score": 54.7,
+      "llm_score": 45,
+      "final_score": 32.7,
       "rule_level": "不匹配",
       "llm_level": "中",
       "final_level": "低",
@@ -446,10 +446,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 25,
+        "skill_score": 15,
         "experience_score": 10,
         "education_score": 15,
-        "understanding_score": 18
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 3.8,
       "rule_skill_pct": 0.0,
@@ -461,11 +461,11 @@
       "human_level": "低",
       "job": "GEO网络优化师",
       "rule_score": 26.68,
-      "llm_score": 68,
-      "final_score": 57.4,
+      "llm_score": 45,
+      "final_score": 40.4,
       "rule_level": "低",
       "llm_level": "中",
-      "final_level": "中",
+      "final_level": "低",
       "consistency": "略有差异",
       "matched_skills": 1,
       "missing_skills": 3,
@@ -476,10 +476,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 25,
+        "skill_score": 15,
         "experience_score": 10,
-        "education_score": 15,
-        "understanding_score": 18
+        "education_score": 10,
+        "understanding_score": 10
       },
       "rule_tfidf_pct": 5.61,
       "rule_skill_pct": 25.0,
@@ -491,8 +491,8 @@
       "human_level": "低",
       "job": "大数据开发架构师",
       "rule_score": 11.04,
-      "llm_score": 45,
-      "final_score": 35.9,
+      "llm_score": 35,
+      "final_score": 36.9,
       "rule_level": "不匹配",
       "llm_level": "低",
       "final_level": "低",
@@ -506,10 +506,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 15,
-        "experience_score": 10,
-        "education_score": 10,
-        "understanding_score": 10
+        "skill_score": 10,
+        "experience_score": 5,
+        "education_score": 0,
+        "understanding_score": 20
       },
       "rule_tfidf_pct": 4.76,
       "rule_skill_pct": 7.69,
@@ -521,8 +521,8 @@
       "human_level": "低",
       "job": "大数据开发架构师",
       "rule_score": 10.94,
-      "llm_score": 45,
-      "final_score": 35.9,
+      "llm_score": 35,
+      "final_score": 36.9,
       "rule_level": "不匹配",
       "llm_level": "低",
       "final_level": "低",
@@ -536,10 +536,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 15,
-        "experience_score": 10,
-        "education_score": 10,
-        "understanding_score": 10
+        "skill_score": 10,
+        "experience_score": 5,
+        "education_score": 0,
+        "understanding_score": 20
       },
       "rule_tfidf_pct": 4.43,
       "rule_skill_pct": 7.69,
@@ -551,8 +551,8 @@
       "human_level": "低",
       "job": "大数据运维工程师",
       "rule_score": 11.83,
-      "llm_score": 45,
-      "final_score": 37.8,
+      "llm_score": 35,
+      "final_score": 28.8,
       "rule_level": "不匹配",
       "llm_level": "低",
       "final_level": "低",
@@ -566,8 +566,8 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 15,
-        "experience_score": 10,
+        "skill_score": 10,
+        "experience_score": 5,
         "education_score": 10,
         "understanding_score": 10
       },
@@ -581,12 +581,12 @@
       "human_level": "低",
       "job": "数据分析师（广告投放方向）",
       "rule_score": 26.25,
-      "llm_score": 25,
-      "final_score": 26.9,
+      "llm_score": null,
+      "final_score": 29.3,
       "rule_level": "低",
-      "llm_level": "低",
+      "llm_level": null,
       "final_level": "低",
-      "consistency": "一致",
+      "consistency": "AI不可用",
       "matched_skills": 1,
       "missing_skills": 3,
       "_rule_dims": {
@@ -595,12 +595,7 @@
         "education_score": 15.0,
         "understanding_score": 0.0
       },
-      "_llm_dims": {
-        "skill_score": 5,
-        "experience_score": 5,
-        "education_score": 5,
-        "understanding_score": 10
-      },
+      "_llm_dims": {},
       "rule_tfidf_pct": 4.17,
       "rule_skill_pct": 25.0,
       "rule_edu_pct": 1.0,
@@ -611,12 +606,12 @@
       "human_level": "低",
       "job": "客户端开发工程师（游戏）",
       "rule_score": 10.88,
-      "llm_score": 58,
-      "final_score": 45.2,
+      "llm_score": 35,
+      "final_score": 23.7,
       "rule_level": "不匹配",
-      "llm_level": "中",
+      "llm_level": "低",
       "final_level": "低",
-      "consistency": "明显分歧",
+      "consistency": "略有差异",
       "matched_skills": 0,
       "missing_skills": 5,
       "_rule_dims": {
@@ -626,10 +621,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 20,
-        "experience_score": 10,
+        "skill_score": 10,
+        "experience_score": 5,
         "education_score": 15,
-        "understanding_score": 13
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 2.95,
       "rule_skill_pct": 0.0,
@@ -641,12 +636,12 @@
       "human_level": "高",
       "job": "RPA开发工程师",
       "rule_score": 74.84,
-      "llm_score": 85,
-      "final_score": 80.5,
-      "rule_level": "中",
-      "llm_level": "高",
-      "final_level": "高",
-      "consistency": "略有差异",
+      "llm_score": null,
+      "final_score": 60.5,
+      "rule_level": "高",
+      "llm_level": null,
+      "final_level": "中",
+      "consistency": "AI不可用",
       "matched_skills": 4,
       "missing_skills": 0,
       "_rule_dims": {
@@ -655,12 +650,7 @@
         "education_score": 15.0,
         "understanding_score": 0.0
       },
-      "_llm_dims": {
-        "skill_score": 35,
-        "experience_score": 22,
-        "education_score": 15,
-        "understanding_score": 13
-      },
+      "_llm_dims": {},
       "rule_tfidf_pct": 16.12,
       "rule_skill_pct": 100.0,
       "rule_edu_pct": 1.0,
@@ -671,9 +661,9 @@
       "human_level": "高",
       "job": "影刀RPA自动化搭建工程师（电商）",
       "rule_score": 75.46,
-      "llm_score": 95,
-      "final_score": 89.8,
-      "rule_level": "中",
+      "llm_score": 85,
+      "final_score": 80.8,
+      "rule_level": "高",
       "llm_level": "高",
       "final_level": "高",
       "consistency": "略有差异",
@@ -686,8 +676,8 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 40,
-        "experience_score": 25,
+        "skill_score": 35,
+        "experience_score": 20,
         "education_score": 15,
         "understanding_score": 15
       },
@@ -702,8 +692,8 @@
       "job": "影刀RPA自动化搭建工程师（电商）",
       "rule_score": 75.31,
       "llm_score": 85,
-      "final_score": 80.4,
-      "rule_level": "中",
+      "final_score": 80.8,
+      "rule_level": "高",
       "llm_level": "高",
       "final_level": "高",
       "consistency": "略有差异",
@@ -716,10 +706,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 36,
-        "experience_score": 23,
+        "skill_score": 35,
+        "experience_score": 20,
         "education_score": 15,
-        "understanding_score": 11
+        "understanding_score": 15
       },
       "rule_tfidf_pct": 17.69,
       "rule_skill_pct": 100.0,
@@ -731,9 +721,9 @@
       "human_level": "高",
       "job": "GEO网络优化师",
       "rule_score": 72.83,
-      "llm_score": 85,
-      "final_score": 80.3,
-      "rule_level": "中",
+      "llm_score": 70,
+      "final_score": 66.1,
+      "rule_level": "高",
       "llm_level": "高",
       "final_level": "高",
       "consistency": "略有差异",
@@ -746,10 +736,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 36,
-        "experience_score": 22,
+        "skill_score": 30,
+        "experience_score": 20,
         "education_score": 15,
-        "understanding_score": 12
+        "understanding_score": 5
       },
       "rule_tfidf_pct": 9.43,
       "rule_skill_pct": 100.0,
@@ -761,8 +751,8 @@
       "human_level": "高",
       "job": "大数据运维工程师",
       "rule_score": 33.02,
-      "llm_score": 85,
-      "final_score": 76.0,
+      "llm_score": 75,
+      "final_score": 68.9,
       "rule_level": "低",
       "llm_level": "高",
       "final_level": "高",
@@ -776,10 +766,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 36,
-        "experience_score": 23,
-        "education_score": 12,
-        "understanding_score": 14
+        "skill_score": 30,
+        "experience_score": 20,
+        "education_score": 10,
+        "understanding_score": 15
       },
       "rule_tfidf_pct": 10.09,
       "rule_skill_pct": 33.33,
@@ -791,12 +781,12 @@
       "human_level": "高",
       "job": "大数据运维工程师",
       "rule_score": 53.67,
-      "llm_score": 100,
-      "final_score": 91.1,
-      "rule_level": "低",
+      "llm_score": 85,
+      "final_score": 77.1,
+      "rule_level": "中",
       "llm_level": "高",
       "final_level": "高",
-      "consistency": "明显分歧",
+      "consistency": "略有差异",
       "matched_skills": 8,
       "missing_skills": 4,
       "_rule_dims": {
@@ -806,10 +796,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 40,
-        "experience_score": 25,
+        "skill_score": 35,
+        "experience_score": 20,
         "education_score": 15,
-        "understanding_score": 20
+        "understanding_score": 15
       },
       "rule_tfidf_pct": 12.24,
       "rule_skill_pct": 66.67,
@@ -822,11 +812,11 @@
       "job": "大数据开发架构师",
       "rule_score": 55,
       "llm_score": 85,
-      "final_score": 77.1,
+      "final_score": 77.4,
       "rule_level": "中",
       "llm_level": "高",
       "final_level": "高",
-      "consistency": "明显分歧",
+      "consistency": "略有差异",
       "matched_skills": 9,
       "missing_skills": 4,
       "_rule_dims": {
@@ -836,10 +826,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 36,
-        "experience_score": 22,
+        "skill_score": 35,
+        "experience_score": 20,
         "education_score": 15,
-        "understanding_score": 12
+        "understanding_score": 15
       },
       "rule_tfidf_pct": 13.56,
       "rule_skill_pct": 69.23,
@@ -852,8 +842,8 @@
       "job": "客户端开发工程师（游戏）",
       "rule_score": 74.77,
       "llm_score": 85,
-      "final_score": 80.5,
-      "rule_level": "中",
+      "final_score": 80.8,
+      "rule_level": "高",
       "llm_level": "高",
       "final_level": "高",
       "consistency": "略有差异",
@@ -866,10 +856,10 @@
         "understanding_score": 0.0
       },
       "_llm_dims": {
-        "skill_score": 36,
-        "experience_score": 22,
+        "skill_score": 35,
+        "experience_score": 20,
         "education_score": 15,
-        "understanding_score": 12
+        "understanding_score": 15
       },
       "rule_tfidf_pct": 15.89,
       "rule_skill_pct": 100.0,
@@ -884,11 +874,11 @@
     "weight_skill": 0.6,
     "weight_edu": 0.1,
     "thresholds": {
-      "high": 76,
-      "mid": 55,
-      "low": 20
+      "high": 66,
+      "mid": 42,
+      "low": 22
     },
     "llm_model": "glm-4-flash",
-    "prompt_version": "v1.0"
+    "prompt_version": "v2.0"
   }
 }

@@ -31,8 +31,10 @@ warnings.filterwarnings('ignore')
 
 from flask import Blueprint, render_template, request, session, flash, redirect, url_for
 
+import threading
+
 import config
-from core import resume_cache
+from core import match_progress, resume_cache
 from core.parser import (parse_resume, clean_text, split_sections,
                          safe_upload_name, ALLOWED_EXT)
 from core.resume_extractor import to_db_fields
@@ -396,7 +398,76 @@ def run_match():
     if not jobs:
         return _render_error('；'.join(errors) or '没有可用的岗位')
 
-    # ---------- 3. 通道A：规则算法 ----------
+    # ---------- 3. 启动后台匹配任务 ----------
+    # 【为什么要异步】
+    # v2.0 提示词让 AI 通道单次调用从 5~14 秒涨到 36~46 秒
+    # （逐条核验必须让模型输出更多内容，这是分析质量换来的代价）。
+    # 一次匹配勾 3~6 个岗位，浏览器要等 40 秒以上才拿到响应 ——
+    # 用户会以为页面卡死，答辩现场尤其不能这样。
+    #
+    # 所以同步部分到这里就结束（取简历、选岗位、校验都是毫秒级），
+    # 耗时的双通道评分交给后台线程；前端跳到等待页轮询进度。
+    task_id = match_progress.create_task(
+        total_jobs=len(jobs),
+        job_names=[j['name'] for j in jobs],
+    )
+    match_progress.update(
+        task_id, stage='rule',
+        stage_text='正在运行规则算法通道（TF-IDF 相似度 + 技能覆盖率 + 硬性条件）…')
+
+    # 后台线程不能再碰 request 上下文，所有需要的数据在这里打包传过去
+    ctx = {
+        'task_id': task_id,
+        'raw_text': raw_text,
+        'filename': filename,
+        'contact': contact,
+        'education': education,
+        'sections': sections,
+        'fields': fields,
+        'from_cache': from_cache,
+        'jobs': jobs,
+        't_start': t_start,
+        # 后台线程里拿不到 session，这里提前取出
+        'resume_token': session.get('resume_token'),
+    }
+    threading.Thread(target=_run_match_background, args=(ctx,),
+                     daemon=True).start()
+
+    return redirect(url_for('match_bp.match_waiting', task_id=task_id))
+
+
+def _run_match_background(ctx):
+    """
+    后台执行双通道匹配（异步改造的核心）。
+
+    【为什么单独抽成函数】
+    后台线程不能访问 Flask 的 request 上下文，所以所有需要的数据
+    都在 run_match 里打包好传进来；线程内部只做纯粹的计算与落库。
+
+    【进度上报】
+    每个阶段开始时更新 match_progress 的 stage / stage_text；
+    LLM 通道通过 score_batch 的 progress 回调逐个岗位上报。
+    """
+    try:
+        _match_core(
+            ctx['task_id'], ctx['raw_text'], ctx['filename'], ctx['contact'],
+            ctx['education'], ctx['sections'], ctx['fields'],
+            ctx['jobs'], ctx['t_start'], ctx['resume_token'],
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        match_progress.fail(ctx['task_id'], f'{type(e).__name__}: {e}')
+
+
+def _match_core(task_id, raw_text, filename, contact, education,
+                sections, fields, jobs, t_start, ctx_resume_token):
+    """双通道匹配的主体逻辑（异步化后独立成函数）。
+
+    ctx_resume_token 必须在调用前取好 —— 后台线程里没有 request 上下文，
+    拿不到 session。
+    """
+
     t_rule = time.time()
 
     # 【M2 接入 —— 单一真相源】
@@ -436,11 +507,26 @@ def run_match():
 
     # ---------- 4. 通道B：LLM 语义（并发）----------
     t_llm = time.time()
+    match_progress.update(
+        task_id, stage='llm',
+        stage_text='正在运行 AI 语义通道（逐条核验岗位要求与简历证据）…')
+
+    def _on_llm_progress(done, total, job):
+        """LLM 通道的逐岗位进度回调。"""
+        name = ''
+        if isinstance(job, dict):
+            name = job.get('name', '')
+        match_progress.update(
+            task_id, completed=done, current_job=name,
+            stage_text=f'AI 语义通道：已完成 {done}/{total} 个岗位'
+                       + (f'（正在评估：{name}）' if name and done < total else ''))
+
     llm_results = score_batch(
         [{'id': j['id'], 'text': j['text'], 'skill_count': len(j['skills']),
           'name': j['name']} for j in jobs],
         raw_text,
         concurrency=config.LLM_SCORE_CONCURRENCY,
+        progress=_on_llm_progress,
     )
     llm_elapsed = int((time.time() - t_llm) * 1000)
 
@@ -546,38 +632,101 @@ def run_match():
         },
     }
     report_token = resume_cache.store_report(report_payload)
-    if report_token:
-        old = session.get('report_token')
-        session['report_token'] = report_token
-        session.modified = True
-        if old and old != report_token:
-            resume_cache.drop(old, resume_cache.PREFIX_REPORT)
-    else:
-        # 暂存失败：降级为把报告塞 session（小报告能装下，大的会超限但至少不崩）
-        session['match_result'] = report_payload
-        session.modified = True
+    if not report_token:
+        # 暂存失败：报告无处安放。
+        # 【为什么不能降级塞 session】这段代码跑在**后台线程**里，
+        # 而 Flask 的 session 依赖 request 上下文 —— 后台线程访问会抛
+        # RuntimeError。这里只能记警告，由等待页提示用户重试。
+        print('[WARN] 报告暂存失败，等待页将无法跳转报告')
 
     # ---------- 7. 标记简历为「已使用」 ----------
     # 【为什么】完成一次匹配后，简历不该继续留在「已载入」状态 ——
     # 用户刷新匹配页还看到上一份简历，会被当成脏数据残留。
     # 这里只打标记不删除：报告页的「重新匹配」还要靠报告数据恢复它。
     # 真正的清除发生在下次访问 /match/ 时（见 match_page）。
-    resume_token = session.get('resume_token')
+    # 【为什么用传入的 ctx_resume_token 而不是 session.get】
+    # 后台线程里 session 不可用（见上文），所以这个值在 run_match
+    # （有 request 上下文时）就取出来传进来。
+    resume_token = ctx_resume_token
     if resume_token:
         resume_cache.mark_used(resume_token)
 
-    return redirect(url_for('match_bp.show_report'))
+    # ---------- 8. 标记任务完成，等待页轮询到后跳报告页 ----------
+    # 【为什么不再直接 redirect】
+    # 异步改造后，这个函数跑在后台线程里，没有 request 上下文，
+    # 不能 redirect。改为写进度状态，由等待页轮询到 done 后自行跳转。
+    match_progress.update(task_id, stage='fusing',
+                          stage_text='正在融合双通道结果并生成诊断报告…')
+    match_progress.finish(task_id, report_token=report_token or '')
+
+
+@bp.route('/match/waiting')
+def match_waiting():
+    """
+    匹配等待页（v2.0 异步改造）。
+
+    【为什么需要这一页】
+    v2.0 提示词让 AI 通道单次调用从 5~14 秒涨到 36~46 秒。
+    没有这一页，浏览器会白屏干等 40 秒以上，用户以为卡死。
+
+    【这一页做什么】
+    展示匹配流程的各个阶段与当前进度，并轮询进度接口。
+    【UI 设计】当前是最基础版本 —— 阶段列表 + 进度条 + 已用时。
+    后续 UI 设计阶段会重新设计视觉（见进度页的样式文件）。
+    """
+    task_id = request.args.get('task_id', '')
+    task = match_progress.get(task_id)
+    if not task:
+        # 任务不存在（服务重启、token 失效等）→ 回匹配页
+        return redirect(url_for('match_bp.match_page'))
+    return render_template('waiting.html', task=task, task_id=task_id)
+
+
+@bp.route('/api/match/progress')
+def match_progress_api():
+    """
+    匹配进度查询接口（供等待页轮询）。
+
+    返回 JSON：{
+        'status': 'running' | 'done' | 'error',
+        'stage': 阶段标识,
+        'stage_text': 阶段说明,
+        'completed': 已完成岗位数,
+        'total': 岗位总数,
+        'current_job': 正在评估的岗位名,
+        'elapsed': 已用秒数,
+        'report_token': 完成后可跳转报告页的 token,
+        'error': 错误信息
+    }
+    """
+    task_id = request.args.get('task_id', '')
+    task = match_progress.get(task_id)
+    if not task:
+        return {'status': 'error', 'error': '任务不存在或已过期', 'elapsed': 0}, 404
+    return {
+        'status': task['status'],
+        'stage': task['stage'],
+        'stage_text': task['stage_text'],
+        'completed': task['completed'],
+        'total': task['total'],
+        'current_job': task['current_job'],
+        'elapsed': match_progress.elapsed(task_id),
+        'report_token': task.get('report_token', ''),
+        'error': task.get('error', ''),
+    }
 
 
 @bp.route('/report')
 def show_report():
     """报告页：展示双通道评分结果。
 
-    【数据来源】优先从服务端暂存取（session 里只有 token），
-    暂存不可用时回退到 session['match_result']（小报告能装下的情况）。
+    【数据来源】
+    优先从 URL 参数 token 取（异步改造后由等待页跳转时携带），
+    其次从 session['report_token'] 取（兼容旧链接），
+    最后回退到 session['match_result']（小报告能装下的情况）。
     """
     data = None
-    token = session.get('report_token')
+    token = request.args.get('token') or session.get('report_token')
     if token:
         data = resume_cache.load_report(token)
     if not data:
@@ -590,7 +739,9 @@ def show_report():
     results = data['results']
     main = max(results, key=lambda r: r['fused']['final_score'] or 0)
 
+    # 报告 token 传给模板：报告页的「重新匹配」按钮要用它恢复简历
     return render_template('report.html',
+                           report_token=token or '',
                            data=data,
                            main=main,
                            results=results)

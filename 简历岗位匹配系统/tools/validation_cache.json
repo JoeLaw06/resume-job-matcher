@@ -1035,5 +1035,1328 @@
     "elapsed_ms": 9699,
     "attempts": 1,
     "prompt_version": "v1.0"
+  },
+  "中-周雨桐-Cocos游戏开发.pdf|Cocos游戏开发工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 60,
+    "dimensions": {
+      "skill_score": 25,
+      "experience_score": 15,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "Cocos Creator",
+      "TypeScript",
+      "JavaScript",
+      "HTML/CSS",
+      "Vue",
+      "Git"
+    ],
+    "missing_skills": [
+      "网络优化经验"
+    ],
+    "highlights": [
+      "熟悉 Cocos Creator 2D 游戏开发，能独立完成玩法逻辑",
+      "使用 Cocos Creator + TypeScript 实现三消核心玩法、计分与关卡系统，完成 UI 界面与音效接入",
+      "使用 HTML/CSS/JavaScript 完成响应式页面与轮播交互",
+      "对休闲游戏有浓厚兴趣，业余时间常研究小游戏玩法与商业化案例"
+    ],
+    "gaps": [
+      "岗位要求网络优化经验，但简历中无相关经验",
+      "岗位要求一年以上相关经验，简历中项目经验不足一年"
+    ],
+    "advice": "整体符合基础要求，但关键差距在于网络优化经验和相关工作经验。建议候选人补充相关网络优化项目经验，并在面试中强调对游戏行业的热情和学习能力。投递策略上，可以针对公司具体项目进行针对性准备，以提高匹配度。",
+    "match_detail": {
+      "skill_score": "命中5项/要求5项，技能匹配度高",
+      "experience_score": "命中2项/要求2项，项目经验与岗位要求基本匹配",
+      "education_score": "满足大专及以上学历要求",
+      "understanding_score": "对休闲游戏有浓厚兴趣，但缺乏实际工作经验，理解分较低"
+    },
+    "raw": "{\"total\":60,\"skill_score\":25,\"experience_score\":15,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"Cocos Creator\",\"TypeScript\",\"JavaScript\",\"HTML/CSS\",\"Vue\",\"Git\"],\"missing_skills\":[\"网络优化经验\"],\"highlights\":[\"熟悉 Cocos Creator 2D 游戏开发，能独立完成玩法逻辑\",\"使用 Cocos Creator + TypeScript 实现三消核心玩法、计分与关卡系统，完成 UI 界面与音效接入\",\"使用 HTML/CSS/JavaScript 完成响应式页面与轮播交互\",\"对休闲游戏有浓厚兴趣，业余时间常研究小游戏玩法与商业化案例\"],\"gaps\":[\"岗位要求网络优化经验，但简历中无相关经验\",\"岗位要求一年以上相关经验，简历中项目经验不足一年\"],\"advice\":\"整体符合基础要求，但关键差距在于网络优化经验和相关工作经验。建议候选人补充相关网络优化项目经验，并在面试中强调对游戏行业的热情和学习能力。投递策略上，可以针对公司具体项目进行针对性准备，以提高匹配度。\",\"match_detail\":{\"skill_score\":\"命中5项/要求5项，技能匹配度高\",\"experience_score\":\"命中2项/要求2项，项目经验与岗位要求基本匹配\",\"education_score\":\"满足大专及以上学历要求\",\"understanding_score\":\"对休闲游戏有浓厚兴趣，但缺乏实际工作经验，理解分较低\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 23100,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-孙子墨-RPA电商相邻方向尝试.pdf|影刀RPA自动化搭建工程师（电商）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 50,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Python",
+      "影刀RPA",
+      "Excel"
+    ],
+    "missing_skills": [
+      "AI自动化项目搭建落地经验",
+      "多个电商场景搭建项目经验"
+    ],
+    "highlights": [
+      "使用Python完成自动化流程的基础实现",
+      "独立完成办公自动化小项目",
+      "熟悉Excel等办公软件，可完成日常数据整理与汇总"
+    ],
+    "gaps": [
+      "岗位要求1年以上影刀RPA真实项目搭建经验，简历中无具体项目经验",
+      "岗位要求具有多个电商场景搭建项目经验，简历中无具体项目经验"
+    ],
+    "advice": "整体符合基础要求，但缺乏实际项目经验和电商场景搭建经验。建议补充相关项目经验，并在面试中强调对电商领域的兴趣和主动性。投递时可以附上相关项目案例，以增加竞争力。",
+    "match_detail": {
+      "skill_score": "命中3项/要求5项，缺AI自动化项目搭建落地经验和电商场景搭建项目经验",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专满足要求",
+      "understanding_score": "简历中表现出对自动化流程方向的兴趣和学习主动性"
+    },
+    "raw": "{\"total\":50,\"skill_score\":15,\"experience_score\":10,\"education_score\":15,\"understanding_score\":10,\"matched_skills\":[\"Python\",\"影刀RPA\",\"Excel\"],\"missing_skills\":[\"AI自动化项目搭建落地经验\",\"多个电商场景搭建项目经验\"],\"highlights\":[\"使用Python完成自动化流程的基础实现\",\"独立完成办公自动化小项目\",\"熟悉Excel等办公软件，可完成日常数据整理与汇总\"],\"gaps\":[\"岗位要求1年以上影刀RPA真实项目搭建经验，简历中无具体项目经验\",\"岗位要求具有多个电商场景搭建项目经验，简历中无具体项目经验\"],\"advice\":\"整体符合基础要求，但缺乏实际项目经验和电商场景搭建经验。建议补充相关项目经验，并在面试中强调对电商领域的兴趣和主动性。投递时可以附上相关项目案例，以增加竞争力。\",\"match_detail\":{\"skill_score\":\"命中3项/要求5项，缺AI自动化项目搭建落地经验和电商场景搭建项目经验\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专满足要求\",\"understanding_score\":\"简历中表现出对自动化流程方向的兴趣和学习主动性\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 13839,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-张晨曦-大数据架构相邻方向尝试.pdf|大数据开发架构师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "HBase",
+      "HDFS",
+      "Hadoop",
+      "数据仓库"
+    ],
+    "missing_skills": [
+      "Spark",
+      "Spark Streaming",
+      "Flink",
+      "Kafka",
+      "Redis",
+      "Elasticsearch / Solr",
+      "Sqoop",
+      "湖仓一体架构",
+      "实时数据链路规划",
+      "性能调优",
+      "资源治理",
+      "成本优化",
+      "信创/国产化环境技术栈适配",
+      "技术方案撰写",
+      "跨团队沟通协调"
+    ],
+    "highlights": [
+      "使用HBase完成推荐模型的基础实现",
+      "独立完成特征工程小项目",
+      "熟悉基本流程与开发规范",
+      "实现核心功能并撰写说明文档",
+      "锻炼了需求拆解与编码能力"
+    ],
+    "gaps": [
+      "岗位要求Spark等组件，简历中未提及",
+      "岗位要求湖仓一体架构，简历中未提及",
+      "岗位要求实时数据链路规划，简历中未提及",
+      "岗位要求性能调优等，简历中未提及",
+      "岗位要求信创/国产化环境技术栈适配，简历中未提及",
+      "岗位要求技术方案撰写，简历中未提及",
+      "岗位要求跨团队沟通协调，简历中未提及"
+    ],
+    "advice": "整体简历与岗位要求有一定差距，但基础技能符合部分要求。最关键差距在于缺乏实际的大数据架构设计和性能调优经验。建议候选人通过实际项目或实习来积累相关经验，并提升技术方案撰写和跨团队沟通协调能力。在投递时，可以强调自己的学习能力和对大数据领域的热情，并附上相关项目经验以证明自己的潜力。",
+    "match_detail": {
+      "skill_score": "命中4项/要求10项，缺Spark等组件",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专学历，未满足本科要求",
+      "understanding_score": "对推荐模型方向有兴趣，学习主动性强，但缺乏对大数据架构设计的理解"
+    },
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"HBase\",\"HDFS\",\"Hadoop\",\"数据仓库\"],\"missing_skills\":[\"Spark\",\"Spark Streaming\",\"Flink\",\"Kafka\",\"Redis\",\"Elasticsearch / Solr\",\"Sqoop\",\"湖仓一体架构\",\"实时数据链路规划\",\"性能调优\",\"资源治理\",\"成本优化\",\"信创/国产化环境技术栈适配\",\"技术方案撰写\",\"跨团队沟通协调\"],\"highlights\":[\"使用HBase完成推荐模型的基础实现\",\"独立完成特征工程小项目\",\"熟悉基本流程与开发规范\",\"实现核心功能并撰写说明文档\",\"锻炼了需求拆解与编码能力\"],\"gaps\":[\"岗位要求Spark等组件，简历中未提及\",\"岗位要求湖仓一体架构，简历中未提及\",\"岗位要求实时数据链路规划，简历中未提及\",\"岗位要求性能调优等，简历中未提及\",\"岗位要求信创/国产化环境技术栈适配，简历中未提及\",\"岗位要求技术方案撰写，简历中未提及\",\"岗位要求跨团队沟通协调，简历中未提及\"],\"advice\":\"整体简历与岗位要求有一定差距，但基础技能符合部分要求。最关键差距在于缺乏实际的大数据架构设计和性能调优经验。建议候选人通过实际项目或实习来积累相关经验，并提升技术方案撰写和跨团队沟通协调能力。在投递时，可以强调自己的学习能力和对大数据领域的热情，并附上相关项目经验以证明自己的潜力。\",\"match_detail\":{\"skill_score\":\"命中4项/要求10项，缺Spark等组件\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专学历，未满足本科要求\",\"understanding_score\":\"对推荐模型方向有兴趣，学习主动性强，但缺乏对大数据架构设计的理解\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 22805,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-朱嘉伟-RPA电商相邻方向尝试.pdf|影刀RPA自动化搭建工程师（电商）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 50,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Python",
+      "Excel"
+    ],
+    "missing_skills": [
+      "影刀RPA",
+      "AI自动化项目搭建"
+    ],
+    "highlights": [
+      "使用Coze完成自动化流程的基础实现",
+      "独立完成办公自动化小项目"
+    ],
+    "gaps": [
+      "岗位要求影刀RPA真实项目搭建经验，简历中无相关项目",
+      "岗位要求AI自动化项目搭建落地经验，简历中无相关项目"
+    ],
+    "advice": "整体符合基础要求，但缺乏实际RPA项目经验和AI自动化项目搭建经验。建议补充相关项目经验，如参与实际RPA项目或AI自动化项目。在投递时，可以强调对RPA技术的兴趣和学习能力，以及愿意通过实习提升实践能力。",
+    "match_detail": {
+      "skill_score": "命中2项/要求3项，缺影刀RPA和AI自动化项目搭建",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "本科满足大专及以上要求",
+      "understanding_score": "简历中表现出对自动化流程方向有兴趣，学习主动性强"
+    },
+    "raw": "{\"total\":50,\"skill_score\":15,\"experience_score\":10,\"education_score\":15,\"understanding_score\":10,\"matched_skills\":[\"Python\",\"Excel\"],\"missing_skills\":[\"影刀RPA\",\"AI自动化项目搭建\"],\"highlights\":[\"使用Coze完成自动化流程的基础实现\",\"独立完成办公自动化小项目\"],\"gaps\":[\"岗位要求影刀RPA真实项目搭建经验，简历中无相关项目\",\"岗位要求AI自动化项目搭建落地经验，简历中无相关项目\"],\"advice\":\"整体符合基础要求，但缺乏实际RPA项目经验和AI自动化项目搭建经验。建议补充相关项目经验，如参与实际RPA项目或AI自动化项目。在投递时，可以强调对RPA技术的兴趣和学习能力，以及愿意通过实习提升实践能力。\",\"match_detail\":{\"skill_score\":\"命中2项/要求3项，缺影刀RPA和AI自动化项目搭建\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"本科满足大专及以上要求\",\"understanding_score\":\"简历中表现出对自动化流程方向有兴趣，学习主动性强\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 17611,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-李博文-大数据架构相邻方向尝试.pdf|大数据开发架构师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 20,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 0
+    },
+    "matched_skills": [
+      "HDFS",
+      "Hive",
+      "Spark",
+      "Elasticsearch"
+    ],
+    "missing_skills": [
+      "HBase",
+      "Kafka",
+      "Redis",
+      "Flink",
+      "Sqoop",
+      "数据湖",
+      "MPP 数仓",
+      "数据治理体系建设",
+      "实时数据链路规划",
+      "性能调优",
+      "资源治理",
+      "成本优化",
+      "信创/国产化环境技术栈适配",
+      "技术方案评审",
+      "代码规范制定",
+      "技术梯队培养",
+      "跨团队协同"
+    ],
+    "highlights": [
+      "熟悉HDFS",
+      "熟悉Hive",
+      "了解Spark，能配合完成基础工作",
+      "熟悉Elasticsearch",
+      "使用Hive完成推荐模型的基础实现",
+      "独立完成一个小型项目，实现核心功能并撰写说明文档"
+    ],
+    "gaps": [
+      "岗位要求HBase，但简历只有了解",
+      "岗位要求Kafka、Redis、Flink、Sqoop，但简历中无证据",
+      "岗位要求湖仓一体架构落地经验，简历中无相关项目",
+      "岗位要求数据治理体系建设经验，简历中无相关项目",
+      "岗位要求实时数据链路规划经验，简历中无相关项目",
+      "岗位要求性能调优、资源治理与成本优化经验，简历中无相关项目",
+      "岗位要求信创/国产化环境技术栈适配经验，简历中无相关项目",
+      "岗位要求技术方案评审、代码规范制定、技术梯队培养与跨团队协同经验，简历中无相关项目"
+    ],
+    "advice": "整体技能水平符合基础要求，但缺乏实际项目经验和对岗位要求的深入理解。建议补充相关项目经验，特别是湖仓一体架构、数据治理、性能调优等方面的项目。在投递时，可以强调对大数据领域的兴趣和学习能力，并表达愿意通过实习或项目来弥补经验不足。",
+    "match_detail": {
+      "skill_score": "命中4项/要求10项，缺HBase、Kafka、Redis、Flink、Sqoop、数据湖、MPP 数仓、数据治理体系建设、实时数据链路规划、性能调优、资源治理、成本优化、信创/国产化环境技术栈适配、技术方案评审、代码规范制定、技术梯队培养、跨团队协同",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专学历，未满足本科要求",
+      "understanding_score": "简历中未体现对岗位业务场景的理解与准备程度"
+    },
+    "raw": "{\"total\":45,\"skill_score\":20,\"experience_score\":10,\"education_score\":15,\"understanding_score\":0,\"matched_skills\":[\"HDFS\",\"Hive\",\"Spark\",\"Elasticsearch\"],\"missing_skills\":[\"HBase\",\"Kafka\",\"Redis\",\"Flink\",\"Sqoop\",\"数据湖\",\"MPP 数仓\",\"数据治理体系建设\",\"实时数据链路规划\",\"性能调优\",\"资源治理\",\"成本优化\",\"信创/国产化环境技术栈适配\",\"技术方案评审\",\"代码规范制定\",\"技术梯队培养\",\"跨团队协同\"],\"highlights\":[\"熟悉HDFS\",\"熟悉Hive\",\"了解Spark，能配合完成基础工作\",\"熟悉Elasticsearch\",\"使用Hive完成推荐模型的基础实现\",\"独立完成一个小型项目，实现核心功能并撰写说明文档\"],\"gaps\":[\"岗位要求HBase，但简历只有了解\",\"岗位要求Kafka、Redis、Flink、Sqoop，但简历中无证据\",\"岗位要求湖仓一体架构落地经验，简历中无相关项目\",\"岗位要求数据治理体系建设经验，简历中无相关项目\",\"岗位要求实时数据链路规划经验，简历中无相关项目\",\"岗位要求性能调优、资源治理与成本优化经验，简历中无相关项目\",\"岗位要求信创/国产化环境技术栈适配经验，简历中无相关项目\",\"岗位要求技术方案评审、代码规范制定、技术梯队培养与跨团队协同经验，简历中无相关项目\"],\"advice\":\"整体技能水平符合基础要求，但缺乏实际项目经验和对岗位要求的深入理解。建议补充相关项目经验，特别是湖仓一体架构、数据治理、性能调优等方面的项目。在投递时，可以强调对大数据领域的兴趣和学习能力，并表达愿意通过实习或项目来弥补经验不足。\",\"match_detail\":{\"skill_score\":\"命中4项/要求10项，缺HBase、Kafka、Redis、Flink、Sqoop、数据湖、MPP 数仓、数据治理体系建设、实时数据链路规划、性能调优、资源治理、成本优化、信创/国产化环境技术栈适配、技术方案评审、代码规范制定、技术梯队培养、跨团队协同\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专学历，未满足本科要求\",\"understanding_score\":\"简历中未体现对岗位业务场景的理解与准备程度\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 35642,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-胡梓涵-大数据运维相邻方向尝试.pdf|大数据运维工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 55,
+    "dimensions": {
+      "skill_score": 20,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "ClickHouse",
+      "Docker",
+      "HBase",
+      "Hadoop",
+      "MaxCompute"
+    ],
+    "missing_skills": [
+      "Hive",
+      "Spark",
+      "Flink",
+      "Presto",
+      "Python/Shell脚本"
+    ],
+    "highlights": [
+      "掌握基础ClickHouse",
+      "能够使用Docker",
+      "能够使用HBase",
+      "了解Hadoop",
+      "了解MaxCompute，能配合完成基础工作"
+    ],
+    "gaps": [
+      "岗位要求熟悉Hadoop大数据生态中的Hive、Spark、Flink、Presto、Clickhouse等组件，但简历中只有Hadoop和ClickHouse",
+      "岗位要求熟悉Python/Shell等至少一种脚本语言，简历中未提及",
+      "岗位要求具备3年以上阿里云大数据产品运维或开发经验，简历中未提及具体经验年限"
+    ],
+    "advice": "整体符合基础要求，但技能和经验方面存在差距。建议补充相关技能和经验，如学习Hive、Spark等大数据组件，并参与实际项目以增加经验。在投递时，可以强调对大数据运维的兴趣和学习能力，以及愿意通过实习提升实践能力。",
+    "match_detail": {
+      "skill_score": "命中5项/要求5项，技能匹配度较高",
+      "experience_score": "项目与岗位业务贴合度一般，缺乏实际工作经验",
+      "education_score": "学历未满足本科要求，但可接受大专学历",
+      "understanding_score": "对岗位业务有一定理解，但缺乏实际操作经验"
+    },
+    "raw": "{\"total\":45,\"skill_score\":20,\"experience_score\":10,\"education_score\":15,\"understanding_score\":10,\"matched_skills\":[\"ClickHouse\",\"Docker\",\"HBase\",\"Hadoop\",\"MaxCompute\"],\"missing_skills\":[\"Hive\",\"Spark\",\"Flink\",\"Presto\",\"Python/Shell脚本\"],\"highlights\":[\"掌握基础ClickHouse\",\"能够使用Docker\",\"能够使用HBase\",\"了解Hadoop\",\"了解MaxCompute，能配合完成基础工作\"],\"gaps\":[\"岗位要求熟悉Hadoop大数据生态中的Hive、Spark、Flink、Presto、Clickhouse等组件，但简历中只有Hadoop和ClickHouse\",\"岗位要求熟悉Python/Shell等至少一种脚本语言，简历中未提及\",\"岗位要求具备3年以上阿里云大数据产品运维或开发经验，简历中未提及具体经验年限\"],\"advice\":\"整体符合基础要求，但技能和经验方面存在差距。建议补充相关技能和经验，如学习Hive、Spark等大数据组件，并参与实际项目以增加经验。在投递时，可以强调对大数据运维的兴趣和学习能力，以及愿意通过实习提升实践能力。\",\"match_detail\":{\"skill_score\":\"命中5项/要求5项，技能匹配度较高\",\"experience_score\":\"项目与岗位业务贴合度一般，缺乏实际工作经验\",\"education_score\":\"学历未满足本科要求，但可接受大专学历\",\"understanding_score\":\"对岗位业务有一定理解，但缺乏实际操作经验\"}}",
+    "warnings": [
+      "total(45) 与四维之和(55) 不符，已重算"
+    ],
+    "error": "",
+    "elapsed_ms": 24534,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-苏婉婷-飞书RPA开发助理.pdf|飞书/RPA开发助理|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 60,
+    "dimensions": {
+      "skill_score": 20,
+      "experience_score": 15,
+      "education_score": 15,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "飞书低代码搭建",
+      "Python脚本",
+      "数据透视表",
+      "VLOOKUP"
+    ],
+    "missing_skills": [
+      "影刀RPA",
+      "自动化脚本",
+      "SOP规范",
+      "RPA自动化"
+    ],
+    "highlights": [
+      "搭建过部门协作空间",
+      "使用Python + pandas汇总库存",
+      "整理客服数据并输出周报"
+    ],
+    "gaps": [
+      "岗位要求影刀RPA，简历中未提及",
+      "岗位要求自动化脚本，简历中未提及",
+      "岗位要求SOP规范，简历中未提及",
+      "岗位要求RPA自动化，简历中未提及"
+    ],
+    "advice": "整体符合基础要求，但关键技能和经验存在差距。建议补充RPA相关项目经验，特别是影刀RPA的使用。可以通过在线课程或实际操作来提升技能。投递时可以强调学习意愿和快速学习能力。",
+    "match_detail": {
+      "skill_score": "命中4项/要求5项，缺影刀RPA和自动化脚本",
+      "experience_score": "项目贴合度中等，有相关项目经验但未涉及RPA",
+      "education_score": "满足学历要求",
+      "understanding_score": "理解岗位需求，但缺乏实际RPA项目经验"
+    },
+    "raw": "{\"total\":60,\"skill_score\":20,\"experience_score\":15,\"education_score\":15,\"understanding_score\":10,\"matched_skills\":[\"飞书低代码搭建\",\"Python脚本\",\"数据透视表\",\"VLOOKUP\"],\"missing_skills\":[\"影刀RPA\",\"自动化脚本\",\"SOP规范\",\"RPA自动化\"],\"highlights\":[\"搭建过部门协作空间\",\"使用Python + pandas汇总库存\",\"整理客服数据并输出周报\"],\"gaps\":[\"岗位要求影刀RPA，简历中未提及\",\"岗位要求自动化脚本，简历中未提及\",\"岗位要求SOP规范，简历中未提及\",\"岗位要求RPA自动化，简历中未提及\"],\"advice\":\"整体符合基础要求，但关键技能和经验存在差距。建议补充RPA相关项目经验，特别是影刀RPA的使用。可以通过在线课程或实际操作来提升技能。投递时可以强调学习意愿和快速学习能力。\",\"match_detail\":{\"skill_score\":\"命中4项/要求5项，缺影刀RPA和自动化脚本\",\"experience_score\":\"项目贴合度中等，有相关项目经验但未涉及RPA\",\"education_score\":\"满足学历要求\",\"understanding_score\":\"理解岗位需求，但缺乏实际RPA项目经验\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 18710,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-马雨桐-大数据运维相邻方向尝试.pdf|大数据运维工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 50,
+    "dimensions": {
+      "skill_score": 20,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "ClickHouse",
+      "HBase",
+      "Hadoop",
+      "Hive",
+      "Linux",
+      "Python"
+    ],
+    "missing_skills": [
+      "datanetworks",
+      "maxcompute",
+      "Spark",
+      "Flink",
+      "Presto",
+      "Clickhouse",
+      "容器工作原理"
+    ],
+    "highlights": [
+      "掌握基础ClickHouse",
+      "熟悉HBase",
+      "熟悉Hadoop",
+      "了解Hive",
+      "能够使用Linux",
+      "了解Python，能配合完成基础工作"
+    ],
+    "gaps": [
+      "岗位要求3年以上阿里云大数据产品运维或开发经验，简历中无具体项目体现",
+      "岗位要求熟悉Hadoop大数据生态中的Spark、Flink、Presto等组件，简历中只有Hadoop和Hive",
+      "岗位要求熟悉容器工作原理，简历中只有了解Docker的描述"
+    ],
+    "advice": "整体技能符合基础要求，但缺乏实际项目经验和关键技能。建议补充相关项目经验，特别是阿里云大数据产品的运维或开发经验。可以通过在线课程或实际操作来提升相关技能。在投递时，可以强调对大数据运维的兴趣和学习能力，以及愿意通过实习来提升实践能力。",
+    "match_detail": {
+      "skill_score": "命中5项/要求7项，技能匹配度中等",
+      "experience_score": "项目经验与岗位业务贴合度低，缺乏实际业务经验",
+      "education_score": "本科学历满足要求",
+      "understanding_score": "对岗位业务场景有一定理解，但缺乏实际经验"
+    },
+    "raw": "{\"total\":50,\"skill_score\":20,\"experience_score\":10,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"ClickHouse\",\"HBase\",\"Hadoop\",\"Hive\",\"Linux\",\"Python\"],\"missing_skills\":[\"datanetworks\",\"maxcompute\",\"Spark\",\"Flink\",\"Presto\",\"Clickhouse\",\"容器工作原理\"],\"highlights\":[\"掌握基础ClickHouse\",\"熟悉HBase\",\"熟悉Hadoop\",\"了解Hive\",\"能够使用Linux\",\"了解Python，能配合完成基础工作\"],\"gaps\":[\"岗位要求3年以上阿里云大数据产品运维或开发经验，简历中无具体项目体现\",\"岗位要求熟悉Hadoop大数据生态中的Spark、Flink、Presto等组件，简历中只有Hadoop和Hive\",\"岗位要求熟悉容器工作原理，简历中只有了解Docker的描述\"],\"advice\":\"整体技能符合基础要求，但缺乏实际项目经验和关键技能。建议补充相关项目经验，特别是阿里云大数据产品的运维或开发经验。可以通过在线课程或实际操作来提升相关技能。在投递时，可以强调对大数据运维的兴趣和学习能力，以及愿意通过实习来提升实践能力。\",\"match_detail\":{\"skill_score\":\"命中5项/要求7项，技能匹配度中等\",\"experience_score\":\"项目经验与岗位业务贴合度低，缺乏实际业务经验\",\"education_score\":\"本科学历满足要求\",\"understanding_score\":\"对岗位业务场景有一定理解，但缺乏实际经验\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 20528,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "中-黄思远-GEO优化相邻方向尝试.pdf|GEO网络优化师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "DeepSeek",
+      "GEO优化"
+    ],
+    "missing_skills": [
+      "AI内容生成",
+      "语义理解",
+      "权威信源建设"
+    ],
+    "highlights": [
+      "使用DeepSeek完成业务系统的基础实现",
+      "独立完成小型项目，实现核心功能并撰写说明文档"
+    ],
+    "gaps": [
+      "岗位要求AI内容生成、语义理解等技术趋势，简历中无相关技能描述",
+      "岗位要求权威信源建设，简历中无相关经验描述",
+      "岗位要求大专及本科以上学历，简历中满足学历要求"
+    ],
+    "advice": "整体符合基础要求，但技能和经验方面存在差距。建议补充相关技能的学习和实践经验，特别是AI内容生成和语义理解方面的知识。可以参加相关培训或项目实践来提升自己。在投递时，可以强调自己的学习能力和对新兴领域的探索兴趣。",
+    "match_detail": {
+      "skill_score": "命中2项/要求3项，缺AI内容生成、语义理解、权威信源建设",
+      "experience_score": "项目贴合度中等，无真实业务经验",
+      "education_score": "满足学历要求",
+      "understanding_score": "对岗位业务场景有一定理解，但缺乏实际工作经验"
+    },
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"DeepSeek\",\"GEO优化\"],\"missing_skills\":[\"AI内容生成\",\"语义理解\",\"权威信源建设\"],\"highlights\":[\"使用DeepSeek完成业务系统的基础实现\",\"独立完成小型项目，实现核心功能并撰写说明文档\"],\"gaps\":[\"岗位要求AI内容生成、语义理解等技术趋势，简历中无相关技能描述\",\"岗位要求权威信源建设，简历中无相关经验描述\",\"岗位要求大专及本科以上学历，简历中满足学历要求\"],\"advice\":\"整体符合基础要求，但技能和经验方面存在差距。建议补充相关技能的学习和实践经验，特别是AI内容生成和语义理解方面的知识。可以参加相关培训或项目实践来提升自己。在投递时，可以强调自己的学习能力和对新兴领域的探索兴趣。\",\"match_detail\":{\"skill_score\":\"命中2项/要求3项，缺AI内容生成、语义理解、权威信源建设\",\"experience_score\":\"项目贴合度中等，无真实业务经验\",\"education_score\":\"满足学历要求\",\"understanding_score\":\"对岗位业务场景有一定理解，但缺乏实际工作经验\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 20744,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-何俊杰-应届生投飞书RPA.pdf|飞书/RPA开发助理|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "Python",
+      "办公自动化"
+    ],
+    "missing_skills": [
+      "飞书低代码全流程搭建",
+      "影刀RPA",
+      "数据逻辑",
+      "条件判断",
+      "公式函数",
+      "扣子",
+      "Make",
+      "n8"
+    ],
+    "highlights": [
+      "正在自学 Python 与办公自动化",
+      "图书管理系统（课程设计）"
+    ],
+    "gaps": [
+      "岗位要求熟练飞书低代码全流程搭建，但简历中无相关项目经验",
+      "岗位要求熟练Python及影刀RPA，但简历中只有Python学习经历",
+      "岗位要求掌握基础数据逻辑、条件判断及公式函数，但简历中无相关项目经验",
+      "岗位要求会扣子、Make、n8等自动化工具，但简历中无相关技能描述"
+    ],
+    "advice": "整体符合基础要求，但技能和经验方面存在较大差距。建议补充相关项目经验或实习经历，特别是飞书低代码和RPA工具的使用。在投递时，可以强调自己的学习能力和对自动化领域的兴趣，以及愿意快速学习新技能的意愿。",
+    "match_detail": {
+      "skill_score": "命中2项/要求5项，缺飞书低代码、影刀RPA、数据逻辑、条件判断、公式函数、扣子、Make、n8",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专满足要求",
+      "understanding_score": "JD接受应届生，给中等分"
+    },
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"Python\",\"办公自动化\"],\"missing_skills\":[\"飞书低代码全流程搭建\",\"影刀RPA\",\"数据逻辑\",\"条件判断\",\"公式函数\",\"扣子\",\"Make\",\"n8\"],\"highlights\":[\"正在自学 Python 与办公自动化\",\"图书管理系统（课程设计）\"],\"gaps\":[\"岗位要求熟练飞书低代码全流程搭建，但简历中无相关项目经验\",\"岗位要求熟练Python及影刀RPA，但简历中只有Python学习经历\",\"岗位要求掌握基础数据逻辑、条件判断及公式函数，但简历中无相关项目经验\",\"岗位要求会扣子、Make、n8等自动化工具，但简历中无相关技能描述\"],\"advice\":\"整体符合基础要求，但技能和经验方面存在较大差距。建议补充相关项目经验或实习经历，特别是飞书低代码和RPA工具的使用。在投递时，可以强调自己的学习能力和对自动化领域的兴趣，以及愿意快速学习新技能的意愿。\",\"match_detail\":{\"skill_score\":\"命中2项/要求5项，缺飞书低代码、影刀RPA、数据逻辑、条件判断、公式函数、扣子、Make、n8\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专满足要求\",\"understanding_score\":\"JD接受应届生，给中等分\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 20776,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-何晨曦-RPA电商跨领域投递.pdf|影刀RPA自动化搭建工程师（电商）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "JavaScript",
+      "HTML/CSS",
+      "Excel",
+      "MySQL"
+    ],
+    "missing_skills": [
+      "影刀RPA",
+      "Python",
+      "AI自动化项目搭建"
+    ],
+    "highlights": [
+      "使用JavaScript和Excel完成图书管理系统和学生成绩管理小程序"
+    ],
+    "gaps": [
+      "岗位要求影刀RPA经验，简历无相关项目；岗位要求Python，简历无相关技能；岗位要求AI自动化项目经验，简历无相关项目"
+    ],
+    "advice": "整体简历基础技能符合要求，但缺乏岗位所需的专业技能和项目经验。建议补充相关RPA和Python的学习和实践经验，以及参与相关AI自动化项目的经验。在投递时，可以强调自己的学习能力和快速适应新技术的意愿。",
+    "match_detail": {
+      "skill_score": "命中4项/要求5项，缺Python和AI自动化项目经验",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专学历满足要求",
+      "understanding_score": "简历中未体现对电商场景RPA的理解和准备程度"
+    },
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"JavaScript\",\"HTML/CSS\",\"Excel\",\"MySQL\"],\"missing_skills\":[\"影刀RPA\",\"Python\",\"AI自动化项目搭建\"],\"highlights\":[\"使用JavaScript和Excel完成图书管理系统和学生成绩管理小程序\"],\"gaps\":[\"岗位要求影刀RPA经验，简历无相关项目；岗位要求Python，简历无相关技能；岗位要求AI自动化项目经验，简历无相关项目\"],\"advice\":\"整体简历基础技能符合要求，但缺乏岗位所需的专业技能和项目经验。建议补充相关RPA和Python的学习和实践经验，以及参与相关AI自动化项目的经验。在投递时，可以强调自己的学习能力和快速适应新技术的意愿。\",\"match_detail\":{\"skill_score\":\"命中4项/要求5项，缺Python和AI自动化项目经验\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专学历满足要求\",\"understanding_score\":\"简历中未体现对电商场景RPA的理解和准备程度\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 16220,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-吴美玲-财务行政投RPA.pdf|RPA开发工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 35,
+    "dimensions": {
+      "skill_score": 5,
+      "experience_score": 5,
+      "education_score": 15,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Python编程语言"
+    ],
+    "missing_skills": [
+      "影刀RPA",
+      "uibot",
+      "艺赛旗RPA工具",
+      "自动化办公、接口对接、爬虫需求"
+    ],
+    "highlights": [
+      "熟练使用Excel、财务软件，掌握常用函数与数据透视表",
+      "熟悉发票、报销、台账等财务业务流程",
+      "熟练使用办公软件，能制作规范文档与表格",
+      "用Excel管理活动预算与支出明细"
+    ],
+    "gaps": [
+      "岗位要求熟悉RPA工具，简历中无相关工具使用经验",
+      "岗位要求能通过Python完成自动化办公、接口对接、爬虫需求，简历中无相关项目经验",
+      "岗位要求大专以上学历，简历中满足学历要求",
+      "岗位要求有工作热情、良好的沟通协作能力、抗压能力，简历中无直接体现"
+    ],
+    "advice": "整体不符合岗位要求，技能和经验方面存在较大差距。建议补充RPA工具使用经验，特别是影刀RPA，并参与相关项目以提升技能。在简历中强调对财务流程的熟悉度和自动化优化的意愿。针对财务助理岗位进行针对性投递。",
+    "match_detail": {
+      "skill_score": "命中1项/要求5项，缺RPA工具使用、Python自动化应用",
+      "experience_score": "命中1项/要求3项，缺RPA项目经验",
+      "education_score": "命中1项/要求1项，满足学历要求",
+      "understanding_score": "命中1项/要求1项，对财务流程有理解，但缺乏RPA相关理解"
+    },
+    "raw": "{\"total\":35,\"skill_score\":5,\"experience_score\":5,\"education_score\":15,\"understanding_score\":10,\"matched_skills\":[\"Python编程语言\"],\"missing_skills\":[\"影刀RPA\",\"uibot\",\"艺赛旗RPA工具\",\"自动化办公、接口对接、爬虫需求\"],\"highlights\":[\"熟练使用Excel、财务软件，掌握常用函数与数据透视表\",\"熟悉发票、报销、台账等财务业务流程\",\"熟练使用办公软件，能制作规范文档与表格\",\"用Excel管理活动预算与支出明细\"],\"gaps\":[\"岗位要求熟悉RPA工具，简历中无相关工具使用经验\",\"岗位要求能通过Python完成自动化办公、接口对接、爬虫需求，简历中无相关项目经验\",\"岗位要求大专以上学历，简历中满足学历要求\",\"岗位要求有工作热情、良好的沟通协作能力、抗压能力，简历中无直接体现\"],\"advice\":\"整体不符合岗位要求，技能和经验方面存在较大差距。建议补充RPA工具使用经验，特别是影刀RPA，并参与相关项目以提升技能。在简历中强调对财务流程的熟悉度和自动化优化的意愿。针对财务助理岗位进行针对性投递。\",\"match_detail\":{\"skill_score\":\"命中1项/要求5项，缺RPA工具使用、Python自动化应用\",\"experience_score\":\"命中1项/要求3项，缺RPA项目经验\",\"education_score\":\"命中1项/要求1项，满足学历要求\",\"understanding_score\":\"命中1项/要求1项，对财务流程有理解，但缺乏RPA相关理解\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 20721,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-张梓涵-大数据运维跨领域投递.pdf|大数据运维工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 35,
+    "dimensions": {
+      "skill_score": 10,
+      "experience_score": 5,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Python",
+      "Shell"
+    ],
+    "missing_skills": [
+      "阿里云大数据产品运维或开发经验",
+      "Hadoop大数据生态组件",
+      "容器工作原理"
+    ],
+    "highlights": [
+      "熟悉Python/Shell等至少一种脚本语言",
+      "了解容器工作原理"
+    ],
+    "gaps": [
+      "岗位要求3年以上阿里云大数据产品运维或开发经验，简历中无相关经验",
+      "岗位要求熟悉Hadoop大数据生态，简历中无相关经验",
+      "岗位要求了解容器工作原理，简历中无相关经验"
+    ],
+    "advice": "整体简历与岗位要求有一定差距，关键差距在于大数据相关经验和技能。建议候选人补充相关项目经验或培训，提升技能。在投递时，可以强调自己的学习能力和对大数据领域的兴趣。",
+    "match_detail": {
+      "skill_score": "简历中提到熟悉Python/Shell，但未提及阿里云大数据产品或Hadoop生态组件，故技能得分较低。",
+      "experience_score": "简历中项目经验与大数据运维相关性较低，故经验得分较低。",
+      "education_score": "学历为大专，满足岗位学历要求。",
+      "understanding_score": "简历中表现出对大数据领域的兴趣和学习意愿，故理解得分中等。"
+    },
+    "raw": "{\"total\":35,\"skill_score\":10,\"experience_score\":5,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"Python\",\"Shell\"],\"missing_skills\":[\"阿里云大数据产品运维或开发经验\",\"Hadoop大数据生态组件\",\"容器工作原理\"],\"highlights\":[\"熟悉Python/Shell等至少一种脚本语言\",\"了解容器工作原理\"],\"gaps\":[\"岗位要求3年以上阿里云大数据产品运维或开发经验，简历中无相关经验\",\"岗位要求熟悉Hadoop大数据生态，简历中无相关经验\",\"岗位要求了解容器工作原理，简历中无相关经验\"],\"advice\":\"整体简历与岗位要求有一定差距，关键差距在于大数据相关经验和技能。建议候选人补充相关项目经验或培训，提升技能。在投递时，可以强调自己的学习能力和对大数据领域的兴趣。\",\"match_detail\":{\"skill_score\":\"简历中提到熟悉Python/Shell，但未提及阿里云大数据产品或Hadoop生态组件，故技能得分较低。\",\"experience_score\":\"简历中项目经验与大数据运维相关性较低，故经验得分较低。\",\"education_score\":\"学历为大专，满足岗位学历要求。\",\"understanding_score\":\"简历中表现出对大数据领域的兴趣和学习意愿，故理解得分中等。\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 17022,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-李一鸣-RPA电商跨领域投递.pdf|影刀RPA自动化搭建工程师（电商）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "影刀RPA",
+      "Python",
+      "HTML/CSS",
+      "JavaScript",
+      "MySQL"
+    ],
+    "missing_skills": [
+      "AI自动化项目搭建落地经验",
+      "RPA全流程经验"
+    ],
+    "highlights": [
+      "使用影刀RPA开发工具进行自动化流程开发",
+      "掌握Python等编程语言",
+      "了解HTML/CSS、JavaScript，能完成基础的数据增删改查",
+      "掌握MySQL基础语法，做过简单的页面开发"
+    ],
+    "gaps": [
+      "岗位要求1年以上影刀RPA真实项目搭建经验，简历中无相关项目经验",
+      "岗位要求具备RPA全流程经验，简历中无相关经验",
+      "岗位要求具有多个电商场景搭建项目经验，简历中无相关项目经验"
+    ],
+    "advice": "整体符合基础要求，但缺乏RPA相关项目经验和电商场景搭建经验。建议补充相关项目经验，特别是电商领域的RPA项目。在投递时，可以强调自己的学习能力和对RPA技术的热情，以及愿意从基础工作开始积累经验。",
+    "match_detail": {
+      "skill_score": "命中5项/要求5项，缺AI自动化项目搭建落地经验和RPA全流程经验",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专满足要求",
+      "understanding_score": "简历中提到正在系统学习相关技术，但缺乏对电商场景RPA的理解"
+    },
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"影刀RPA\",\"Python\",\"HTML/CSS\",\"JavaScript\",\"MySQL\"],\"missing_skills\":[\"AI自动化项目搭建落地经验\",\"RPA全流程经验\"],\"highlights\":[\"使用影刀RPA开发工具进行自动化流程开发\",\"掌握Python等编程语言\",\"了解HTML/CSS、JavaScript，能完成基础的数据增删改查\",\"掌握MySQL基础语法，做过简单的页面开发\"],\"gaps\":[\"岗位要求1年以上影刀RPA真实项目搭建经验，简历中无相关项目经验\",\"岗位要求具备RPA全流程经验，简历中无相关经验\",\"岗位要求具有多个电商场景搭建项目经验，简历中无相关项目经验\"],\"advice\":\"整体符合基础要求，但缺乏RPA相关项目经验和电商场景搭建经验。建议补充相关项目经验，特别是电商领域的RPA项目。在投递时，可以强调自己的学习能力和对RPA技术的热情，以及愿意从基础工作开始积累经验。\",\"match_detail\":{\"skill_score\":\"命中5项/要求5项，缺AI自动化项目搭建落地经验和RPA全流程经验\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专满足要求\",\"understanding_score\":\"简历中提到正在系统学习相关技术，但缺乏对电商场景RPA的理解\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 17943,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-杨文博-GEO优化跨领域投递.pdf|GEO网络优化师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 45,
+    "dimensions": {
+      "skill_score": 15,
+      "experience_score": 10,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Java",
+      "Spring Boot",
+      "MySQL"
+    ],
+    "missing_skills": [
+      "GEO",
+      "AI内容生成",
+      "语义理解"
+    ],
+    "highlights": [
+      "使用Java + Spring Boot实现图书信息管理控制台程序",
+      "使用MySQL完成页面表单与本地存储功能",
+      "掌握MySQL基础语法，做过简单的页面开发"
+    ],
+    "gaps": [
+      "岗位要求GEO或AI搜索优化相关工作经验，简历中无相关项目经验",
+      "岗位要求熟悉AI内容生成、语义理解等技术趋势，简历中无相关技能描述",
+      "岗位要求学历大专及本科以上（网络相关专业），简历中为电子商务大专"
+    ],
+    "advice": "整体简历与岗位要求有一定差距，关键差距在于GEO和AI相关技能及经验。建议候选人补充相关项目经验或培训，提升技能。在投递时，可以强调自己的学习能力和对新兴领域的探索精神，以及愿意从基础工作开始积累经验的意愿。",
+    "match_detail": {
+      "skill_score": "Java、Spring Boot、MySQL等技能与岗位要求有一定相关性，但缺乏GEO和AI相关技能",
+      "experience_score": "项目经历与岗位业务贴合度不高，缺乏实际AI搜索优化相关经验",
+      "education_score": "学历符合要求，但专业与网络相关专业有一定差距",
+      "understanding_score": "简历中表现出对技术的学习意愿和对新兴领域的探索精神，但缺乏对岗位业务场景的具体理解"
+    },
+    "raw": "{\"total\":45,\"skill_score\":15,\"experience_score\":10,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"Java\",\"Spring Boot\",\"MySQL\"],\"missing_skills\":[\"GEO\",\"AI内容生成\",\"语义理解\"],\"highlights\":[\"使用Java + Spring Boot实现图书信息管理控制台程序\",\"使用MySQL完成页面表单与本地存储功能\",\"掌握MySQL基础语法，做过简单的页面开发\"],\"gaps\":[\"岗位要求GEO或AI搜索优化相关工作经验，简历中无相关项目经验\",\"岗位要求熟悉AI内容生成、语义理解等技术趋势，简历中无相关技能描述\",\"岗位要求学历大专及本科以上（网络相关专业），简历中为电子商务大专\"],\"advice\":\"整体简历与岗位要求有一定差距，关键差距在于GEO和AI相关技能及经验。建议候选人补充相关项目经验或培训，提升技能。在投递时，可以强调自己的学习能力和对新兴领域的探索精神，以及愿意从基础工作开始积累经验的意愿。\",\"match_detail\":{\"skill_score\":\"Java、Spring Boot、MySQL等技能与岗位要求有一定相关性，但缺乏GEO和AI相关技能\",\"experience_score\":\"项目经历与岗位业务贴合度不高，缺乏实际AI搜索优化相关经验\",\"education_score\":\"学历符合要求，但专业与网络相关专业有一定差距\",\"understanding_score\":\"简历中表现出对技术的学习意愿和对新兴领域的探索精神，但缺乏对岗位业务场景的具体理解\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 17309,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-杨浩然-大数据架构跨领域投递.pdf|大数据开发架构师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 35,
+    "dimensions": {
+      "skill_score": 10,
+      "experience_score": 5,
+      "education_score": 0,
+      "understanding_score": 20
+    },
+    "matched_skills": [
+      "Java",
+      "Spring Boot",
+      "MySQL"
+    ],
+    "missing_skills": [
+      "Hadoop生态",
+      "Spark / Spark Streaming / Flink",
+      "Kafka",
+      "Redis",
+      "Elasticsearch / Solr",
+      "Sqoop",
+      "湖仓一体架构",
+      "数据治理体系建设",
+      "实时数据链路规划",
+      "性能调优与稳定性治理"
+    ],
+    "highlights": [
+      "使用Java + Spring Boot实现图书信息管理控制台程序",
+      "使用MySQL完成页面表单与本地存储功能",
+      "具备良好的沟通与学习能力，服从安排"
+    ],
+    "gaps": [
+      "岗位要求Hadoop生态相关技能，简历中无相关技能",
+      "岗位要求湖仓一体架构经验，简历中无相关项目",
+      "岗位要求数据治理体系建设经验，简历中无相关项目",
+      "岗位要求实时数据链路规划经验，简历中无相关项目",
+      "岗位要求性能调优与稳定性治理经验，简历中无相关项目"
+    ],
+    "advice": "整体不符合岗位要求，技能和经验差距较大。建议补充相关技能和项目经验。最关键差距在于大数据相关技能和架构设计经验。可以通过在线课程或实际项目来提升相关技能。投递策略上，可以尝试寻找与大数据相关的初级职位，逐步积累经验。",
+    "match_detail": {
+      "skill_score": "命中3项/要求10项，缺大数据相关技能",
+      "experience_score": "项目为校园项目，无真实业务经验",
+      "education_score": "大专学历，不满足岗位学历要求",
+      "understanding_score": "简历中表现出良好的学习能力和沟通能力，但缺乏对大数据架构师岗位的理解"
+    },
+    "raw": "{\"total\":35,\"skill_score\":10,\"experience_score\":5,\"education_score\":0,\"understanding_score\":20,\"matched_skills\":[\"Java\",\"Spring Boot\",\"MySQL\"],\"missing_skills\":[\"Hadoop生态\",\"Spark / Spark Streaming / Flink\",\"Kafka\",\"Redis\",\"Elasticsearch / Solr\",\"Sqoop\",\"湖仓一体架构\",\"数据治理体系建设\",\"实时数据链路规划\",\"性能调优与稳定性治理\"],\"highlights\":[\"使用Java + Spring Boot实现图书信息管理控制台程序\",\"使用MySQL完成页面表单与本地存储功能\",\"具备良好的沟通与学习能力，服从安排\"],\"gaps\":[\"岗位要求Hadoop生态相关技能，简历中无相关技能\",\"岗位要求湖仓一体架构经验，简历中无相关项目\",\"岗位要求数据治理体系建设经验，简历中无相关项目\",\"岗位要求实时数据链路规划经验，简历中无相关项目\",\"岗位要求性能调优与稳定性治理经验，简历中无相关项目\"],\"advice\":\"整体不符合岗位要求，技能和经验差距较大。建议补充相关技能和项目经验。最关键差距在于大数据相关技能和架构设计经验。可以通过在线课程或实际项目来提升相关技能。投递策略上，可以尝试寻找与大数据相关的初级职位，逐步积累经验。\",\"match_detail\":{\"skill_score\":\"命中3项/要求10项，缺大数据相关技能\",\"experience_score\":\"项目为校园项目，无真实业务经验\",\"education_score\":\"大专学历，不满足岗位学历要求\",\"understanding_score\":\"简历中表现出良好的学习能力和沟通能力，但缺乏对大数据架构师岗位的理解\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 19894,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-梁雨桐-大数据架构跨领域投递.pdf|大数据开发架构师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 35,
+    "dimensions": {
+      "skill_score": 10,
+      "experience_score": 5,
+      "education_score": 0,
+      "understanding_score": 20
+    },
+    "matched_skills": [
+      "MySQL",
+      "Java",
+      "Spring Boot"
+    ],
+    "missing_skills": [
+      "Hadoop生态",
+      "Spark / Spark Streaming / Flink",
+      "Kafka",
+      "Redis",
+      "Elasticsearch / Solr",
+      "Sqoop",
+      "湖仓一体架构",
+      "数据治理体系建设",
+      "实时数据链路规划",
+      "性能调优与稳定性治理"
+    ],
+    "highlights": [
+      "熟练掌握MySQL",
+      "熟悉Java等框架",
+      "掌握Spring Boot基础语法"
+    ],
+    "gaps": [
+      "岗位要求Hadoop生态相关技能，简历中无相关技能",
+      "岗位要求湖仓一体架构落地经验，简历中无相关项目经验",
+      "岗位要求数据治理体系建设经验，简历中无相关项目经验",
+      "岗位要求实时数据链路规划经验，简历中无相关项目经验",
+      "岗位要求性能调优与稳定性治理经验，简历中无相关项目经验"
+    ],
+    "advice": "整体不符合岗位要求，技能和经验差距较大。建议补充相关技能和项目经验，如参与大数据相关项目或学习相关技术。在投递时，可以强调自己的学习能力和对大数据领域的热情。",
+    "match_detail": {
+      "skill_score": "命中3项/要求10项，缺Hadoop生态相关技能",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专学历，不满足岗位学历要求",
+      "understanding_score": "简历中表现出对大数据领域的兴趣和学习意愿"
+    },
+    "raw": "{\"total\":35,\"skill_score\":10,\"experience_score\":5,\"education_score\":0,\"understanding_score\":20,\"matched_skills\":[\"MySQL\",\"Java\",\"Spring Boot\"],\"missing_skills\":[\"Hadoop生态\",\"Spark / Spark Streaming / Flink\",\"Kafka\",\"Redis\",\"Elasticsearch / Solr\",\"Sqoop\",\"湖仓一体架构\",\"数据治理体系建设\",\"实时数据链路规划\",\"性能调优与稳定性治理\"],\"highlights\":[\"熟练掌握MySQL\",\"熟悉Java等框架\",\"掌握Spring Boot基础语法\"],\"gaps\":[\"岗位要求Hadoop生态相关技能，简历中无相关技能\",\"岗位要求湖仓一体架构落地经验，简历中无相关项目经验\",\"岗位要求数据治理体系建设经验，简历中无相关项目经验\",\"岗位要求实时数据链路规划经验，简历中无相关项目经验\",\"岗位要求性能调优与稳定性治理经验，简历中无相关项目经验\"],\"advice\":\"整体不符合岗位要求，技能和经验差距较大。建议补充相关技能和项目经验，如参与大数据相关项目或学习相关技术。在投递时，可以强调自己的学习能力和对大数据领域的热情。\",\"match_detail\":{\"skill_score\":\"命中3项/要求10项，缺Hadoop生态相关技能\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专学历，不满足岗位学历要求\",\"understanding_score\":\"简历中表现出对大数据领域的兴趣和学习意愿\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 19400,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-胡梓涵-大数据运维跨领域投递.pdf|大数据运维工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 35,
+    "dimensions": {
+      "skill_score": 10,
+      "experience_score": 5,
+      "education_score": 10,
+      "understanding_score": 10
+    },
+    "matched_skills": [
+      "Python",
+      "Shell"
+    ],
+    "missing_skills": [
+      "阿里云大数据产品运维或开发经验",
+      "Hadoop大数据生态组件",
+      "容器工作原理"
+    ],
+    "highlights": [
+      "熟悉Python/Shell等至少一种脚本语言",
+      "了解容器工作原理"
+    ],
+    "gaps": [
+      "岗位要求3年以上阿里云大数据产品运维或开发经验，简历中无相关经验",
+      "岗位要求熟悉Hadoop大数据生态，简历中无相关经验",
+      "岗位要求了解容器工作原理，简历中无相关经验"
+    ],
+    "advice": "整体简历与岗位要求有一定差距，关键差距在于大数据相关经验和技能。建议候选人补充相关项目经验或培训，提升技能。在投递时，可以强调自己的学习能力和对大数据领域的兴趣，以及愿意从基础工作开始积累经验。",
+    "match_detail": {
+      "skill_score": "命中2项/要求5项，缺阿里云大数据产品运维或开发经验、Hadoop大数据生态组件、容器工作原理",
+      "experience_score": "项目为校园场景，无真实业务经验",
+      "education_score": "大专学历，满足岗位学历要求",
+      "understanding_score": "简历中表现出对大数据领域的兴趣和学习意愿，但缺乏实际经验"
+    },
+    "raw": "{\"total\":35,\"skill_score\":10,\"experience_score\":5,\"education_score\":10,\"understanding_score\":10,\"matched_skills\":[\"Python\",\"Shell\"],\"missing_skills\":[\"阿里云大数据产品运维或开发经验\",\"Hadoop大数据生态组件\",\"容器工作原理\"],\"highlights\":[\"熟悉Python/Shell等至少一种脚本语言\",\"了解容器工作原理\"],\"gaps\":[\"岗位要求3年以上阿里云大数据产品运维或开发经验，简历中无相关经验\",\"岗位要求熟悉Hadoop大数据生态，简历中无相关经验\",\"岗位要求了解容器工作原理，简历中无相关经验\"],\"advice\":\"整体简历与岗位要求有一定差距，关键差距在于大数据相关经验和技能。建议候选人补充相关项目经验或培训，提升技能。在投递时，可以强调自己的学习能力和对大数据领域的兴趣，以及愿意从基础工作开始积累经验。\",\"match_detail\":{\"skill_score\":\"命中2项/要求5项，缺阿里云大数据产品运维或开发经验、Hadoop大数据生态组件、容器工作原理\",\"experience_score\":\"项目为校园场景，无真实业务经验\",\"education_score\":\"大专学历，满足岗位学历要求\",\"understanding_score\":\"简历中表现出对大数据领域的兴趣和学习意愿，但缺乏实际经验\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 16858,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "低-黄志强-Java后端投游戏客户端.pdf|客户端开发工程师（游戏）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 35,
+    "dimensions": {
+      "skill_score": 10,
+      "experience_score": 5,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "Java",
+      "Spring Boot",
+      "Spring Cloud",
+      "MyBatis",
+      "MySQL",
+      "Redis",
+      "Git",
+      "Maven"
+    ],
+    "missing_skills": [
+      "C/C++",
+      "计算机图形学",
+      "图形API",
+      "游戏引擎",
+      "游戏开发"
+    ],
+    "highlights": [
+      "熟练掌握 Java，熟悉 Spring Boot、Spring Cloud、MyBatis 框架",
+      "熟悉 MySQL、Redis，掌握 SQL 优化与缓存设计",
+      "了解 Vue、HTML/CSS，会写简单前端页面",
+      "熟练使用 Git、Maven，了解 Docker 部署"
+    ],
+    "gaps": [
+      "岗位要求 C/C++ 编程语言，但简历中只有 Java 经验",
+      "岗位要求计算机图形学基础，简历中无相关描述",
+      "岗位要求熟悉图形API，简历中无相关描述",
+      "岗位要求熟悉游戏引擎，简历中无相关描述",
+      "岗位要求有游戏开发经验，简历中无相关描述"
+    ],
+    "advice": "整体来看，候选人技能偏向后端开发，与游戏客户端开发工程师岗位要求有一定差距。最关键的差距在于候选人缺乏游戏开发相关的技能和经验。建议候选人通过学习游戏开发相关课程或项目来提升自己的技能。在投递时，可以强调自己的学习能力以及对游戏开发的热情。",
+    "match_detail": {
+      "skill_score": "候选人具备后端开发相关技能，但缺乏游戏开发所需的 C/C++、图形API、游戏引擎等技能。",
+      "experience_score": "候选人的项目经历与游戏开发岗位不直接相关。",
+      "education_score": "候选人的教育背景符合岗位学历要求。",
+      "understanding_score": "候选人可能对游戏开发岗位的理解不够深入，需要进一步学习和了解。"
+    },
+    "raw": "{\"total\":35,\"skill_score\":10,\"experience_score\":5,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"Java\",\"Spring Boot\",\"Spring Cloud\",\"MyBatis\",\"MySQL\",\"Redis\",\"Git\",\"Maven\"],\"missing_skills\":[\"C/C++\",\"计算机图形学\",\"图形API\",\"游戏引擎\",\"游戏开发\"],\"highlights\":[\"熟练掌握 Java，熟悉 Spring Boot、Spring Cloud、MyBatis 框架\",\"熟悉 MySQL、Redis，掌握 SQL 优化与缓存设计\",\"了解 Vue、HTML/CSS，会写简单前端页面\",\"熟练使用 Git、Maven，了解 Docker 部署\"],\"gaps\":[\"岗位要求 C/C++ 编程语言，但简历中只有 Java 经验\",\"岗位要求计算机图形学基础，简历中无相关描述\",\"岗位要求熟悉图形API，简历中无相关描述\",\"岗位要求熟悉游戏引擎，简历中无相关描述\",\"岗位要求有游戏开发经验，简历中无相关描述\"],\"advice\":\"整体来看，候选人技能偏向后端开发，与游戏客户端开发工程师岗位要求有一定差距。最关键的差距在于候选人缺乏游戏开发相关的技能和经验。建议候选人通过学习游戏开发相关课程或项目来提升自己的技能。在投递时，可以强调自己的学习能力以及对游戏开发的热情。\",\"match_detail\":{\"skill_score\":\"候选人具备后端开发相关技能，但缺乏游戏开发所需的 C/C++、图形API、游戏引擎等技能。\",\"experience_score\":\"候选人的项目经历与游戏开发岗位不直接相关。\",\"education_score\":\"候选人的教育背景符合岗位学历要求。\",\"understanding_score\":\"候选人可能对游戏开发岗位的理解不够深入，需要进一步学习和了解。\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 27511,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "高-周世杰-RPA电商目标岗位匹配.pdf|影刀RPA自动化搭建工程师（电商）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "影刀RPA",
+      "Python",
+      "Coze",
+      "n8n",
+      "自动化流程开发",
+      "需求拆解",
+      "流程建模",
+      "机器人上线部署",
+      "操作手册与规范文档",
+      "Excel",
+      "Git"
+    ],
+    "missing_skills": [
+      "电商场景搭建经验"
+    ],
+    "highlights": [
+      "精通Coze，能独立承担相关模块的设计与实现",
+      "熟练掌握Python，能独立承担相关模块的设计与实现",
+      "深入理解n8n，能独立承担相关模块的设计与实现",
+      "熟练使用影刀RPA，能独立承担相关模块的设计与实现",
+      "能够独立完成需求拆解、流程建模与机器人上线部署，编写操作手册与规范文档",
+      "熟练使用 Excel 与 Git 进行日常协作、版本管理与数据核对",
+      "主导自动化流程的搭建，覆盖机器人流程与办公自动化；通过流程与算法优化，人工处理时长从20分钟降至4分钟，覆盖70%业务场景",
+      "使用Coze完成数据清洗与指标统计，输出自动化流程看板，并推动3项流程改进项落地，形成完整闭环",
+      "编写自动化脚本替代重复性操作，单次处理效率提升60%，同步输出使用说明文档",
+      "参与机器人流程相关需求分析与方案落地，独立完成一个模块从设计到上线的交付"
+    ],
+    "gaps": [
+      "岗位要求电商场景搭建经验，但简历中无具体电商场景搭建项目经验",
+      "岗位要求1年以上影刀RPA真实项目搭建经验，简历中虽有项目经验，但未明确提及影刀RPA真实项目"
+    ],
+    "advice": "整体符合岗位要求，但缺乏电商场景搭建经验和明确的影刀RPA真实项目经验。建议补充相关项目经验，特别是电商场景的RPA项目。在投递时，可以强调自己的自动化流程优化能力和跨团队协作经验，以及如何通过自动化提升效率。同时，可以准备一些案例来展示自己的技能和项目成果。",
+    "match_detail": {
+      "skill_score": "命中8项/要求8项，技能匹配度高",
+      "experience_score": "命中2项/要求2项，项目贴合度一般",
+      "education_score": "命中1项/要求1项，学历符合要求",
+      "understanding_score": "命中2项/要求2项，对岗位业务场景理解良好"
+    },
+    "raw": "{\"total\":85,\"skill_score\":35,\"experience_score\":20,\"education_score\":15,\"understanding_score\":15,\"matched_skills\":[\"影刀RPA\",\"Python\",\"Coze\",\"n8n\",\"自动化流程开发\",\"需求拆解\",\"流程建模\",\"机器人上线部署\",\"操作手册与规范文档\",\"Excel\",\"Git\"],\"missing_skills\":[\"电商场景搭建经验\"],\"highlights\":[\"精通Coze，能独立承担相关模块的设计与实现\",\"熟练掌握Python，能独立承担相关模块的设计与实现\",\"深入理解n8n，能独立承担相关模块的设计与实现\",\"熟练使用影刀RPA，能独立承担相关模块的设计与实现\",\"能够独立完成需求拆解、流程建模与机器人上线部署，编写操作手册与规范文档\",\"熟练使用 Excel 与 Git 进行日常协作、版本管理与数据核对\",\"主导自动化流程的搭建，覆盖机器人流程与办公自动化；通过流程与算法优化，人工处理时长从20分钟降至4分钟，覆盖70%业务场景\",\"使用Coze完成数据清洗与指标统计，输出自动化流程看板，并推动3项流程改进项落地，形成完整闭环\",\"编写自动化脚本替代重复性操作，单次处理效率提升60%，同步输出使用说明文档\",\"参与机器人流程相关需求分析与方案落地，独立完成一个模块从设计到上线的交付\"],\"gaps\":[\"岗位要求电商场景搭建经验，但简历中无具体电商场景搭建项目经验\",\"岗位要求1年以上影刀RPA真实项目搭建经验，简历中虽有项目经验，但未明确提及影刀RPA真实项目\"],\"advice\":\"整体符合岗位要求，但缺乏电商场景搭建经验和明确的影刀RPA真实项目经验。建议补充相关项目经验，特别是电商场景的RPA项目。在投递时，可以强调自己的自动化流程优化能力和跨团队协作经验，以及如何通过自动化提升效率。同时，可以准备一些案例来展示自己的技能和项目成果。\",\"match_detail\":{\"skill_score\":\"命中8项/要求8项，技能匹配度高\",\"experience_score\":\"命中2项/要求2项，项目贴合度一般\",\"education_score\":\"命中1项/要求1项，学历符合要求\",\"understanding_score\":\"命中2项/要求2项，对岗位业务场景理解良好\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 31415,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "高-林思远-RPA电商目标岗位匹配.pdf|影刀RPA自动化搭建工程师（电商）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "影刀RPA",
+      "Python",
+      "Coze",
+      "n8n",
+      "自动化流程开发",
+      "需求拆解",
+      "流程建模",
+      "机器人上线部署",
+      "操作手册与规范文档",
+      "Excel",
+      "Git"
+    ],
+    "missing_skills": [
+      "电商场景搭建经验"
+    ],
+    "highlights": [
+      "熟练掌握影刀RPA，能独立承担相关模块的设计与实现",
+      "能够独立完成需求拆解、流程建模与机器人上线部署，编写操作手册与规范文档",
+      "主导自动化流程的落地，覆盖机器人流程与办公自动化；通过流程与算法优化，人工处理时长从20分钟降至4分钟，覆盖70%业务场景",
+      "使用Coze完成数据清洗与指标统计，输出自动化流程看板，并推动3项流程改进项落地，形成完整闭环",
+      "编写自动化脚本替代重复性操作，单次处理效率提升60%，同步输出使用说明文档",
+      "参与机器人流程相关需求分析与方案落地，独立完成一个模块从设计到上线的交付"
+    ],
+    "gaps": [
+      "岗位要求电商场景搭建经验，但简历中无具体电商场景搭建项目",
+      "岗位要求1年以上影刀RPA真实项目搭建经验，简历中虽有项目经验，但未明确指出是电商场景"
+    ],
+    "advice": "整体符合岗位要求，但缺乏电商场景搭建经验和明确指出是影刀RPA的真实项目经验。建议补充相关电商场景的项目经验，并在面试中强调自己的实际操作能力和对电商流程的理解。可以尝试投递，并在简历中突出自己的技能和项目经验。",
+    "match_detail": {
+      "skill_score": "命中8项/要求8项，技能匹配度高",
+      "experience_score": "命中2项/要求2项，项目贴合度一般",
+      "education_score": "满足大专学历要求",
+      "understanding_score": "理解岗位业务场景，但缺乏电商场景经验"
+    },
+    "raw": "{\"total\":85,\"skill_score\":35,\"experience_score\":20,\"education_score\":15,\"understanding_score\":15,\"matched_skills\":[\"影刀RPA\",\"Python\",\"Coze\",\"n8n\",\"自动化流程开发\",\"需求拆解\",\"流程建模\",\"机器人上线部署\",\"操作手册与规范文档\",\"Excel\",\"Git\"],\"missing_skills\":[\"电商场景搭建经验\"],\"highlights\":[\"熟练掌握影刀RPA，能独立承担相关模块的设计与实现\",\"能够独立完成需求拆解、流程建模与机器人上线部署，编写操作手册与规范文档\",\"主导自动化流程的落地，覆盖机器人流程与办公自动化；通过流程与算法优化，人工处理时长从20分钟降至4分钟，覆盖70%业务场景\",\"使用Coze完成数据清洗与指标统计，输出自动化流程看板，并推动3项流程改进项落地，形成完整闭环\",\"编写自动化脚本替代重复性操作，单次处理效率提升60%，同步输出使用说明文档\",\"参与机器人流程相关需求分析与方案落地，独立完成一个模块从设计到上线的交付\"],\"gaps\":[\"岗位要求电商场景搭建经验，但简历中无具体电商场景搭建项目\",\"岗位要求1年以上影刀RPA真实项目搭建经验，简历中虽有项目经验，但未明确指出是电商场景\"],\"advice\":\"整体符合岗位要求，但缺乏电商场景搭建经验和明确指出是影刀RPA的真实项目经验。建议补充相关电商场景的项目经验，并在面试中强调自己的实际操作能力和对电商流程的理解。可以尝试投递，并在简历中突出自己的技能和项目经验。\",\"match_detail\":{\"skill_score\":\"命中8项/要求8项，技能匹配度高\",\"experience_score\":\"命中2项/要求2项，项目贴合度一般\",\"education_score\":\"满足大专学历要求\",\"understanding_score\":\"理解岗位业务场景，但缺乏电商场景经验\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 28223,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "高-林诗琪-GEO优化目标岗位匹配.pdf|GEO网络优化师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 70,
+    "dimensions": {
+      "skill_score": 30,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "DeepSeek",
+      "GEO优化",
+      "大模型应用",
+      "语义理解",
+      "文档与沟通习惯",
+      "Excel",
+      "Git"
+    ],
+    "missing_skills": [
+      "AI搜索优化相关工作经验"
+    ],
+    "highlights": [
+      "精通DeepSeek，能独立承担相关模块的设计与实现",
+      "深入理解GEO优化，能独立承担相关模块的设计与实现",
+      "熟练掌握大模型应用，能独立承担相关模块的设计与实现",
+      "深入理解语义理解，能独立承担相关模块的设计与实现",
+      "业务系统优化项目，人工处理时长从20分钟降至4分钟",
+      "日常任务分析与看板搭建，推动3项流程改进项落地",
+      "工作流程自动化实现，单次处理效率提升60%"
+    ],
+    "gaps": [
+      "岗位要求有GEO或AI搜索优化相关工作经验，但简历中无相关工作经验",
+      "岗位要求学历大专及本科以上，但简历中只有大专学历"
+    ],
+    "advice": "整体符合岗位要求，但缺乏相关工作经验和本科学历。建议进一步学习相关领域的知识，积累实际工作经验。在投递时，可以强调自己的学习能力和对岗位的热情，以及愿意接受培训和发展机会。",
+    "match_detail": {
+      "skill_score": "命中5项/要求5项，技能匹配度高",
+      "experience_score": "项目经验与岗位业务贴合度高，但缺乏实际工作经验",
+      "education_score": "学历符合要求，但本科以上学历会更有优势",
+      "understanding_score": "对岗位业务场景有一定理解，但缺乏实际工作经验"
+    },
+    "raw": "{\"total\":70,\"skill_score\":30,\"experience_score\":20,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"DeepSeek\",\"GEO优化\",\"大模型应用\",\"语义理解\",\"文档与沟通习惯\",\"Excel\",\"Git\"],\"missing_skills\":[\"AI搜索优化相关工作经验\"],\"highlights\":[\"精通DeepSeek，能独立承担相关模块的设计与实现\",\"深入理解GEO优化，能独立承担相关模块的设计与实现\",\"熟练掌握大模型应用，能独立承担相关模块的设计与实现\",\"深入理解语义理解，能独立承担相关模块的设计与实现\",\"业务系统优化项目，人工处理时长从20分钟降至4分钟\",\"日常任务分析与看板搭建，推动3项流程改进项落地\",\"工作流程自动化实现，单次处理效率提升60%\"],\"gaps\":[\"岗位要求有GEO或AI搜索优化相关工作经验，但简历中无相关工作经验\",\"岗位要求学历大专及本科以上，但简历中只有大专学历\"],\"advice\":\"整体符合岗位要求，但缺乏相关工作经验和本科学历。建议进一步学习相关领域的知识，积累实际工作经验。在投递时，可以强调自己的学习能力和对岗位的热情，以及愿意接受培训和发展机会。\",\"match_detail\":{\"skill_score\":\"命中5项/要求5项，技能匹配度高\",\"experience_score\":\"项目经验与岗位业务贴合度高，但缺乏实际工作经验\",\"education_score\":\"学历符合要求，但本科以上学历会更有优势\",\"understanding_score\":\"对岗位业务场景有一定理解，但缺乏实际工作经验\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 22915,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "高-林锦程-大数据运维目标岗位匹配.pdf|大数据运维工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 75,
+    "dimensions": {
+      "skill_score": 30,
+      "experience_score": 20,
+      "education_score": 10,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "阿里云大数据产品运维",
+      "Hadoop",
+      "Hive",
+      "Spark",
+      "Hbase",
+      "Flink",
+      "Presto",
+      "Clickhouse",
+      "Docker",
+      "Python",
+      "Shell",
+      "自动化脚本"
+    ],
+    "missing_skills": [
+      "MaxCompute",
+      "数据运维或开发相关工作经历",
+      "Linux系统及常用操作"
+    ],
+    "highlights": [
+      "深入理解ClickHouse，能独立承担相关模块的设计与实现",
+      "深入理解Docker，能独立承担相关模块的设计与实现",
+      "精通HBase，能独立承担相关模块的设计与实现",
+      "精通Hadoop，能独立承担相关模块的设计与实现",
+      "通过流程与算法优化，人工处理时长从20分钟降至4分钟",
+      "使用ClickHouse完成数据清洗与指标统计，输出部署环境看板",
+      "编写自动化脚本替代重复性操作，单次处理效率提升60%"
+    ],
+    "gaps": [
+      "岗位要求MaxCompute经验，但简历中未提及",
+      "岗位要求2-3年以上数据运维或开发相关工作经历，但简历中未提及具体工作经历",
+      "岗位要求熟悉Linux系统及常用操作，但简历中未提及"
+    ],
+    "advice": "整体符合岗位要求，但在MaxCompute经验和Linux系统操作方面存在差距。建议补充相关项目经验或培训，提升技能。在投递时，可以强调自己在自动化脚本编写和流程优化方面的能力，以及对于大数据平台的深入理解。",
+    "match_detail": {
+      "skill_score": "命中8项/要求8项，技能匹配度高",
+      "experience_score": "项目经验与岗位业务贴合度高，但缺乏具体工作经历",
+      "education_score": "学历低于本科，但符合岗位要求",
+      "understanding_score": "对大数据平台有深入理解，且具备项目落地经验"
+    },
+    "raw": "{\"total\":75,\"skill_score\":30,\"experience_score\":20,\"education_score\":10,\"understanding_score\":15,\"matched_skills\":[\"阿里云大数据产品运维\",\"Hadoop\",\"Hive\",\"Spark\",\"Hbase\",\"Flink\",\"Presto\",\"Clickhouse\",\"Docker\",\"Python\",\"Shell\",\"自动化脚本\"],\"missing_skills\":[\"MaxCompute\",\"数据运维或开发相关工作经历\",\"Linux系统及常用操作\"],\"highlights\":[\"深入理解ClickHouse，能独立承担相关模块的设计与实现\",\"深入理解Docker，能独立承担相关模块的设计与实现\",\"精通HBase，能独立承担相关模块的设计与实现\",\"精通Hadoop，能独立承担相关模块的设计与实现\",\"通过流程与算法优化，人工处理时长从20分钟降至4分钟\",\"使用ClickHouse完成数据清洗与指标统计，输出部署环境看板\",\"编写自动化脚本替代重复性操作，单次处理效率提升60%\"],\"gaps\":[\"岗位要求MaxCompute经验，但简历中未提及\",\"岗位要求2-3年以上数据运维或开发相关工作经历，但简历中未提及具体工作经历\",\"岗位要求熟悉Linux系统及常用操作，但简历中未提及\"],\"advice\":\"整体符合岗位要求，但在MaxCompute经验和Linux系统操作方面存在差距。建议补充相关项目经验或培训，提升技能。在投递时，可以强调自己在自动化脚本编写和流程优化方面的能力，以及对于大数据平台的深入理解。\",\"match_detail\":{\"skill_score\":\"命中8项/要求8项，技能匹配度高\",\"experience_score\":\"项目经验与岗位业务贴合度高，但缺乏具体工作经历\",\"education_score\":\"学历低于本科，但符合岗位要求\",\"understanding_score\":\"对大数据平台有深入理解，且具备项目落地经验\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 25866,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "高-王一鸣-大数据运维目标岗位匹配.pdf|大数据运维工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "ClickHouse",
+      "Docker",
+      "HBase",
+      "Hadoop",
+      "Hive",
+      "Linux",
+      "MaxCompute",
+      "Python",
+      "Shell"
+    ],
+    "missing_skills": [
+      "Flink",
+      "Presto",
+      "容器工作原理"
+    ],
+    "highlights": [
+      "熟练掌握ClickHouse，能独立承担相关模块的设计与实现",
+      "精通Docker，能独立承担相关模块的设计与实现",
+      "熟练使用HBase，能独立承担相关模块的设计与实现",
+      "精通Hadoop，能独立承担相关模块的设计与实现",
+      "熟练掌握Hive，能独立承担相关模块的设计与实现",
+      "熟练掌握Linux，能独立承担相关模块的设计与实现",
+      "精通Linux命令，能独立承担相关模块的设计与实现",
+      "深入理解MaxCompute，能独立承担相关模块的设计与实现",
+      "熟悉服务器环境配置与发布流程，能够独立完成部署、监控与故障定位",
+      "熟练使用 Excel 与 Git 进行日常协作、版本管理与数据核对",
+      "主导部署环境的落地，覆盖监控告警与运维流程；通过流程与算法优化，人工处理时长从 20 分钟降至 4 分钟，覆盖 70% 业务场景",
+      "使用ClickHouse完成数据清洗与指标统计，输出部署环境看板，并推动 3 项流程改进项落地，形成完整闭环",
+      "编写自动化脚本替代重复性操作，单次处理效率提升 60%，同步输出使用说明文档",
+      "参与监控告警相关需求分析与方案落地，独立完成一个模块从设计到上线的交付"
+    ],
+    "gaps": [
+      "岗位要求熟悉Flink，但简历中未提及",
+      "岗位要求熟悉Presto，但简历中未提及",
+      "岗位要求了解容器工作原理，但简历中未提及"
+    ],
+    "advice": "整体符合岗位要求，技能和经验方面较为匹配。最关键差距在于简历中未提及Flink、Presto和容器工作原理。建议补充相关技能的学习和实践经验。在投递时，可以强调自己在Hadoop生态和Linux系统方面的深入理解和实践经验，以及自动化脚本编写和流程优化的能力。",
+    "match_detail": {
+      "skill_score": "命中8项/要求10项，缺Flink、Presto和容器工作原理",
+      "experience_score": "项目经验与岗位业务贴合度高，尤其在部署环境优化和监控告警分析方面有显著成果",
+      "education_score": "本科教育背景满足学历要求",
+      "understanding_score": "对大数据运维工程师岗位有较好的理解，尤其在自动化和流程优化方面有实际经验"
+    },
+    "raw": "{\"total\":85,\"skill_score\":35,\"experience_score\":20,\"education_score\":15,\"understanding_score\":15,\"matched_skills\":[\"ClickHouse\",\"Docker\",\"HBase\",\"Hadoop\",\"Hive\",\"Linux\",\"MaxCompute\",\"Python\",\"Shell\"],\"missing_skills\":[\"Flink\",\"Presto\",\"容器工作原理\"],\"highlights\":[\"熟练掌握ClickHouse，能独立承担相关模块的设计与实现\",\"精通Docker，能独立承担相关模块的设计与实现\",\"熟练使用HBase，能独立承担相关模块的设计与实现\",\"精通Hadoop，能独立承担相关模块的设计与实现\",\"熟练掌握Hive，能独立承担相关模块的设计与实现\",\"熟练掌握Linux，能独立承担相关模块的设计与实现\",\"精通Linux命令，能独立承担相关模块的设计与实现\",\"深入理解MaxCompute，能独立承担相关模块的设计与实现\",\"熟悉服务器环境配置与发布流程，能够独立完成部署、监控与故障定位\",\"熟练使用 Excel 与 Git 进行日常协作、版本管理与数据核对\",\"主导部署环境的落地，覆盖监控告警与运维流程；通过流程与算法优化，人工处理时长从 20 分钟降至 4 分钟，覆盖 70% 业务场景\",\"使用ClickHouse完成数据清洗与指标统计，输出部署环境看板，并推动 3 项流程改进项落地，形成完整闭环\",\"编写自动化脚本替代重复性操作，单次处理效率提升 60%，同步输出使用说明文档\",\"参与监控告警相关需求分析与方案落地，独立完成一个模块从设计到上线的交付\"],\"gaps\":[\"岗位要求熟悉Flink，但简历中未提及\",\"岗位要求熟悉Presto，但简历中未提及\",\"岗位要求了解容器工作原理，但简历中未提及\"],\"advice\":\"整体符合岗位要求，技能和经验方面较为匹配。最关键差距在于简历中未提及Flink、Presto和容器工作原理。建议补充相关技能的学习和实践经验。在投递时，可以强调自己在Hadoop生态和Linux系统方面的深入理解和实践经验，以及自动化脚本编写和流程优化的能力。\",\"match_detail\":{\"skill_score\":\"命中8项/要求10项，缺Flink、Presto和容器工作原理\",\"experience_score\":\"项目经验与岗位业务贴合度高，尤其在部署环境优化和监控告警分析方面有显著成果\",\"education_score\":\"本科教育背景满足学历要求\",\"understanding_score\":\"对大数据运维工程师岗位有较好的理解，尤其在自动化和流程优化方面有实际经验\"}}",
+    "warnings": [
+      "total(85) 与四维之和(95) 不符，已重算",
+      "疑似未真正评估：3 个维度给满分，但差距与缺失技能均为空",
+      "total(85) 与四维之和(95) 不符，已重算",
+      "疑似未真正评估：3 个维度给满分，但差距与缺失技能均为空"
+    ],
+    "error": "",
+    "elapsed_ms": 87672,
+    "attempts": 3,
+    "prompt_version": "v2.0"
+  },
+  "高-罗子墨-大数据架构目标岗位匹配.pdf|大数据开发架构师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "HDFS",
+      "HBase",
+      "Hive",
+      "Kafka",
+      "MapReduce",
+      "Elasticsearch",
+      "特征工程",
+      "模型评估",
+      "Git",
+      "Excel"
+    ],
+    "missing_skills": [
+      "Spark / Spark Streaming / Flink",
+      "数据湖",
+      "MPP 数仓",
+      "数据治理体系建设",
+      "数据标准化接入",
+      "信创/国产化环境下的技术栈适配"
+    ],
+    "highlights": [
+      "精通HDFS，能独立承担相关模块的设计与实现",
+      "精通HBase，能独立承担相关模块的设计与实现",
+      "精通Hive，能独立承担相关模块的设计与实现",
+      "精通Kafka，能独立承担相关模块的设计与实现",
+      "精通MapReduce，能独立承担相关模块的设计与实现",
+      "具备特征工程与模型评估实践经验",
+      "熟练使用 Git 进行日常协作、版本管理与数据核对",
+      "熟练使用 Excel 进行数据核对"
+    ],
+    "gaps": [
+      "岗位要求Spark / Spark Streaming / Flink，但简历中未提及",
+      "岗位要求湖仓一体架构落地经验，但简历中未提及数据湖和MPP数仓",
+      "岗位要求数据治理体系建设，但简历中未提及",
+      "岗位要求数据标准化接入，但简历中未提及",
+      "岗位要求信创/国产化环境下的技术栈适配，但简历中未提及"
+    ],
+    "advice": "整体符合基础要求，但关键技能和经验存在差距。建议补充Spark等组件的使用经验，以及湖仓一体架构和数据治理的实际项目经验。可以通过在线课程或实际项目来提升这些技能。在投递时，可以强调自己在特征工程和模型评估方面的经验，并说明愿意学习新的技术和架构。",
+    "match_detail": {
+      "skill_score": "命中8项/要求10项，缺Spark / Spark Streaming / Flink，数据湖，MPP 数仓，数据治理体系建设，数据标准化接入，信创/国产化环境下的技术栈适配",
+      "experience_score": "项目经验与岗位业务贴合度高，但缺乏实际生产环境下的经验",
+      "education_score": "本科满足要求",
+      "understanding_score": "对岗位业务场景有一定理解，但缺乏实际架构设计经验"
+    },
+    "raw": "{\"total\":75,\"skill_score\":35,\"experience_score\":20,\"education_score\":15,\"understanding_score\":15,\"matched_skills\":[\"HDFS\",\"HBase\",\"Hive\",\"Kafka\",\"MapReduce\",\"Elasticsearch\",\"特征工程\",\"模型评估\",\"Git\",\"Excel\"],\"missing_skills\":[\"Spark / Spark Streaming / Flink\",\"数据湖\",\"MPP 数仓\",\"数据治理体系建设\",\"数据标准化接入\",\"信创/国产化环境下的技术栈适配\"],\"highlights\":[\"精通HDFS，能独立承担相关模块的设计与实现\",\"精通HBase，能独立承担相关模块的设计与实现\",\"精通Hive，能独立承担相关模块的设计与实现\",\"精通Kafka，能独立承担相关模块的设计与实现\",\"精通MapReduce，能独立承担相关模块的设计与实现\",\"具备特征工程与模型评估实践经验\",\"熟练使用 Git 进行日常协作、版本管理与数据核对\",\"熟练使用 Excel 进行数据核对\"],\"gaps\":[\"岗位要求Spark / Spark Streaming / Flink，但简历中未提及\",\"岗位要求湖仓一体架构落地经验，但简历中未提及数据湖和MPP数仓\",\"岗位要求数据治理体系建设，但简历中未提及\",\"岗位要求数据标准化接入，但简历中未提及\",\"岗位要求信创/国产化环境下的技术栈适配，但简历中未提及\"],\"advice\":\"整体符合基础要求，但关键技能和经验存在差距。建议补充Spark等组件的使用经验，以及湖仓一体架构和数据治理的实际项目经验。可以通过在线课程或实际项目来提升这些技能。在投递时，可以强调自己在特征工程和模型评估方面的经验，并说明愿意学习新的技术和架构。\",\"match_detail\":{\"skill_score\":\"命中8项/要求10项，缺Spark / Spark Streaming / Flink，数据湖，MPP 数仓，数据治理体系建设，数据标准化接入，信创/国产化环境下的技术栈适配\",\"experience_score\":\"项目经验与岗位业务贴合度高，但缺乏实际生产环境下的经验\",\"education_score\":\"本科满足要求\",\"understanding_score\":\"对岗位业务场景有一定理解，但缺乏实际架构设计经验\"}}",
+    "warnings": [
+      "total(75) 与四维之和(85) 不符，已重算"
+    ],
+    "error": "",
+    "elapsed_ms": 33402,
+    "attempts": 1,
+    "prompt_version": "v2.0"
+  },
+  "高-陈嘉铭-游戏客户端开发.pdf|客户端开发工程师（游戏）|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 85,
+    "dimensions": {
+      "skill_score": 35,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 15
+    },
+    "matched_skills": [
+      "C/C++",
+      "数据结构与算法",
+      "操作系统",
+      "计算机网络",
+      "DirectX",
+      "OpenGL",
+      "Vulkan",
+      "Unity3D",
+      "Git",
+      "Linux",
+      "Phong 光照",
+      "纹理映射",
+      "相机系统",
+      "对象池优化",
+      "内存占用降低",
+      "软件渲染器",
+      "UE4 蓝图逻辑",
+      "粒子特效"
+    ],
+    "missing_skills": [
+      "UE4"
+    ],
+    "highlights": [
+      "熟练掌握 C/C++，有扎实的数据结构与算法、操作系统、计算机网络基础",
+      "熟悉计算机图形学，掌握 DirectX、OpenGL、Vulkan 等图形 API",
+      "熟练使用 Unity3D，了解 UE4（Unreal Engine），有完整游戏项目经验",
+      "使用对象池优化，内存占用降低 40%",
+      "使用 C++ 与 OpenGL 实现 Phong 光照、纹理映射与相机系统，加深对渲染管线的理解",
+      "在 UE4 中搭建开放场景并编写蓝图逻辑，完成交互机关与粒子特效",
+      "2025 年全国大学生计算机设计大赛省级二等奖",
+      "热爱游戏开发，关注渲染与性能优化，能快速上手新引擎"
+    ],
+    "gaps": [
+      "岗位要求熟悉 UE4，但简历中只有了解，无实际使用经验"
+    ],
+    "advice": "整体符合岗位要求，但关键技能 UE4 的实际使用经验不足。建议加强 UE4 的实际项目经验，如参与开源项目或个人项目。在投递时，可以强调对游戏开发的热情和快速学习新技术的能力。",
+    "match_detail": {
+      "skill_score": "简历中技能与岗位要求匹配度高，技能得分为 35/40",
+      "experience_score": "项目经历与岗位业务贴合，得分为 20/25",
+      "education_score": "学历满足岗位要求，得分为 15/15",
+      "understanding_score": "对游戏开发有深入理解，得分为 15/20"
+    },
+    "raw": "{\"total\":85,\"skill_score\":35,\"experience_score\":20,\"education_score\":15,\"understanding_score\":15,\"matched_skills\":[\"C/C++\",\"数据结构与算法\",\"操作系统\",\"计算机网络\",\"DirectX\",\"OpenGL\",\"Vulkan\",\"Unity3D\",\"Git\",\"Linux\",\"Phong 光照\",\"纹理映射\",\"相机系统\",\"对象池优化\",\"内存占用降低\",\"软件渲染器\",\"UE4 蓝图逻辑\",\"粒子特效\"],\"missing_skills\":[\"UE4\"],\"highlights\":[\"熟练掌握 C/C++，有扎实的数据结构与算法、操作系统、计算机网络基础\",\"熟悉计算机图形学，掌握 DirectX、OpenGL、Vulkan 等图形 API\",\"熟练使用 Unity3D，了解 UE4（Unreal Engine），有完整游戏项目经验\",\"使用对象池优化，内存占用降低 40%\",\"使用 C++ 与 OpenGL 实现 Phong 光照、纹理映射与相机系统，加深对渲染管线的理解\",\"在 UE4 中搭建开放场景并编写蓝图逻辑，完成交互机关与粒子特效\",\"2025 年全国大学生计算机设计大赛省级二等奖\",\"热爱游戏开发，关注渲染与性能优化，能快速上手新引擎\"],\"gaps\":[\"岗位要求熟悉 UE4，但简历中只有了解，无实际使用经验\"],\"advice\":\"整体符合岗位要求，但关键技能 UE4 的实际使用经验不足。建议加强 UE4 的实际项目经验，如参与开源项目或个人项目。在投递时，可以强调对游戏开发的热情和快速学习新技术的能力。\",\"match_detail\":{\"skill_score\":\"简历中技能与岗位要求匹配度高，技能得分为 35/40\",\"experience_score\":\"项目经历与岗位业务贴合，得分为 20/25\",\"education_score\":\"学历满足岗位要求，得分为 15/15\",\"understanding_score\":\"对游戏开发有深入理解，得分为 15/20\"}}",
+    "warnings": [],
+    "error": "",
+    "elapsed_ms": 25390,
+    "attempts": 1,
+    "prompt_version": "v2.0"
   }
 }

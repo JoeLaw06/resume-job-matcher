@@ -34,6 +34,53 @@ print('=' * 64)
 print(' 修复后整体复验')
 print('=' * 64)
 
+
+def run_match_and_wait(client, files=None, job_ids=('3', '8'),
+                       max_wait=180):
+    """
+    跑一次异步匹配并等到完成，返回 (报告HTML, task_id, 进度记录)。
+
+    v2.0 的 /match/run 是异步的：只返回 302 跳等待页，
+    真正的匹配在后台线程跑，通过 /api/match/progress 汇报进度。
+    这个函数复刻真实用户流程：提交 → 轮询 → 取报告。
+    """
+    import re
+    import time
+    from urllib.parse import quote
+
+    data = {'job_ids': list(job_ids)}
+    if files:
+        fh = open(os.path.join(RESUMES, files[0]), 'rb')
+        try:
+            r = client.post('/match/run',
+                            data={'resume_file': (fh, files[0]),
+                                  'job_ids': list(job_ids)},
+                            content_type='multipart/form-data')
+        finally:
+            fh.close()
+    else:
+        r = client.post('/match/run', data=data)
+
+    loc = r.headers.get('Location', '')
+    m = re.search(r'task_id=([0-9a-f]+)', loc)
+    if not m:
+        return None, '', []
+    task_id = m.group(1)
+
+    trace = []
+    t0 = time.time()
+    while time.time() - t0 < max_wait:
+        d = client.get(f'/api/match/progress?task_id={task_id}').get_json()
+        trace.append((d['stage'], d['completed'], d['total']))
+        if d['status'] == 'done':
+            token = d.get('report_token', '')
+            html = client.get(f'/report?token={quote(token)}').get_data(as_text=True)
+            return html, task_id, trace
+        if d['status'] == 'error':
+            return None, task_id, trace
+        time.sleep(1)
+    return None, task_id, trace
+
 # ---------- 1. uploads 零残留 ----------
 print('\n[1] uploads 目录零残留（连传两份会撞名的简历）')
 before = set(os.listdir(UPLOADS)) if os.path.isdir(UPLOADS) else set()
@@ -44,7 +91,10 @@ for f in files:
         r = client.post('/match/run',
                         data={'resume_file': (fh, f), 'job_ids': ['3', '8']},
                         content_type='multipart/form-data')
-    check(f'{f} 匹配成功', r.status_code in (200, 302), str(r.status_code))
+    # 异步流程：POST 只负责启动任务，返回 302 跳等待页
+    check(f'{f} 匹配任务已启动', r.status_code in (200, 302), str(r.status_code))
+    check(f'{f} 跳转到等待页', '/match/waiting' in r.headers.get('Location', ''),
+          r.headers.get('Location', ''))
 after = set(os.listdir(UPLOADS)) if os.path.isdir(UPLOADS) else set()
 check('匹配后 uploads 无新增残留', not (after - before), f'新增: {after - before}')
 
@@ -58,8 +108,13 @@ check('简历页上传后无残留', not (after2 - before2), f'新增: {after2 -
 
 # ---------- 3. 报告页：图表 + 实习明细 ----------
 print('\n[2] 报告页内容完整性')
-b = client.get('/report').get_data(as_text=True)
+# 跑一次完整匹配拿到报告（异步流程）
+b, _tid, _trace = run_match_and_wait(client, files=[files[0]])
+check('异步匹配完成并返回报告', b is not None, '报告未生成')
+b = b or ''
 check('引用离线 ECharts', 'vendor/echarts.min.js' in b)
+check('含可折叠「详细分析」区', 'detail-fold' in b)
+check('含四维判断依据', 'match_detail' in b or 'detail-group-title' in b)
 check('引用 charts.js', 'js/charts.js' in b)
 check('引用 report.js（已提取）', 'js/report.js' in b)
 check('无内联 switchJob（已提取到 js）', 'function switchJob' not in b)
@@ -91,11 +146,7 @@ check('落盘名均带唯一后缀', all(re.search(r'-[0-9a-f]{8}\.', n) for n i
 print('\n[4] LLM 降级路径')
 orig = config.API_KEY
 config.API_KEY = ''
-with open(os.path.join(RESUMES, files[0]), 'rb') as fh:
-    client.post('/match/run',
-                data={'resume_file': (fh, files[0]), 'job_ids': ['3', '8']},
-                content_type='multipart/form-data')
-b2 = client.get('/report').get_data(as_text=True)
+b2, _tid2, _trace2 = run_match_and_wait(client, files=[files[0]])
 check('无 Key 时仍出总分', 'score-num' in b2)
 check('无 Key 时明确标注降级', 'AI 语义评分不可用' in b2 or '降级' in b2)
 check('无 Key 时实习明细仍渲染', '实习经历明细' in b2)

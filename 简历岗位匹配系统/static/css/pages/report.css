@@ -92,3 +92,80 @@
 .intern-source { font-size: 12px; color: var(--color-text-muted);
                  padding: 3px 9px; border: 1px solid var(--color-border);
                  border-radius: 4px; }
+
+/* ---------- 详细分析（可折叠，默认收起）---------- */
+.detail-fold {
+    margin-top: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: #fbfcfe;
+}
+.detail-fold > summary {
+    cursor: pointer;
+    padding: 11px 15px;
+    list-style: none;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.detail-fold > summary::-webkit-details-marker { display: none; }
+.detail-fold > summary::before {
+    content: '▸';
+    color: var(--color-primary);
+    font-size: 13px;
+    transition: transform .15s;
+}
+.detail-fold[open] > summary::before { transform: rotate(90deg); }
+.detail-fold > summary:hover { background: #f4f7fb; }
+
+.detail-fold-title { font-size: 14px; font-weight: 600; color: var(--color-text); }
+.detail-fold-hint { font-size: 12px; color: var(--color-text-muted); }
+
+.detail-fold-body {
+    padding: 4px 15px 16px 15px;
+    border-top: 1px solid var(--color-border);
+}
+
+.detail-group { margin-top: 14px; }
+.detail-group-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #e6eaf0;
+}
+
+.detail-row { margin-bottom: 10px; }
+.detail-row-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+.detail-row-score {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-primary);
+    background: #e8f0fa;
+    padding: 1px 7px;
+    border-radius: 3px;
+}
+.detail-row-text { font-size: 13px; color: var(--color-text-muted); line-height: 1.7; }
+
+.detail-gap {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-text);
+    line-height: 1.7;
+    margin-bottom: 5px;
+}
+.detail-gap-mark { color: var(--color-danger); flex: 0 0 auto; }
+
+.detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }

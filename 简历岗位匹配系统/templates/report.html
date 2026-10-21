@@ -338,6 +338,80 @@
                         <strong>改进建议</strong><br>{{ r.fused.advice }}
                     </div>
                     {% endif %}
+
+                    <!-- ========== 详细分析（可折叠，默认收起）========== -->
+                    <!-- 【为什么要折叠】
+                    逐条依据是「深挖内容」，而高亮/差距/建议是「结论」。
+                    答辩演示时先讲结论（一眼看懂），评委追问时再展开看依据 ——
+                    折叠起来既不显得冗长，又能证明「结论有据可查」。 -->
+                    {% set md = r.fused.match_detail or {} %}
+                    {% if r.fused.gaps or md %}
+                    <details class="detail-fold">
+                        <summary>
+                            <span class="detail-fold-title">详细分析</span>
+                            <span class="detail-fold-hint">
+                                {% if md %}逐维度判断依据{% endif %}
+                                {% if r.fused.gaps %} · {% endif %}
+                                {% if r.fused.gaps %}差距对照 {{ r.fused.gaps|length }} 条{% endif %}
+                            </span>
+                        </summary>
+                        <div class="detail-fold-body">
+
+                            <!-- 四维判断依据 -->
+                            {% if md %}
+                            <div class="detail-group">
+                                <div class="detail-group-title">四维评分依据</div>
+                                {% set dim_labels = {
+                                    'skill_score': ('技能匹配度', 40),
+                                    'experience_score': ('经历相关度', 25),
+                                    'education_score': ('学历门槛', 15),
+                                    'understanding_score': ('岗位理解', 20)
+                                } %}
+                                {% for key, label in dim_labels.items() %}
+                                {% if md.get(key) %}
+                                <div class="detail-row">
+                                    <div class="detail-row-label">
+                                        {{ label[0] }}
+                                        <span class="detail-row-score">
+                                            {{ r.fused.dimensions.llm.get(key, 0) }} / {{ label[1] }}
+                                        </span>
+                                    </div>
+                                    <div class="detail-row-text">{{ md.get(key) }}</div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <!-- 差距逐条对照 -->
+                            {% if r.fused.gaps %}
+                            <div class="detail-group">
+                                <div class="detail-group-title">差距逐条对照</div>
+                                {% for g in r.fused.gaps %}
+                                <div class="detail-gap">
+                                    <span class="detail-gap-mark">✗</span>
+                                    <span>{{ g }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <!-- 缺失技能 -->
+                            {% if r.fused.missing_skills %}
+                            <div class="detail-group">
+                                <div class="detail-group-title">
+                                    岗位要求但简历中未找到证据的技能（{{ r.fused.missing_skills|length }}）
+                                </div>
+                                <div class="detail-tags">
+                                    {% for s in r.fused.missing_skills %}
+                                    <span class="tag tag-miss">{{ s }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </details>
+                    {% endif %}
                 </section>
             </div>
 
@@ -365,8 +439,9 @@
         {% endfor %}
 
         <div class="btn-group">
-            <!-- 带 report_token：换岗位再跑一次，沿用刚才那份简历 -->
-            <a href="{{ url_for('match_bp.match_page', from_report=session.get('report_token')) }}"
+            <!-- 带 report_token：换岗位再跑一次，沿用刚才那份简历
+                 （异步改造后 token 从 URL 参数取，不再依赖 session） -->
+            <a href="{{ url_for('match_bp.match_page', from_report=report_token) }}"
                class="btn btn-primary">重新匹配</a>
             <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
         </div>

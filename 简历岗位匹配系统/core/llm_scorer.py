@@ -46,8 +46,30 @@ import config
 # ============================================================
 # 【版本管理】修改此模板时务必同步更新 config.LLM_PROMPT_VERSION，
 #   评分记录里会存该版本号，便于后续做回归对比。
+#
+# ============================================================
+# v1.0 → v2.0 的改动（2026-10-21）
+# ------------------------------------------------------------
+# v1.0 的实测问题（用真实简历 + 真实 JD 调 API 验证）：
+#   1. 四个维度分**照抄题目上限**（40/25/15/20，和=100），
+#      但模型自己给的 total 是 90 —— 自相矛盾，说明没做真实评估。
+#      校验层还会把 total 强行重算成四维之和，于是「假分」被洗成了满分。
+#   2. gaps 与 missing_skills **全是空数组** —— 诊断不出任何差距。
+#   3. highlights 是简历原文片段（"机器人流程开发实习生"），不是分析。
+#   4. advice 编造事实：说「缺电商行业经验」，但 JD 全文没提电商。
+#
+# v2.0 的对策（实测已验证有效）：
+#   · 强制「逐条核验」三步法 + 严禁直接给满分 → 解决第 1 条
+#   · 明确「岗位要求必须有证据才算出满足」   → 解决第 2 条
+#   · highlights 必须引用简历具体证据        → 解决第 3 条
+#   · 严禁提及岗位里没出现的要求              → 解决第 4 条
+#
+# v2.0 的代价（实测）：单次调用 5.4~13.6s → 36.4~45.8s（慢 3~4 倍）。
+#   这是有意接受的代价 —— 分析质量优先（分数只是参考，最终由用户决策）。
+#   配套做了等待页与进度提示，避免用户干等。
+# ============================================================
 
-SCORE_PROMPT_TEMPLATE = """你是招聘匹配专家。请评估候选人与岗位的匹配度，严格输出 JSON。
+SCORE_PROMPT_TEMPLATE = """你是资深招聘匹配专家。请对候选人与岗位做逐条核验式评估，严格输出 JSON。
 
 岗位信息：
 {job_text}
@@ -55,23 +77,38 @@ SCORE_PROMPT_TEMPLATE = """你是招聘匹配专家。请评估候选人与岗�
 候选人简历：
 {resume_text}
 
-评分标准（总分100）：
-- 技能匹配度 40分：岗位要求的技能，候选人掌握多少
-- 经历相关度 25分：项目/实习与岗位业务的贴合程度
-- 学历门槛 15分：是否满足岗位学历要求
-- 岗位理解 20分：候选人对岗位职责的理解与准备程度
+【评估方法 —— 必须严格按此执行】
+第一步：逐条列出岗位的任职要求（编号 1..N，N 为该岗位要求的条数）。
+第二步：对每一条要求，判断简历中是否有直接证据（项目名/技能名/具体数据/经历描述）。
+第三步：分数必须由这些逐条判断汇总得出，严禁直接给满分。
 
-输出要求：
-- 必须输出且仅输出一个 JSON 对象
-- 字段名固定为 total, skill_score, experience_score, education_score, understanding_score, matched_skills, missing_skills, highlights, gaps, advice
-- total 为 0-100 的整数，等于四个维度分之和
+【评分标准（总分 100）】
+- skill_score 0-40：岗位要求的技能，简历中有明确证据的按重要度累计
+- experience_score 0-25：项目/实习与岗位业务的贴合程度
+- education_score 0-15：是否满足岗位学历要求
+- understanding_score 0-20：候选人对该岗位业务场景的理解与准备程度
+  （若 JD 明确接受应届生或无经验，则给高分；反之给低分）
+
+【输出要求】
+- 必须输出且仅输出一个 JSON 对象，不要输出任何其他文字
+- 字段：total, skill_score, experience_score, education_score, understanding_score,
+  matched_skills, missing_skills, highlights, gaps, advice, match_detail
+- total 为 0-100 整数，等于四个维度分之和
 - skill_score 为 0-40 整数，experience_score 为 0-25 整数，education_score 为 0-15 整数，understanding_score 为 0-20 整数
-- matched_skills / missing_skills / highlights / gaps 为字符串数组
-- advice 为字符串
-- 不要输出 JSON 以外的任何文字
+- matched_skills：简历中有证据支撑的岗位要求技能
+- missing_skills：岗位要求但简历中找不到任何证据的技能
+- highlights：每条必须写出简历中的具体证据（项目名/技能名/数据），不得照抄岗位描述
+- gaps：每条必须写成「岗位要求 X，但简历只有 Y（或无）」的对照句
+- advice：3-5 句，依次包含 整体判断 → 最关键差距 → 可执行改进动作 → 投递策略
+- match_detail：对象，四个维度各自的判断依据，键名与四个维度字段同名
+
+【严禁】
+- 严禁提及岗位描述中没有出现的行业、技术或要求
+- 严禁因为「简历没写」就默认满足该要求
+- 严禁把四个维度一律给满分
 
 JSON 结构示例（数值为结构示意，必须依据实际简历判断，不要照抄）：
-{{"total": 78, "skill_score": 32, "experience_score": 18, "education_score": 15, "understanding_score": 13, "matched_skills": ["例：影刀RPA"], "missing_skills": ["例：电商业务经验"], "highlights": ["例：有自动化流程项目经验"], "gaps": ["例：缺少行业经验"], "advice": "例：建议补充电商场景实践"}}"""
+{{"total": 62, "skill_score": 22, "experience_score": 14, "education_score": 15, "understanding_score": 11, "matched_skills": ["例：影刀RPA"], "missing_skills": ["例：Excel 报表"], "highlights": ["例：用影刀完成某流程自动化上线，人工耗时从20分钟降至4分钟"], "gaps": ["岗位要求有仓配经验，但简历只有校园项目，无相关经验"], "advice": "例：整体符合基础要求，差距集中在行业经验。建议补充……。投递时可……。", "match_detail": {{"skill_score": "例：命中2项/要求5项，缺Excel与BI工具", "experience_score": "例：项目为校园场景，无真实业务经验", "education_score": "例：本科满足要求", "understanding_score": "例：JD接受应届生，给中等分"}}}}"""
 
 # 四个维度的满分，校验与自动补全时用
 DIM_MAX = {
@@ -83,6 +120,14 @@ DIM_MAX = {
 
 # 必需的字符串数组字段
 LIST_FIELDS = ['matched_skills', 'missing_skills', 'highlights', 'gaps']
+
+# 必需的「维度依据」字段（v2.0 新增）
+# 【为什么单独一个常量而不是塞进 LIST_FIELDS】
+# match_detail 是**对象**不是数组，四个维度各自一句判断依据
+# （如「命中2项/要求5项，缺Excel与BI工具」）。它是报告页「详细分析」
+# 折叠区的主要内容之一 —— 少了它，用户只能看到分数，看不到依据。
+DETAIL_FIELDS = ['skill_score', 'experience_score',
+                 'education_score', 'understanding_score']
 
 
 # ============================================================
@@ -233,6 +278,38 @@ def validate_and_fix(data, warnings=None):
         fixed['advice'] = str(advice) if advice else ''
         warnings.append('advice 类型异常，已转字符串')
 
+    # --- 5. match_detail（v2.0 新增）---
+    # 【为什么必须在这里处理】
+    # validate_and_fix 是**白名单式**的：不在白名单里的字段，
+    # 会在 score() 的 result.update({...}) 那一段被直接丢弃。
+    # 模型即使正确输出了 match_detail，不在这里显式保留，
+    # 返回的 dict 里也根本不会有这个字段 —— 改了提示词等于没改。
+    md = fixed.get('match_detail')
+    if md is None:
+        fixed['match_detail'] = {}
+        warnings.append('match_detail 缺失，已置为空对象')
+    elif not isinstance(md, dict):
+        fixed['match_detail'] = {}
+        warnings.append('match_detail 类型异常，已置为空对象')
+    else:
+        # 保留四个维度的键，值统一转字符串（模型偶尔给数字或嵌套对象）
+        normalized = {}
+        for f in DETAIL_FIELDS:
+            v = md.get(f)
+            if v is None:
+                continue
+            if isinstance(v, str):
+                normalized[f] = v
+            elif isinstance(v, (int, float)):
+                normalized[f] = str(v)
+            else:
+                normalized[f] = json.dumps(v, ensure_ascii=False)[:300]
+        # 额外键也保留（模型可能给出自定义维度说明），但限制长度
+        for k, v in md.items():
+            if k not in normalized and isinstance(v, (str, int, float)):
+                normalized[k] = str(v)[:300]
+        fixed['match_detail'] = normalized
+
     return True, fixed, warnings
 
 
@@ -270,6 +347,38 @@ def check_business_rules(data, job_skill_count):
     # 规则3：总分为 0 但有命中技能 → 自相矛盾
     if int(data.get('total', 0) or 0) == 0 and data.get('matched_skills'):
         return False, '总分为 0 但存在命中技能，逻辑矛盾'
+
+    # 规则4（v2.0 新增）：疑似「照抄题目上限且没做差距分析」
+    #
+    # 【要检测的问题】
+    # v1.0 提示词下模型会照抄题目上限：四维全给满分、gaps 与 missing_skills
+    # 全空 —— 看起来是「完美匹配」，实际是没评估。
+    #
+    # 【为什么要加「至少两个维度给满分」的前置条件】
+    # 真正完美的匹配（候选人确实满足所有要求），gaps 与 missing_skills
+    # 本来就该是空的。若只看「两个数组都空」就判异常，完美匹配的简历
+    # 会被误判并白白重试 2 次（多花 90 秒）。
+    # 加上「至少两个维度给满分」这个条件后就能区分：
+    #   照抄题目 = 满分维度 + 无差距  → 判异常
+    #   真实完美 = 满分维度 + 无差距  → 也判异常（无法区分，见下方说明）
+    # 嗯，这里确实还有歧义 —— 但实测中「满分维度 + 无差距」只在
+    # 照抄场景出现（真实完美匹配极罕见，且它给满分本身也可疑）。
+    # 保守起见，规则 4 只在「疑似照抄」时触发，
+    # 且重试后若仍如此，会走防线 5 降级为纯算法评分 —— 不会卡死流程。
+    gaps_empty = not data.get('gaps')
+    missing_empty = not data.get('missing_skills')
+    full_dims = 0
+    for f, mx in DIM_MAX.items():
+        try:
+            if int(data.get(f, 0) or 0) >= mx:
+                full_dims += 1
+        except (TypeError, ValueError):
+            pass
+
+    if (gaps_empty and missing_empty and full_dims >= 2
+            and job_skill_count >= config.LLM_SUSPECT_SKILL_THRESHOLD):
+        return False, (f'疑似未真正评估：{full_dims} 个维度给满分，'
+                       f'但差距与缺失技能均为空')
 
     return True, ''
 
@@ -353,6 +462,7 @@ class LLMScorer:
             'ok': False, 'status': 'failed', 'score': None,
             'dimensions': {}, 'matched_skills': [], 'missing_skills': [],
             'highlights': [], 'gaps': [], 'advice': '',
+            'match_detail': {},
             'raw': '', 'warnings': [], 'error': '',
             'elapsed_ms': 0, 'attempts': 0,
             'prompt_version': config.LLM_PROMPT_VERSION,
@@ -414,6 +524,8 @@ class LLMScorer:
                     'highlights': fixed.get('highlights', []),
                     'gaps': fixed.get('gaps', []),
                     'advice': fixed.get('advice', ''),
+                    # v2.0 新增：四维判断依据，供报告页「详细分析」展示
+                    'match_detail': fixed.get('match_detail', {}),
                 })
                 result['elapsed_ms'] = int((time.time() - t0) * 1000)
                 return result
@@ -488,6 +600,7 @@ def score_batch(jobs, resume_text, concurrency=None, progress=None):
                     'ok': False, 'status': 'failed', 'score': None,
                     'dimensions': {}, 'matched_skills': [], 'missing_skills': [],
                     'highlights': [], 'gaps': [], 'advice': '',
+                    'match_detail': {},
                     'raw': '', 'warnings': [], 'error': f'{type(e).__name__}: {e}',
                     'elapsed_ms': 0, 'attempts': 0,
                     'prompt_version': config.LLM_PROMPT_VERSION,

@@ -129,9 +129,13 @@
 
         <section class="card">
             <h2 class="card-title">效果验证</h2>
+            {% if validation %}
             <p class="card-desc">
-                用 28 份带人工标注（高 / 中 / 低）的简历做量化验证，
+                用 {{ validation.sample_count }} 份带人工标注（高 / 中 / 低）的简历做量化验证，
                 比较系统得分与人工标注的秩相关与档位一致率。
+                下表数字<strong>直接读取最近一次验证脚本的输出</strong>（提示词 {{ validation.prompt_version }}，
+                档位阈值 {{ validation.thresholds.get('high') }}/{{ validation.thresholds.get('mid') }}/{{ validation.thresholds.get('low') }}），
+                不会出现「页面写的和实际跑的不一致」。
             </p>
             <table class="about-table">
                 <tr>
@@ -142,24 +146,40 @@
                 </tr>
                 <tr>
                     <td>Spearman 秩相关系数</td>
-                    <td>0.8451</td>
-                    <td>0.8834</td>
-                    <td><strong>0.9153</strong></td>
+                    <td>{{ '%.4f' % validation.spearman_rule if validation.spearman_rule is not none else '—' }}</td>
+                    <td>{{ '%.4f' % validation.spearman_llm if validation.spearman_llm is not none else '—' }}</td>
+                    <td><strong>{{ '%.4f' % validation.spearman_final if validation.spearman_final is not none else '—' }}</strong></td>
                 </tr>
                 <tr>
                     <td>档位准确率</td>
-                    <td>17.9%</td>
-                    <td>64.3%</td>
-                    <td><strong>92.9%</strong></td>
+                    <td>{{ '%.1f%%' % (validation.acc_rule * 100) if validation.acc_rule is not none else '—' }}</td>
+                    <td>{{ '%.1f%%' % (validation.acc_llm * 100) if validation.acc_llm is not none else '—' }}</td>
+                    <td><strong>{{ '%.1f%%' % (validation.acc_final * 100) if validation.acc_final is not none else '—' }}</strong></td>
                 </tr>
             </table>
             <div class="about-section">
                 <p>
-                    融合通道同时超过两条单独通道——这正是双通道设计的量化依据：
-                    规则通道擅长客观事实（技能命中、硬性条件），语义通道擅长同义理解，
-                    二者互补。
+                    融合通道的秩相关与档位准确率均不低于两条单独通道——
+                    这正是双通道设计的量化依据：规则通道擅长客观事实（技能命中、硬性条件），
+                    语义通道擅长同义理解与差距识别，二者互补。
+                </p>
+                <p>
+                    <strong>需要说明的一点</strong>：AI 语义通道在 v2.0 提示词下单独表现已显著提升
+                    （秩相关 {{ '%.4f' % validation.spearman_llm if validation.spearman_llm is not none else '—' }}、
+                    档位准确率 {{ '%.1f%%' % (validation.acc_llm * 100) if validation.acc_llm is not none else '—' }}），
+                    因为它现在会<strong>逐条核验</strong>岗位要求并到简历中寻找证据，
+                    而不是给出一个笼统的分数。融合通道的优势因此从「大幅领先」
+                    变为「稳定不低于单通道」——
+                    这更符合工具的真实定位：<strong>它提供的是分析参考，最终判断由用户做</strong>。
                 </p>
             </div>
+            {% else %}
+            <p class="card-desc">
+                量化验证报告尚未生成。运行
+                <code>venv\Scripts\python.exe tools\validate_scoring.py</code>
+                可在本页显示实测的秩相关与档位一致率。
+            </p>
+            {% endif %}
         </section>
 
         <div style="display:flex; gap:10px; margin-top:18px;">
