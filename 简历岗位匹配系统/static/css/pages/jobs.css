@@ -1,0 +1,74 @@
+/* ===============================================
+   jobs.css —— jobs.html 的页面专属样式
+   由原模板内联 <style> 块迁移而来（视觉零改动）
+   =============================================== */
+
+/* ---- 本页专用样式 ----
+           只用 <style> 内联，不去改 static/css/style.css：
+           避免为单个页面污染全局样式表。
+        */
+        .filter-form {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .filter-form .form-group {
+            margin-bottom: 0;
+            min-width: 160px;
+        }
+        .filter-form .form-group.grow { flex: 1; min-width: 220px; }
+
+        .job-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+        .job-table th {
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--color-text-muted);
+            padding: 8px 10px;
+            border-bottom: 2px solid var(--color-border);
+            white-space: nowrap;
+        }
+        .job-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eef1f5;
+            vertical-align: top;
+        }
+        .job-table tr:hover td { background: #f8fafc; }
+
+        .job-link {
+            color: var(--color-primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .job-link:hover { text-decoration: underline; }
+
+        .cat-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            background: #eaf0f8;
+            color: var(--color-primary);
+            white-space: nowrap;
+        }
+
+        .skill-cell { max-width: 320px; }
+        .skill-cell .tag { margin: 2px 4px 2px 0; }
+
+        .empty-hint {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-muted);
+            font-size: 14px;
+        }
+        .result-count {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }

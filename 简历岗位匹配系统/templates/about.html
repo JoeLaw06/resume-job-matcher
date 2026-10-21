@@ -5,46 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>系统说明 - 简历岗位匹配诊断系统</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        /* ---- 本页专用样式 ---- */
-        .about-section {
-            margin-top: 18px;
-        }
-        .about-section h3 {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--color-primary);
-            margin-bottom: 8px;
-        }
-        .about-section p,
-        .about-section li {
-            font-size: 14px;
-            line-height: 1.9;
-            color: var(--color-text);
-        }
-        .about-section ul {
-            padding-left: 20px;
-        }
-        .about-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-            margin-top: 8px;
-        }
-        .about-table th,
-        .about-table td {
-            text-align: left;
-            padding: 8px 10px;
-            border-bottom: 1px solid #eef1f5;
-            vertical-align: top;
-        }
-        .about-table th {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--color-text-muted);
-            white-space: nowrap;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/about.css') }}">
 </head>
 <body>
     <header class="header">

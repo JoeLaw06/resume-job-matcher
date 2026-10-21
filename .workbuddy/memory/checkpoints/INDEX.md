@@ -14,3 +14,4 @@
 | 2026-10-21 11:06 | desktop-pkg-phase2 | 换会话交接：M0~M6 七模块全完成，桌面版 D-042 阶段一（launcher+build.spec）已写完，打包未执行 | 执行 PyInstaller --onedir 打包，产出 dist/，并在无 Python 环境的干净机上验证双击 exe 可启动 |
 | 2026-10-21 11:29 | d050-mainline-reorder | 四步校准后落账 D-050：主线顺序改为 验收M0-M6 → UI设计 → 整合 → 功能测试 → 打包 | M0~M6 全量验收：跑三条基线 + 补 validate_m3.py + 逐模块核查产出验收清单，产出后停下汇报 |
 | 2026-10-21 11:47 | m0-m6-acceptance-done | M0~M6 全量验收完成：4 条基线全绿，发现 3 项待修问题（未擅自修改） | 用户表态 3 项问题后进入 UI 设计（D-050 阶段二） |
+| 2026-10-21 17:03 | fixes-and-tech-debt | 修复验收 3 项问题 + 3 项技术约束 + 观察1；离线 ECharts 落地、static/js 补齐、CSS 分三层 | UI 设计（D-050 阶段二），需用户明确指令 |

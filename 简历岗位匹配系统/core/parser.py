@@ -35,6 +35,7 @@ core/parser.py —— 简历文本解析模块（M1）
 import re
 import io
 import os
+import uuid
 
 from werkzeug.utils import secure_filename
 
@@ -44,7 +45,7 @@ from werkzeug.utils import secure_filename
 ALLOWED_EXT = {'.pdf', '.docx', '.txt'}
 
 
-def safe_upload_name(original_name, default_stem='resume'):
+def safe_upload_name(original_name, default_stem='resume', unique=False):
     """
     把用户上传的原始文件名转成「可安全落盘」的文件名，同时**保留扩展名**。
 
@@ -64,6 +65,18 @@ def safe_upload_name(original_name, default_stem='resume'):
       - 扩展名：只允许白名单内的三种，其余一律拒绝
       - 主体被清洗空了（纯中文名）→ 用 default_stem 兜底，保证还能落盘
 
+    【unique=True 为什么必要 —— 落盘同名互相覆盖】
+    secure_filename 只保留 ASCII 片段，所以不同简历会塌缩成同一个名字：
+        '高-周世杰-RPA电商目标岗位匹配.pdf' -> '--RPA.pdf'
+        '高-林思远-RPA电商目标岗位匹配.pdf' -> '--RPA.pdf'   ← 撞名
+        '低-郑凯-前端投数据分析广告.pdf'    -> 'resume.pdf'
+        '周世杰.pdf' / '简历.pdf'           -> 'resume.pdf'  ← 撞名
+    演示脚本往往是「先投 A 岗、再投 B 岗」连传两份，撞名就意味着
+    第二份覆盖第一份的落盘文件 —— 属于隐性覆盖，答辩现场是定时炸弹。
+    因此落盘名统一追加一个短唯一串（uuid4 前 8 位十六进制）。
+    唯一性逻辑放在这里而不是调用方，是为了**保持单一实现**
+    （两个上传入口共用同一份代码，避免改一处漏一处）。
+
     返回 (safe_name, ext)。ext 不在白名单时 ext 仍返回原值，
     由调用方决定如何报错。
     """
@@ -79,6 +92,9 @@ def safe_upload_name(original_name, default_stem='resume'):
     # secure_filename 会把 '_' 之类也清掉，空串说明主体全是非 ASCII 字符
     if not stem or stem.strip('._-') == '':
         stem = default_stem
+
+    if unique:
+        stem = f'{stem}-{uuid.uuid4().hex[:8]}'
 
     return f'{stem}{clean_ext}', clean_ext.lower()
 

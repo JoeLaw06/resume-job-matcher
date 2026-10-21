@@ -139,11 +139,13 @@ def upload():
     if file and file.filename:
         # ---------- 情况 1：上传了文件 ----------
         orig_name = file.filename
-        # safe_upload_name：防路径穿越 + 保留扩展名
+        # safe_upload_name：防路径穿越 + 保留扩展名 + 唯一后缀
         # 【为什么不能直接用 secure_filename(orig_name)】
         # 中文文件名会被它整段清掉（'周世杰.pdf' -> 'pdf'），扩展名就没了，
         # 落盘后解析器按扩展名分发认不出格式，直接报「不支持的文件格式」。
-        safe_name, ext = safe_upload_name(orig_name)
+        # unique=True：不同中文名简历会塌缩成同一落盘名（'--RPA.pdf' / 'resume.pdf'），
+        # 连传两份会互相覆盖。详见 core/parser.py 的说明。
+        safe_name, ext = safe_upload_name(orig_name, unique=True)
         if not safe_name:
             error = '文件名不合法，请重新命名后上传'
         else:

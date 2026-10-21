@@ -1,0 +1,57 @@
+/* ===============================================
+   job_detail.css —— job_detail.html 的页面专属样式
+   由原模板内联 <style> 块迁移而来（视觉零改动）
+   =============================================== */
+
+/* ---- 本页专用样式 ---- */
+        /* 分段标题的上边距：共享层只定义了 margin-bottom（两页的共同部分），
+           岗位详情页的「岗位职责/任职要求」标题前需要留白，在此局部覆盖。
+           简历页不需要这个上边距（.section-block 自带 margin-top）。 */
+        .section-name {
+            margin-top: 20px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .detail-item {
+            background: #ffffff;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 10px 12px;
+        }
+        .detail-label {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+        .detail-value.empty { color: #94a3b8; font-weight: 400; }
+
+        .jd-body {
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--color-text);
+            white-space: pre-wrap;      /* 保留 JD 原文换行 */
+            word-break: break-word;
+            background: #fbfcfe;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-top: 10px;
+            max-height: 560px;
+            overflow-y: auto;
+        }
+        .source-note {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-top: 12px;
+            line-height: 1.8;
+        }

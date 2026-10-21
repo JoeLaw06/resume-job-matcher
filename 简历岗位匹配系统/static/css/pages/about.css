@@ -1,0 +1,43 @@
+/* ===============================================
+   about.css —— about.html 的页面专属样式
+   由原模板内联 <style> 块迁移而来（视觉零改动）
+   =============================================== */
+
+/* ---- 本页专用样式 ---- */
+        .about-section {
+            margin-top: 18px;
+        }
+        .about-section h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+        .about-section p,
+        .about-section li {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--color-text);
+        }
+        .about-section ul {
+            padding-left: 20px;
+        }
+        .about-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .about-table th,
+        .about-table td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid #eef1f5;
+            vertical-align: top;
+        }
+        .about-table th {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+        }

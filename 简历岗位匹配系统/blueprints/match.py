@@ -237,18 +237,24 @@ def run_match():
 
     file = request.files.get('resume_file')
     if file and file.filename:
-        # safe_upload_name：防路径穿越 + 保留扩展名
+        # safe_upload_name：防路径穿越 + 保留扩展名 + 唯一后缀
         # 【为什么不能直接用 secure_filename(file.filename)】
         # 中文文件名会被它整段清掉（'周世杰.pdf' -> 'pdf'），
         # 落盘后没有扩展名 → parser 按扩展名分发 → 报「不支持的文件格式」。
         # 纯中文名在答辩现场极常见，必须能正常上传。
-        safe_name, ext = safe_upload_name(file.filename)
+        # unique=True：不同中文名简历会塌缩成同一落盘名（'--RPA.pdf' / 'resume.pdf'），
+        # 连传两份会互相覆盖，必须加唯一后缀。详见 core/parser.py 的说明。
+        safe_name, ext = safe_upload_name(file.filename, unique=True)
         if ext not in ALLOWED_EXT:
             return _render_error(
                 f'不支持的文件格式「{ext or "未知"}」，仅支持 PDF / Word / TXT')
         save_path = os.path.join(config.UPLOAD_FOLDER, safe_name)
         file.save(save_path)
-        filename = safe_name
+        # 【展示名 vs 落盘名】filename 会入库并显示在报告页，
+        # 必须用**原始文件名**（保留中文，如「高-周世杰-RPA电商目标岗位匹配.pdf」），
+        # 而不是带 uuid 的落盘名 —— 落盘名是内部实现细节，不该出现在界面上。
+        # 与 blueprints/resume.py 的 display_name 口径保持一致。
+        filename = file.filename
         try:
             parsed = parse_resume(save_path)
             raw_text = parsed['raw_text']
@@ -258,6 +264,18 @@ def run_match():
             fields = parsed.get('fields') or {}
         except Exception as e:
             return _render_error(f'简历解析失败：{e}')
+        finally:
+            # 【必须删除临时文件】与 blueprints/resume.py 保持一致。
+            # 理由有二：
+            #   1. 隐私 —— 简历原件属个人隐私，答辩现场用的是真实简历，
+            #      解析完就删，不在磁盘上留副本；
+            #   2. 磁盘 —— 不删的话每次演示传一份就留一份，uploads/ 会越积越多。
+            # 只删自己刚落的这一个文件（safe_name 带唯一后缀，不会误删别人的）。
+            try:
+                if os.path.exists(save_path):
+                    os.remove(save_path)
+            except OSError:
+                pass
     else:
         if not raw_text:
             return _render_error('请上传简历文件或粘贴简历内容')
@@ -402,13 +420,17 @@ def run_match():
     conn.commit()
     conn.close()
 
-    # ---------- 6. 存 session，跳转报告页 ----------
+    # ---------- 6. 存 session，跳过报告页 ----------
     session['match_result'] = {
         'resume_id': resume_id,
         'filename': filename,
         'contact': contact,
         'education': education,
         'sections': sections,
+        # 实习明细：数据在 D-004 落库时就写全了，但此前只入库不展示。
+        # 报告页展示它是为了「可解释性」——让答辩时能说清
+        # 「实习 3 个月」这个数字是从哪几段经历、哪几个月算出来的。
+        'internship_detail': db_fields.get('internship_detail') or {},
         'results': [{
             'record_id': r['record_id'],
             'job': r['job'],

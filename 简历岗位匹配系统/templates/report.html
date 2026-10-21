@@ -5,66 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>匹配诊断报告 - 简历岗位匹配诊断系统</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        /* ---- 报告页专属样式 ---- */
-        .score-hero { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
-        @media (max-width: 800px) { .score-hero { grid-template-columns: 1fr; } }
-
-        .score-circle { width: 200px; height: 200px; border-radius: 50%; display: flex;
-            flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; }
-        .score-num { font-size: 52px; font-weight: 700; line-height: 1; }
-        .score-label { font-size: 13px; margin-top: 6px; }
-
-        /* CSS class 用单字（MatchLevel.value），展示文案用 display_name（D-027）
-           好处：改中文文案不会打乱样式绑定 */
-        .level-高 { background: #e3f5ea; color: #1e6b3d; }
-        .level-中 { background: #e6f0fa; color: #1f4e79; }
-        .level-低 { background: #fdf6e8; color: #8a5a08; }
-        .level-不匹配 { background: #fdecea; color: #922b21; }
-        /* 兼容历史落库数据（改枚举前存的中文全称） */
-        .level-高度匹配 { background: #e3f5ea; color: #1e6b3d; }
-        .level-中度匹配 { background: #e6f0fa; color: #1f4e79; }
-        .level-低度匹配 { background: #fdf6e8; color: #8a5a08; }
-
-        /* 双通道对比表 */
-        .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .cmp-table th, .cmp-table td { padding: 9px 12px; border-bottom: 1px solid #eef1f5; text-align: center; }
-        .cmp-table th { background: #f7f9fc; font-weight: 600; color: var(--color-text-muted); font-size: 12px; }
-        .cmp-table td:first-child, .cmp-table th:first-child { text-align: left; }
-        .cmp-table tr:last-child td { border-bottom: none; }
-        .dim-exclusive { background: #f6f2fd; }
-        .dim-exclusive td { font-size: 11px; color: #6b46c1; }
-
-        .bar-track { background: #eef1f5; height: 7px; border-radius: 4px; overflow: hidden; min-width: 70px; }
-        .bar-fill { height: 100%; border-radius: 4px; transition: width .6s ease; }
-
-        .llm-only { font-size: 11px; color: #6b46c1; background: #f6f2fd; padding: 1px 6px; border-radius: 8px; }
-
-        .info-box { background: #f8fafc; border-left: 3px solid var(--color-primary);
-            padding: 12px 16px; border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.8; }
-        .info-box.warn { border-left-color: var(--color-warning); background: #fdf9f0; }
-        .info-box.danger { border-left-color: var(--color-danger); background: #fdf5f4; }
-
-        .gap-item { padding: 9px 12px; background: #fdf5f4; border-radius: 6px; margin-bottom: 7px;
-            font-size: 13px; border-left: 3px solid var(--color-danger); }
-        .highlight-item { padding: 9px 12px; background: #f0f9f4; border-radius: 6px; margin-bottom: 7px;
-            font-size: 13px; border-left: 3px solid var(--color-success); }
-
-        .job-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-        .job-tab { padding: 7px 14px; border: 1px solid var(--color-border); border-radius: 6px;
-            font-size: 13px; cursor: pointer; background: #fff; transition: all .15s; }
-        .job-tab:hover { border-color: var(--color-primary); }
-        .job-tab.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
-        .job-panel { display: none; }
-        .job-panel.active { display: block; }
-
-        .detail-json { background: #1e2530; color: #c9d4e0; padding: 14px; border-radius: 6px;
-            font-family: Consolas, monospace; font-size: 11px; overflow-x: auto; max-height: 320px;
-            white-space: pre-wrap; word-break: break-all; line-height: 1.6; }
-
-        .timing { display: flex; gap: 20px; font-size: 12px; color: var(--color-text-muted); flex-wrap: wrap; }
-        .timing b { color: var(--color-text); }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/report.css') }}">
+    <!-- ECharts 离线引入（D-051：答辩现场不依赖 CDN，必须随包携带） -->
+    <script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
 </head>
 <body>
     <header class="header">
@@ -99,7 +43,76 @@
             </div>
         </div>
 
-        <!-- 岗位切换标签 -->
+        <!-- ========== 实习明细（可解释性）========== -->
+        <!-- 【为什么要展示这个】评分里的「实习月数」是一个硬门槛输入，
+             但只给一个数字，答辩时说不清它怎么来的。
+             这里把来源段落、起止月份、合并后的月份区间全部摊开，
+             体现「实习月数 = 月份区间并集」这个算法口径（D-029）。 -->
+        {% set intern = data.internship_detail or {} %}
+        {% if intern.get('has_internship') %}
+        <div class="card intern-card">
+            <div class="intern-head">
+                <h2 class="card-title" style="border:none; margin-bottom:0; padding-bottom:0;">
+                    实习经历明细
+                </h2>
+                <div class="intern-summary">
+                    <span class="intern-stat">
+                        累计 <b>{{ intern.get('total_months', 0) }}</b> 个月
+                    </span>
+                    <span class="intern-stat">
+                        最长单段 <b>{{ intern.get('longest_months', 0) }}</b> 个月
+                    </span>
+                    <span class="intern-source">识别来源：{{ intern.get('source', '—') }}</span>
+                </div>
+            </div>
+
+            <!-- 各段实习 -->
+            {% if intern.get('entries') %}
+            <table class="cmp-table" style="margin-top:12px;">
+                <thead>
+                <tr>
+                    <th>实习岗位</th>
+                    <th>起止时间</th>
+                    <th>时长</th>
+                    <th>来源段落</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for e in intern.get('entries', []) %}
+                <tr>
+                    <td>{{ e.get('title', '（未命名）') }}</td>
+                    <td>
+                        {% if e.get('start') and e.get('end') %}
+                        {{ e.start[0] }}.{{ '%02d' % e.start[1] }} —
+                        {{ e.end[0] }}.{{ '%02d' % e.end[1] }}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td><b>{{ e.get('months', 0) }}</b> 个月</td>
+                    <td style="color:var(--color-text-muted); font-size:12px;">{{ e.get('source', '—') }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            <!-- 合并后的月份区间：这是「累计月数」的真实依据 -->
+            {% if intern.get('merged_ranges') %}
+            <div class="info-box" style="margin-top:12px;">
+                <strong>月份区间并集</strong>（重叠月份只计一次，不重叠的累加）：<br>
+                {% for r in intern.get('merged_ranges') %}
+                <span class="tag tag-hit" style="margin-right:6px;">
+                    {{ r[0] }}.{{ '%02d' % r[1] }} — {{ r[2] }}.{{ '%02d' % r[3] }}
+                </span>
+                {% endfor %}
+                <br>
+                <span style="font-size:12px; color:var(--color-text-muted);">
+                    求和会高估双写、只取最大值会低估多段实习，因此按月份并集计算（D-029）
+                </span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
         {% if results|length > 1 %}
         <div class="job-tabs">
             {% for r in results %}
@@ -180,6 +193,44 @@
                             </tr>
                             </tbody>
                         </table>
+
+                        <!-- ========== 可视化：双通道雷达图 + 维度柱状图 ========== -->
+                        <!-- 【为什么放在表格之后】表格给精确数字，图给整体直觉。
+                             先数字后图形，读者心里已有基准，看图更容易理解差异。 -->
+                        <div class="viz-grid">
+                            <div class="viz-box">
+                                <div class="viz-title">双通道四维雷达图</div>
+                                <div class="viz-sub">各维度按「占该维度满分的比例」归一化，便于横向比较</div>
+                                <div id="radar-{{ loop.index0 }}" class="chart chart-radar"
+                                     data-chart="radar" data-source="radar-data-{{ loop.index0 }}"></div>
+                                <div class="viz-legend">
+                                    <span><i class="dot dot-rule"></i>规则算法</span>
+                                    <span><i class="dot dot-llm"></i>AI 语义评估</span>
+                                    <span><i class="dot dot-fused"></i>融合结果</span>
+                                </div>
+                            </div>
+                            <div class="viz-box">
+                                <div class="viz-title">维度得分对比</div>
+                                <div class="viz-sub">同一维度的三通道原始得分（满分不同，见表格标注）</div>
+                                <div id="bar-{{ loop.index0 }}" class="chart chart-bar"
+                                     data-chart="bar" data-source="bar-data-{{ loop.index0 }}"></div>
+                            </div>
+                        </div>
+
+                        <!-- ECharts 数据块：模板注入 JSON，JS 读取渲染
+                             （避免在 JS 里拼模板字符串，也避免 Jinja 渲染 JS 字面量） -->
+                        <script type="application/json" id="radar-data-{{ loop.index0 }}">{{ {
+                            'rule': r.fused.dimensions.rule,
+                            'llm': r.fused.dimensions.llm,
+                            'fused': r.fused.dimensions.final,
+                            'matched': r.fused.matched_skills,
+                            'missing': r.fused.missing_skills
+                        } | tojson }}</script>
+                        <script type="application/json" id="bar-data-{{ loop.index0 }}">{{ {
+                            'rule': r.fused.dimensions.rule,
+                            'llm': r.fused.dimensions.llm,
+                            'fused': r.fused.dimensions.final
+                        } | tojson }}</script>
 
                         <!-- 一致性说明 -->
                         <div class="info-box {{ 'warn' if r.fused.consistency != '一致' }}" style="margin-top:14px;">
@@ -320,17 +371,9 @@
         <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
     </footer>
 
-    <script>
-    function switchJob(idx) {
-        document.querySelectorAll('.job-panel').forEach(function (p) {
-            p.classList.remove('active');
-        });
-        document.querySelectorAll('.job-tab').forEach(function (t) {
-            t.classList.remove('active');
-        });
-        document.getElementById('job-' + idx).classList.add('active');
-        document.querySelector('.job-tab[data-idx="' + idx + '"]').classList.add('active');
-    }
-    </script>
+    <!-- 报告页交互（岗位切换 + 图表重绘） -->
+    <script src="{{ url_for('static', filename='js/report.js') }}"></script>
+    <!-- 数据可视化模块（依赖上面的 ECharts，离线运行） -->
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 </body>
 </html>

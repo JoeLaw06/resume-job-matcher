@@ -30,14 +30,32 @@ BASE = os.path.abspath(SPECPATH)
 # 这些是**只读**资源，运行时从 _internal 下读取
 datas = [
     ('templates', 'templates'),      # Jinja2 页面模板
-    ('static', 'static'),            # CSS
-    ('jobs', 'jobs'),                # 15 份真实岗位 JD
+    ('static', 'static'),            # CSS / JS / 离线 ECharts
+    ('jobs', 'jobs'),                # 15 份真实岗位 JD（D-051：演示只用预置 txt）
     ('resumes', 'resumes'),          # 29 份演示简历
     ('demo_data', 'demo_data'),      # 初始快照与技能词典
     ('data', 'data'),                # 种子数据库（首次运行复制到可写位置）
-    ('tools', 'tools'),              # 验证脚本（答辩现场跑量化结果）
     ('config_local.py', '.'),        # API Key（用户要求打进包）
 ]
+
+# ---------- 随包携带的验证脚本 ----------
+# 【为什么只收这 4 个，而不是整个 tools/ 目录】
+# tools/ 里有两类东西：
+#   ① 验证脚本（validate_*.py）—— 答辩现场要能当场跑出量化数字，必须带；
+#   ② 数据生产工具（jd_image_to_txt.py / gen_*.py / fix_legacy_resumes.py 等）
+#      —— 属于「项目外的数据准备环节」。
+# 依据 D-051：系统**不需要具备 JD 图片识别能力**，演示只用提前准备好的
+# txt + PDF。若把 jd_image_to_txt.py 打进包，交付物里就多了一个
+# 「现场上传 JD 图片」的误导性入口 —— 演示时误点反而是事故。
+# 排除它是「交付边界」问题，不只是体积问题。
+VALIDATE_SCRIPTS = [
+    'tools/validate_m1.py',
+    'tools/validate_extractor.py',
+    'tools/validate_scoring.py',
+    'tools/validate_m3.py',
+]
+datas += [(f, os.path.join('tools', os.path.basename(f)))
+          for f in VALIDATE_SCRIPTS]
 
 # ---------- 随包携带的第三方数据文件 ----------
 # jieba 的分词词典是**数据文件**（dict.txt / idf.txt），不是 .py，

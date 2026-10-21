@@ -1,0 +1,27 @@
+/* ===============================================
+   match.css —— match.html 的页面专属样式
+   由原模板内联 <style> 块迁移而来（视觉零改动）
+   =============================================== */
+
+/* ---- 匹配页专属样式 ---- */
+        .match-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .match-layout { grid-template-columns: 1fr; } }
+
+        .job-list { max-height: 480px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 6px; }
+        .job-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #f0f2f5; transition: background .15s; }
+        .job-item:last-child { border-bottom: none; }
+        .job-item:hover { background: #f7f9fc; }
+        .job-item input[type=checkbox] { margin-top: 4px; width: 15px; height: 15px; cursor: pointer; }
+        .job-info { flex: 1; }
+        .job-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+        .job-meta { font-size: 12px; color: var(--color-text-muted); }
+        .job-meta span { margin-right: 10px; }
+
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+        .filter-btn { padding: 4px 12px; border: 1px solid var(--color-border); border-radius: 14px; font-size: 12px; cursor: pointer; background: #fff; transition: all .15s; }
+        .filter-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+        .filter-btn.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 18px; }
+        .step-hint { font-size: 12px; color: var(--color-text-muted); margin-top: 8px; line-height: 1.7; }
+        .selected-count { font-size: 13px; color: var(--color-primary); font-weight: 600; }
