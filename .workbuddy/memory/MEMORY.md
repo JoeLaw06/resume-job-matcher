@@ -53,13 +53,18 @@
 ## 验证基线（改动后必须回到这些数字）
 
 ```
-M1 验收            22/22
-M2 抽取            29/29 全维度 100%
-融合 Spearman      0.9153
-档位准确率          92.9%
+M1 验收            22/22   (tools/validate_m1.py)
+M3 验收            22/22   (tools/validate_m3.py)
+M2 抽取            29/29 全维度 100%  (tools/validate_extractor.py)
+validate_fixes     全通过
+评分三通道        规则 0.8451 / 46.4%   AI 0.9226 / 84.6%   融合 0.9101 / 85.7%
+档位阈值          66 / 42 / 22   融合权重 规则0.10 / AI0.90
 ```
 
 任何改动后跑这三个：`tools/validate_m1.py`、`tools/validate_extractor.py`、`tools/validate_scoring.py`。
+
+> **旧数字 0.9153 / 92.9% 已作废**（D-052）——那是 v1.0「模型照抄题目」缺陷下的数字，
+> 校验层会把 total 强行重算成四维之和，分数是假分。当前口径以 DECISIONS.md D-052 为唯一权威。
 
 ## 记忆分层
 
