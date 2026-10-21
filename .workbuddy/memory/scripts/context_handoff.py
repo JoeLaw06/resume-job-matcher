@@ -227,17 +227,45 @@ def cmd_init(args):
 
 
 def parse_sections(text: str) -> dict:
-    """按 '## ' 标题切分 STATE.md。"""
+    """按 '## ' 标题切分 STATE.md。
+
+    同名小节会被**合并**（内容按出现顺序拼接），而不是只保留最后一个。
+    原因：AI 刷新 STATE 时常写成「在末尾追加新小节」而非「覆盖对应小节」，
+    导致同名小节堆叠（如多个 '## 进行中'）。旧实现只保留最后一个，
+    前面的段落被静默吞掉 —— 表现为交接摘要丢失内容且完全无报错。
+    合并后即使小节重复也不会丢信息，重复情况由 verify 单独报黄标。
+    """
     out, cur, buf = {}, "_preamble", []
+
+    def flush(key, lines):
+        body = "\n".join(lines).strip()
+        if not body:
+            return
+        if key in out:
+            out[key] = out[key] + "\n\n" + body
+        else:
+            out[key] = body
+
     for line in text.splitlines():
         m = re.match(r"^##\s+(.+?)\s*$", line)
         if m:
-            out[cur] = "\n".join(buf).strip()
+            flush(cur, buf)
             cur, buf = m.group(1).strip(), []
         else:
             buf.append(line)
-    out[cur] = "\n".join(buf).strip()
+    flush(cur, buf)
     return out
+
+
+def duplicate_sections(text: str) -> dict:
+    """统计 STATE.md 中重复出现的小节标题，返回 {标题: 次数}。"""
+    counts = {}
+    for line in text.splitlines():
+        m = re.match(r"^##\s+(.+?)\s*$", line)
+        if m:
+            k = m.group(1).strip()
+            counts[k] = counts.get(k, 0) + 1
+    return {k: v for k, v in counts.items() if v > 1}
 
 
 def count_decisions(text: str) -> int:
@@ -580,30 +608,6 @@ def cmd_handoff(args):
             tok = estimate_tokens(out)
 
     if tok > budget:
-        # 兜底：「已定选型」只留奠基 1 条 + 最新 3 条。
-        # 「奠基」= 决策号最小的行（架构/红线那一档），
-        # 「最新」= 决策号最大的行（当前生效口径），
-        # 中间演进项全部折进账本。这一档仍不够，说明不可裁剪段本身已占满预算，
-        # 应在 STATE.md 源头精简，而不是继续放宽预算（D-048）。
-        lines = selection_full.splitlines()
-        if len(lines) > 4:
-            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
-            KEY = re.compile(r"D-0(\d\d)")
-            scored = []
-            for i, l in enumerate(data):
-                km = KEY.search(l)
-                scored.append((int(km.group(1)) if km else 999, i, l))
-            scored.sort(key=lambda x: (x[0], x[1]))
-            keep_idx = set(range(min(1, len(scored))))
-            keep_idx |= set(range(max(0, len(scored) - 3), len(scored)))
-            keep = [data[i] for i in sorted(keep_idx)]
-            selection = head + "\n" + sep + "\n" + "\n".join(keep) + \
-                "\n| … | （其余选型见 STATE.md / DECISIONS.md） | | |"
-            trimmed.append("已定选型(奠基1+最新3)")
-            out = build()
-            tok = estimate_tokens(out)
-
-    if tok > budget:
         keep = [l for l in notdo_full.splitlines() if l.strip()][-4:]
         if keep:
             notdo = "\n".join(keep) + \
@@ -851,6 +855,20 @@ def cmd_verify(args):
         missing_recent = [d for d, _ in entries[-3:] if d not in state]
         for d in missing_recent:
             problems.append(f"[红] 最近决策 {d} 未同步到 STATE.md")
+        # 8d. STATE 是否引用了账本里不存在的决策号（决策已定但没落账）
+        valid_ids = {d for d, _ in entries}
+        cited = set(re.findall(r"D-(\d{3})", state))
+        ghost = sorted("D-" + c for c in cited if "D-" + c not in valid_ids)
+        for g in ghost:
+            problems.append(
+                f"[红] STATE.md 引用了 {g}，但账本里没有这条决策 —— "
+                "该决策尚未落盘，接手者会查不到")
+    # 9. STATE 小节重复（同名小节堆叠）
+    dups = duplicate_sections(state)
+    for k, v in dups.items():
+        problems.append(
+            f"[黄] STATE.md 小节「{k}」重复出现 {v} 次 —— "
+            "刷新时应覆盖对应小节而不是追加同名小节")
 
     print("=" * 60)
     print(" 压缩后校验（verify）")
