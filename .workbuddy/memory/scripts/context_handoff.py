@@ -580,6 +580,30 @@ def cmd_handoff(args):
             tok = estimate_tokens(out)
 
     if tok > budget:
+        # 兜底：「已定选型」只留奠基 1 条 + 最新 3 条。
+        # 「奠基」= 决策号最小的行（架构/红线那一档），
+        # 「最新」= 决策号最大的行（当前生效口径），
+        # 中间演进项全部折进账本。这一档仍不够，说明不可裁剪段本身已占满预算，
+        # 应在 STATE.md 源头精简，而不是继续放宽预算（D-048）。
+        lines = selection_full.splitlines()
+        if len(lines) > 4:
+            head, sep, data = lines[0], lines[1], [l for l in lines[2:] if l.strip()]
+            KEY = re.compile(r"D-0(\d\d)")
+            scored = []
+            for i, l in enumerate(data):
+                km = KEY.search(l)
+                scored.append((int(km.group(1)) if km else 999, i, l))
+            scored.sort(key=lambda x: (x[0], x[1]))
+            keep_idx = set(range(min(1, len(scored))))
+            keep_idx |= set(range(max(0, len(scored) - 3), len(scored)))
+            keep = [data[i] for i in sorted(keep_idx)]
+            selection = head + "\n" + sep + "\n" + "\n".join(keep) + \
+                "\n| … | （其余选型见 STATE.md / DECISIONS.md） | | |"
+            trimmed.append("已定选型(奠基1+最新3)")
+            out = build()
+            tok = estimate_tokens(out)
+
+    if tok > budget:
         keep = [l for l in notdo_full.splitlines() if l.strip()][-4:]
         if keep:
             notdo = "\n".join(keep) + \
