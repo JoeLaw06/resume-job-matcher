@@ -49,6 +49,7 @@ PAGES = [
     ('/job/1',          'job-detail',  '岗位详情'),
     ('/about',          'about',       '关于'),
     ('/dev/components', 'components',  '组件样张'),
+    ('/waiting',        'waiting',     '等待页'),
 ]
 
 

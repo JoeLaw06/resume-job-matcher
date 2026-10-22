@@ -9,18 +9,19 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/jobs.css') }}">
 {% from 'nav.html' import nav_bar %}
 </head>
-<body class="mac-theme">
+<body class="sd-theme">
     <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
-    {{ title_bar('岗位库') }}
+    {{ title_bar('简历岗位匹配诊断系统') }}
 
 
     <!-- 全局导航栏 -->
     {{ nav_bar('jobs') }}
 
-    <div class="mac-page">
+    <div class="sd-page">
+    <div class="sd-topbar">
+        <h1>岗位库 <span>· 真实招聘岗位，可按类别与关键词检索</span></h1>
+    </div>
     <main class="container">
-            <h1 class="page-title">岗位库</h1>
-            <p class="page-subtitle">真实招聘岗位，可按类别与关键词检索</p>
         <section class="card">
             <h2 class="card-title">筛选条件</h2>
             <form method="get" action="{{ url_for('job_bp.job_list') }}" class="filter-form">
@@ -112,9 +113,7 @@
         </div>
     </main>
 
-    <footer class="footer">
-        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
-    </footer>
+    <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 </body>
 </html>

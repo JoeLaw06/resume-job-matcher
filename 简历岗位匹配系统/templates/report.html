@@ -9,142 +9,230 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/report.css') }}">
     <!-- ECharts 离线引入（D-051：答辩现场不依赖 CDN，必须随包携带） -->
     <script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
-{% from 'nav.html' import nav_bar %}
 </head>
-<body class="mac-theme">
-    <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
-    {{ title_bar('匹配诊断报告') }}
+<body class="sd-theme">
+    <!-- 窗口标题栏（38px + 居中 url-pill） -->
+    {{ title_bar('简历岗位匹配诊断系统') }}
 
+    <div class="sd-page sd-page--wide">
+        <!-- 全局导航（顶部胶囊 chip） -->
+        {{ nav_bar('match') }}
 
-    <!-- 全局导航栏 -->
-    {{ nav_bar('match') }}
-
-    <div class="mac-page">
-    <main class="container">
-            <h1 class="page-title">匹配诊断报告</h1>
-            <p class="page-subtitle">双通道评分结果与可解释性分析</p>
         {% if not data %}
-        <div class="card">
-            <div class="alert alert-warning">{{ message or '暂无匹配结果' }}</div>
-            <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">去执行匹配</a>
-        </div>
+        <main class="sd-wrap" style="padding:40px 34px;">
+            <div class="card">
+                <div class="alert alert-warning">{{ message or '暂无匹配结果' }}</div>
+                <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">去执行匹配</a>
+            </div>
+        </main>
         {% else %}
 
-        <!-- 简历信息条 -->
-        <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-                <div>
-                    <strong>简历文件</strong>：{{ data.filename }}
-                    {% if data.contact.name %}　·　<strong>姓名</strong>：{{ data.contact.name }}{% endif %}
-                    {% if data.education.education %}　·　<strong>学历</strong>：{{ data.education.education }}{% endif %}
-                    {% if data.education.major %}　·　<strong>专业</strong>：{{ data.education.major }}{% endif %}
-                </div>
-                <div class="timing">
-                    <span>算法通道 <b>{{ data.timing.rule_ms }} ms</b></span>
-                    <span>AI 通道 <b>{{ data.timing.llm_ms }} ms</b></span>
-                    <span>总耗时 <b>{{ data.timing.total_ms }} ms</b></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== 实习明细（可解释性）========== -->
-        <!-- 【为什么要展示这个】评分里的「实习月数」是一个硬门槛输入，
-             但只给一个数字，答辩时说不清它怎么来的。
-             这里把来源段落、起止月份、合并后的月份区间全部摊开，
-             体现「实习月数 = 月份区间并集」这个算法口径（D-029）。 -->
-        {% set intern = data.internship_detail or {} %}
-        {% if intern.get('has_internship') %}
-        <div class="card intern-card">
-            <div class="intern-head">
-                <h2 class="card-title" style="border:none; margin-bottom:0; padding-bottom:0;">
-                    实习经历明细
-                </h2>
-                <div class="intern-summary">
-                    <span class="intern-stat">
-                        累计 <b>{{ intern.get('total_months', 0) }}</b> 个月
-                    </span>
-                    <span class="intern-stat">
-                        最长单段 <b>{{ intern.get('longest_months', 0) }}</b> 个月
-                    </span>
-                    <span class="intern-source">识别来源：{{ intern.get('source', '—') }}</span>
-                </div>
-            </div>
-
-            <!-- 各段实习 -->
-            {% if intern.get('entries') %}
-            <table class="cmp-table" style="margin-top:12px;">
-                <thead>
-                <tr>
-                    <th>实习岗位</th>
-                    <th>起止时间</th>
-                    <th>时长</th>
-                    <th>来源段落</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for e in intern.get('entries', []) %}
-                <tr>
-                    <td>{{ e.get('title', '（未命名）') }}</td>
-                    <td>
-                        {% if e.get('start') and e.get('end') %}
-                        {{ e.start[0] }}.{{ '%02d' % e.start[1] }} —
-                        {{ e.end[0] }}.{{ '%02d' % e.end[1] }}
-                        {% else %}—{% endif %}
-                    </td>
-                    <td><b>{{ e.get('months', 0) }}</b> 个月</td>
-                    <td style="color:var(--color-text-muted); font-size:12px;">{{ e.get('source', '—') }}</td>
-                </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-            {% endif %}
-
-            <!-- 合并后的月份区间：这是「累计月数」的真实依据 -->
-            {% if intern.get('merged_ranges') %}
-            <div class="info-box" style="margin-top:12px;">
-                <strong>月份区间并集</strong>（重叠月份只计一次，不重叠的累加）：<br>
-                {% for r in intern.get('merged_ranges') %}
-                <span class="tag tag-hit" style="margin-right:6px;">
-                    {{ r[0] }}.{{ '%02d' % r[1] }} — {{ r[2] }}.{{ '%02d' % r[3] }}
+        <!-- ========== 顶栏：标题 + 简历信息 + 岗位切换 chip ==========
+             照抄效果图 a-report.html 的 .topbar 结构 -->
+        <div class="sd-topbar">
+            <h1>匹配诊断报告 <span>· 双通道评分与可解释分析</span></h1>
+            <p class="sub">
+                {{ data.filename }}
+                {% if data.contact.name %} ｜ {{ data.contact.name }}{% endif %}
+                {% if data.education.education %} ｜ {{ data.education.education }}{% endif %}
+                {% if data.education.major %} ｜ {{ data.education.major }}{% endif %}
+                <span class="timing">
+                    算法通道 <b>{{ data.timing.rule_ms }} ms</b>
+                    ｜ AI 通道 <b>{{ data.timing.llm_ms }} ms</b>
+                    ｜ 总耗时 <b>{{ data.timing.total_ms }} ms</b>
                 </span>
+            </p>
+            {% if results|length > 1 %}
+            <div class="sd-pillrow">
+                {% for r in results %}
+                <div class="sd-chip {{ 'on' if loop.first }} job-tab" data-idx="{{ loop.index0 }}"
+                     onclick="switchJob({{ loop.index0 }})">
+                    <b>{{ r.job.name[:14] }}</b> · {{ r.fused.final_score }} 分
+                </div>
                 {% endfor %}
             </div>
             {% endif %}
         </div>
-        {% endif %}
-
-        {% if results|length > 1 %}
-        <div class="job-tabs">
-            {% for r in results %}
-            <div class="job-tab {% if loop.first %}active{% endif %}" data-idx="{{ loop.index0 }}"
-                 onclick="switchJob({{ loop.index0 }})">
-                {{ r.job.name[:14] }}　<b>{{ r.fused.final_score }}</b>
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
 
         {% for r in results %}
         <div class="job-panel {% if loop.first %}active{% endif %}" id="job-{{ loop.index0 }}">
 
-            <!-- 得分总览 -->
-            <div class="card">
-                <div class="score-hero">
-                    <div class="score-circle level-{{ r.fused.level }}">
-                        <div class="score-num">{{ r.fused.final_score }}</div>
-                        <div class="score-label">综合匹配度 · {{ r.fused.level_display }}</div>
-                    </div>
-                    <div>
-                        <h2 class="card-title" style="border:none; margin-bottom:8px; padding-bottom:0;">
-                            {{ r.job.name }}
-                        </h2>
-                        <p class="card-desc" style="margin-bottom:14px;">
-                            {% if r.job.city %}📍 {{ r.job.city }}　{% endif %}
-                            {% if r.job.salary_min %}💰 {{ r.job.salary_min }}-{{ r.job.salary_max }}K　{% endif %}
-                            🎓 要求 {{ r.job.education }}　💼 {{ r.job.experience }}
-                        </p>
+            <!-- ========== 主体：左结论栏 + 右内容 ==========
+                 照抄效果图 a-report.html 的 .body 栅格：
+                 grid-template-columns: 290px 1fr -->
+            <div class="sd-report-body">
 
-                        <!-- 双通道对比 -->
+                <!-- ---------- 左：结论面板 ---------- -->
+                <aside class="sd-side">
+
+                    <!-- 岗位信息 -->
+                    <div>
+                        <div class="sd-section-h">目标岗位</div>
+                        <div style="font-size:15px;font-weight:700;color:var(--sd-ink);
+                                    line-height:1.4;margin-bottom:6px;">{{ r.job.name }}</div>
+                        <div class="sd-job-meta">
+                            {% if r.job.city %}<span>📍 {{ r.job.city }}</span>{% endif %}
+                            {% if r.job.salary_min %}<span>💰 {{ r.job.salary_min }}-{{ r.job.salary_max }}K</span>{% endif %}
+                            <span>🎓 {{ r.job.education }}</span>
+                            <span>💼 {{ r.job.experience }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 环形总分 -->
+                    <div class="sd-score">
+                        <div class="sd-ring">
+                            {% set ring_c = 2 * 3.14159 * 72 %}
+                            {% set ring_off = ring_c * (1 - r.fused.final_score / 100) %}
+                            <svg width="168" height="168" viewBox="0 0 168 168">
+                                <circle cx="84" cy="84" r="72" fill="none"
+                                        stroke="#eceef2" stroke-width="13"/>
+                                <circle cx="84" cy="84" r="72" fill="none"
+                                        stroke="#2b7fff" stroke-width="13" stroke-linecap="round"
+                                        stroke-dasharray="{{ ring_c|round(1) }}"
+                                        stroke-dashoffset="{{ ring_off|round(1) }}"
+                                        style="filter:drop-shadow(0 0 6px rgba(43,127,255,.45))"/>
+                            </svg>
+                            <div class="val">
+                                <div class="num">{{ r.fused.final_score }}</div>
+                                <div class="lv">{{ r.fused.level_display }}</div>
+                            </div>
+                        </div>
+                        <p class="cap">综合匹配度 · 规则算法与 AI 语义融合后</p>
+                    </div>
+
+                    <!-- 双通道对比 -->
+                    <div>
+                        <div class="sd-section-h">双通道对比</div>
+                        <div class="sd-statline">
+                            <span>规则算法</span><b>{{ r.fused.rule_score }}</b>
+                        </div>
+                        <div class="sd-meter">
+                            <i style="width:{{ r.fused.rule_score }}%"></i>
+                        </div>
+                        <div class="sd-statline" style="margin-top:12px;">
+                            <span>AI 语义评估</span>
+                            <b>{{ r.fused.llm_score if r.fused.llm_score is not none else 'N/A' }}</b>
+                        </div>
+                        <div class="sd-meter">
+                            <i style="width:{{ r.fused.llm_score if r.fused.llm_score is not none else 0 }}%;background:#7c5cf0"></i>
+                        </div>
+                        <div class="sd-statline" style="margin-top:12px;">
+                            <span>融合结果</span><b>{{ r.fused.final_score }}</b>
+                        </div>
+                        <div class="sd-meter">
+                            <i style="width:{{ r.fused.final_score }}%;background:#12a150"></i>
+                        </div>
+                    </div>
+
+                    <!-- 硬性条件 -->
+                    {% if r.rule.hard_details %}
+                    <div>
+                        <div class="sd-section-h">硬性条件</div>
+                        {% for name, ok, desc in r.rule.hard_details %}
+                        <div class="sd-statline">
+                            <span>{{ name }}</span>
+                            <b style="color:{{ '#12a150' if ok else '#e0483c' }}">{{ '达标' if ok else '不达标' }}</b>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- 双通道一致性 -->
+                    <div>
+                        <div class="sd-section-h">双通道一致性</div>
+                        <div class="sd-statline">
+                            <span>评分差</span><b>{{ r.fused.diff }} 分</b>
+                        </div>
+                        <div class="sd-statline">
+                            <span>判定</span>
+                            <b style="color:{{ '#12a150' if r.fused.consistency == '一致' else '#c93400' }}">
+                                {{ r.fused.consistency }}
+                            </b>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- ---------- 右：内容区 ---------- -->
+                <main class="sd-main">
+
+                    <!-- 命中 / 缺失 双列 -->
+                    <div class="sd-two">
+                        <div class="sd-box sd-box--ok">
+                            <h4>&#10003; 已命中技能 <span class="cnt">{{ r.fused.matched_skills|length }}</span></h4>
+                            <div class="sd-tags">
+                                {% if r.fused.matched_skills %}
+                                {% for s in r.fused.matched_skills %}
+                                <span class="tag tag-hit">{{ s }}</span>
+                                {% endfor %}
+                                {% else %}
+                                <p class="sd-empty">未命中岗位要求的任何技能</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="sd-box sd-box--miss">
+                            <h4>&#10007; 缺失技能 <span class="cnt">{{ r.fused.missing_skills|length }}</span></h4>
+                            <div class="sd-tags">
+                                {% if r.fused.missing_skills %}
+                                {% for s in r.fused.missing_skills %}
+                                <span class="tag tag-miss">{{ s }}</span>
+                                {% endfor %}
+                                {% else %}
+                                <p class="sd-empty">岗位要求技能已全部覆盖</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 差距项 · 逐条对照 -->
+                    {% if r.fused.gaps %}
+                    <div class="sd-gaplist">
+                        <div class="hd">差距项 · 逐条对照</div>
+                        {% for g in r.fused.gaps %}
+                        <div class="sd-gap">
+                            <span class="x">&#10007;</span>{{ g }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- 匹配亮点 -->
+                    {% if r.fused.highlights %}
+                    <div class="sd-gaplist" style="margin-top:20px;">
+                        <div class="hd">匹配亮点</div>
+                        {% for h in r.fused.highlights %}
+                        <div class="sd-gap sd-gap--ok">
+                            <span class="x">&#10003;</span>{{ h }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- ========== 可视化：雷达图 + 柱状图 ==========
+                         照抄效果图 a-report.html 的 .viz 双列结构 -->
+                    <div class="sd-viz">
+                        <div class="sd-vizbox">
+                            <h4>双通道四维雷达图</h4>
+                            <div class="s">各维度按「占该维度满分的比例」归一化，便于横向比较</div>
+                            <div id="radar-{{ loop.index0 }}" class="sd-chart chart chart-radar"
+                                 data-chart="radar" data-source="radar-data-{{ loop.index0 }}"></div>
+                            <div class="sd-legend">
+                                <span><i style="background:#2b7fff"></i>规则算法</span>
+                                <span><i style="background:#7c5cf0"></i>AI 语义评估</span>
+                                <span><i style="background:#12a150"></i>融合结果</span>
+                            </div>
+                        </div>
+                        <div class="sd-vizbox">
+                            <h4>维度得分对比</h4>
+                            <div class="s">同一维度的三通道原始得分（满分不同，见下表标注）</div>
+                            <div id="bar-{{ loop.index0 }}" class="sd-chart chart chart-bar"
+                                 data-chart="bar" data-source="bar-data-{{ loop.index0 }}"></div>
+                        </div>
+                    </div>
+
+                    <!-- ========== 四维评分明细表 ========== -->
+                    <div class="card" style="margin-top:20px;">
+                        <h2 class="card-title">四维评分明细</h2>
+                        <p class="card-desc">规则算法与 AI 语义通道在四个维度上的逐项得分。</p>
                         <table class="cmp-table">
                             <thead>
                             <tr>
@@ -172,269 +260,236 @@
                                     <span style="color:#b8c0cc;">不适用</span>
                                     {% else %}
                                     {{ r.fused.dimensions.rule[key] }} / {{ mx }}
-                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.rule[key] / mx * 100)|round(0) }}%; background:#2c5aa0;"></div></div>
+                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.rule[key] / mx * 100)|round(0) }}%; background:#2b7fff;"></div></div>
                                     {% endif %}
                                 </td>
                                 <td>
                                     {{ r.fused.dimensions.llm.get(key, 0) }} / {{ mx }}
-                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.llm.get(key, 0) / mx * 100)|round(0) }}%; background:#6b46c1;"></div></div>
+                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.llm.get(key, 0) / mx * 100)|round(0) }}%; background:#7c5cf0;"></div></div>
                                 </td>
                                 <td>
                                     <b>{{ r.fused.dimensions.final[key] }}</b> / {{ mx }}
-                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.final[key] / mx * 100)|round(0) }}%; background:#2e9e5b;"></div></div>
+                                    <div class="bar-track"><div class="bar-fill" style="width:{{ (r.fused.dimensions.final[key] / mx * 100)|round(0) }}%; background:#12a150;"></div></div>
                                 </td>
                             </tr>
                             {% endfor %}
-                            <tr style="background:#f7f9fc; font-weight:700;">
+                            <tr style="background:#f7f7f9; font-weight:700;">
                                 <td>总分</td>
                                 <td>{{ r.fused.rule_score }}</td>
                                 <td>{{ r.fused.llm_score if r.fused.llm_score is not none else 'N/A' }}</td>
-                                <td style="color:var(--color-primary); font-size:16px;">{{ r.fused.final_score }}</td>
+                                <td style="color:#2b7fff; font-size:16px;">{{ r.fused.final_score }}</td>
                             </tr>
                             </tbody>
                         </table>
+                    </div>
 
-                        <!-- ========== 可视化：双通道雷达图 + 维度柱状图 ========== -->
-                        <!-- 【为什么放在表格之后】表格给精确数字，图给整体直觉。
-                             先数字后图形，读者心里已有基准，看图更容易理解差异。 -->
-                        <div class="viz-grid">
-                            <div class="viz-box">
-                                <div class="viz-title">双通道四维雷达图</div>
-                                <div class="viz-sub">各维度按「占该维度满分的比例」归一化，便于横向比较</div>
-                                <div id="radar-{{ loop.index0 }}" class="chart chart-radar"
-                                     data-chart="radar" data-source="radar-data-{{ loop.index0 }}"></div>
-                                <div class="viz-legend">
-                                    <span><i class="dot dot-rule"></i>规则算法</span>
-                                    <span><i class="dot dot-llm"></i>AI 语义评估</span>
-                                    <span><i class="dot dot-fused"></i>融合结果</span>
-                                </div>
-                            </div>
-                            <div class="viz-box">
-                                <div class="viz-title">维度得分对比</div>
-                                <div class="viz-sub">同一维度的三通道原始得分（满分不同，见表格标注）</div>
-                                <div id="bar-{{ loop.index0 }}" class="chart chart-bar"
-                                     data-chart="bar" data-source="bar-data-{{ loop.index0 }}"></div>
+                    <!-- 一致性说明 -->
+                    <div class="info-box {{ 'warn' if r.fused.consistency != '一致' }}" style="margin-top:20px;">
+                        <strong>双通道一致性：{{ r.fused.consistency }}</strong>（分差 {{ r.fused.diff }} 分）<br>
+                        {{ r.fused.note }}
+                        {% for n in r.fused.notes %}
+                        <br>· {{ n }}
+                        {% endfor %}
+                    </div>
+
+                    {% if not r.fused.llm_available %}
+                    <div class="info-box danger" style="margin-top:12px;">
+                        <strong>AI 语义评分不可用</strong>：{{ r.llm.get('error', '未知原因') }}<br>
+                        系统已自动降级为纯算法评分，演示功能不受影响。
+                    </div>
+                    {% endif %}
+
+                    <!-- ========== 改进建议 ========== -->
+                    {% if r.fused.advice %}
+                    <div class="card" style="margin-top:20px;">
+                        <h2 class="card-title">改进建议</h2>
+                        <div class="info-box" style="margin-top:0;">{{ r.fused.advice }}</div>
+                    </div>
+                    {% endif %}
+
+                    <!-- ========== 实习明细（可解释性）==========
+                         【为什么要展示这个】评分里的「实习月数」是一个硬门槛输入，
+                         但只给一个数字，答辩时说不清它怎么来的。
+                         这里把来源段落、起止月份、合并后的月份区间全部摊开，
+                         体现「实习月数 = 月份区间并集」这个算法口径（D-029）。 -->
+                    {% set intern = data.internship_detail or {} %}
+                    {% if intern.get('has_internship') %}
+                    <div class="card" style="margin-top:20px;">
+                        <div class="intern-head">
+                            <h2 class="card-title" style="border:none; margin-bottom:0; padding-bottom:0;">
+                                实习经历明细
+                            </h2>
+                            <div class="intern-summary">
+                                <span class="intern-stat">
+                                    累计 <b>{{ intern.get('total_months', 0) }}</b> 个月
+                                </span>
+                                <span class="intern-stat">
+                                    最长单段 <b>{{ intern.get('longest_months', 0) }}</b> 个月
+                                </span>
+                                <span class="intern-source">识别来源：{{ intern.get('source', '—') }}</span>
                             </div>
                         </div>
 
-                        <!-- ECharts 数据块：模板注入 JSON，JS 读取渲染
-                             （避免在 JS 里拼模板字符串，也避免 Jinja 渲染 JS 字面量） -->
-                        <script type="application/json" id="radar-data-{{ loop.index0 }}">{{ {
-                            'rule': r.fused.dimensions.rule,
-                            'llm': r.fused.dimensions.llm,
-                            'fused': r.fused.dimensions.final,
-                            'matched': r.fused.matched_skills,
-                            'missing': r.fused.missing_skills
-                        } | tojson }}</script>
-                        <script type="application/json" id="bar-data-{{ loop.index0 }}">{{ {
-                            'rule': r.fused.dimensions.rule,
-                            'llm': r.fused.dimensions.llm,
-                            'fused': r.fused.dimensions.final
-                        } | tojson }}</script>
+                        <!-- 各段实习 -->
+                        {% if intern.get('entries') %}
+                        <table class="cmp-table" style="margin-top:12px;">
+                            <thead>
+                            <tr>
+                                <th>实习岗位</th>
+                                <th>起止时间</th>
+                                <th>时长</th>
+                                <th>来源段落</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for e in intern.get('entries', []) %}
+                            <tr>
+                                <td>{{ e.get('title', '（未命名）') }}</td>
+                                <td>
+                                    {% if e.get('start') and e.get('end') %}
+                                    {{ e.start[0] }}.{{ '%02d' % e.start[1] }} —
+                                    {{ e.end[0] }}.{{ '%02d' % e.end[1] }}
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td><b>{{ e.get('months', 0) }}</b> 个月</td>
+                                <td style="color:var(--sd-muted); font-size:12px;">{{ e.get('source', '—') }}</td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        {% endif %}
 
-                        <!-- 一致性说明 -->
-                        <div class="info-box {{ 'warn' if r.fused.consistency != '一致' }}" style="margin-top:14px;">
-                            <strong>双通道一致性：{{ r.fused.consistency }}</strong>（分差 {{ r.fused.diff }} 分）<br>
-                            {{ r.fused.note }}
-                            {% for n in r.fused.notes %}
-                            <br>· {{ n }}
+                        <!-- 合并后的月份区间：这是「累计月数」的真实依据 -->
+                        {% if intern.get('merged_ranges') %}
+                        <div class="info-box" style="margin-top:12px;">
+                            <strong>月份区间并集</strong>（重叠月份只计一次，不重叠的累加）：<br>
+                            {% for r in intern.get('merged_ranges') %}
+                            <span class="tag tag-hit" style="margin-right:6px;">
+                                {{ r[0] }}.{{ '%02d' % r[1] }} — {{ r[2] }}.{{ '%02d' % r[3] }}
+                            </span>
                             {% endfor %}
                         </div>
-
-                        {% if not r.fused.llm_available %}
-                        <div class="info-box danger" style="margin-top:10px;">
-                            <strong>AI 语义评分不可用</strong>：{{ r.llm.get('error', '未知原因') }}<br>
-                            系统已自动降级为纯算法评分，演示功能不受影响。
-                        </div>
                         {% endif %}
                     </div>
-                </div>
-            </div>
-
-            <!-- 技能与诊断 -->
-            <div class="match-layout">
-                <section class="card">
-                    <h2 class="card-title">技能匹配明细</h2>
-
-                    <div style="margin-bottom:16px;">
-                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">
-                            ✓ 已命中技能（{{ r.fused.matched_skills|length }}）
-                        </div>
-                        {% if r.fused.matched_skills %}
-                        {% for s in r.fused.matched_skills %}
-                        <span class="tag tag-hit">{{ s }}</span>
-                        {% endfor %}
-                        {% else %}
-                        <p style="font-size:13px; color:var(--color-text-muted);">未命中岗位要求的任何技能</p>
-                        {% endif %}
-                    </div>
-
-                    <div>
-                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">
-                            ✗ 缺失技能（{{ r.fused.missing_skills|length }}）
-                        </div>
-                        {% if r.fused.missing_skills %}
-                        {% for s in r.fused.missing_skills %}
-                        <span class="tag tag-miss">{{ s }}</span>
-                        {% endfor %}
-                        {% else %}
-                        <p style="font-size:13px; color:var(--color-text-muted);">岗位要求技能已全部覆盖</p>
-                        {% endif %}
-                    </div>
-
-                    {% if r.rule.hard_details %}
-                    <div style="margin-top:20px;">
-                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">硬性条件检查</div>
-                        {% for name, ok, desc in r.rule.hard_details %}
-                        <div style="font-size:12px; margin-bottom:4px;">
-                            {{ '✓' if ok else '✗' }} <strong>{{ name }}</strong>：{{ desc }}
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </section>
-
-                <section class="card">
-                    <h2 class="card-title">AI 诊断</h2>
-
-                    {% if r.fused.highlights %}
-                    <div style="margin-bottom:14px;">
-                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✓ 匹配亮点</div>
-                        {% for h in r.fused.highlights %}
-                        <div class="highlight-item">{{ h }}</div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div style="margin-bottom:14px;">
-                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✓ 匹配亮点</div>
-                        <p style="font-size:13px; color:var(--color-text-muted); padding:8px 0;">
-                            AI 未给出额外亮点说明，请参考上方命中技能与硬性条件检查。
-                        </p>
-                    </div>
                     {% endif %}
 
-                    {% if r.fused.gaps %}
-                    <div style="margin-bottom:14px;">
-                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✗ 差距项</div>
-                        {% for g in r.fused.gaps %}
-                        <div class="gap-item">{{ g }}</div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div style="margin-bottom:14px;">
-                        <div style="font-size:13px; font-weight:600; margin-bottom:7px;">✗ 差距项</div>
-                        <p style="font-size:13px; color:var(--color-text-muted); padding:8px 0;">
-                            AI 未识别出明显差距项，岗位要求的技能已全部覆盖。
-                        </p>
-                    </div>
-                    {% endif %}
-
-                    {% if r.fused.advice %}
-                    <div class="info-box">
-                        <strong>改进建议</strong><br>{{ r.fused.advice }}
-                    </div>
-                    {% endif %}
-
-                    <!-- ========== 详细分析（可折叠，默认收起）========== -->
-                    <!-- 【为什么要折叠】
-                    逐条依据是「深挖内容」，而高亮/差距/建议是「结论」。
-                    答辩演示时先讲结论（一眼看懂），评委追问时再展开看依据 ——
-                    折叠起来既不显得冗长，又能证明「结论有据可查」。 -->
+                    <!-- ========== 详细分析（可折叠，默认收起）==========
+                         【为什么要折叠】
+                         逐条依据是「深挖内容」，而高亮/差距/建议是「结论」。
+                         答辩演示时先讲结论（一眼看懂），评委追问时再展开看依据 ——
+                         折叠起来既不显得冗长，又能证明「结论有据可查」。 -->
                     {% set md = r.fused.match_detail or {} %}
                     {% if r.fused.gaps or md %}
-                    <details class="detail-fold">
-                        <summary>
-                            <span class="detail-fold-title">详细分析</span>
-                            <span class="detail-fold-hint">
-                                {% if md %}逐维度判断依据{% endif %}
-                                {% if r.fused.gaps %} · {% endif %}
-                                {% if r.fused.gaps %}差距对照 {{ r.fused.gaps|length }} 条{% endif %}
-                            </span>
-                        </summary>
-                        <div class="detail-fold-body">
+                    <div class="card" style="margin-top:20px;">
+                        <details class="detail-fold">
+                            <summary>
+                                <span class="detail-fold-title">详细分析</span>
+                                <span class="detail-fold-hint">
+                                    {% if md %}逐维度判断依据{% endif %}
+                                    {% if r.fused.gaps %} · {% endif %}
+                                    {% if r.fused.gaps %}差距对照 {{ r.fused.gaps|length }} 条{% endif %}
+                                </span>
+                            </summary>
+                            <div class="detail-fold-body">
 
-                            <!-- 四维判断依据 -->
-                            {% if md %}
-                            <div class="detail-group">
-                                <div class="detail-group-title">四维评分依据</div>
-                                {% set dim_labels = {
-                                    'skill_score': ('技能匹配度', 40),
-                                    'experience_score': ('经历相关度', 25),
-                                    'education_score': ('学历门槛', 15),
-                                    'understanding_score': ('岗位理解', 20)
-                                } %}
-                                {% for key, label in dim_labels.items() %}
-                                {% if md.get(key) %}
-                                <div class="detail-row">
-                                    <div class="detail-row-label">
-                                        {{ label[0] }}
-                                        <span class="detail-row-score">
-                                            {{ r.fused.dimensions.llm.get(key, 0) }} / {{ label[1] }}
-                                        </span>
+                                <!-- 四维判断依据 -->
+                                {% if md %}
+                                <div class="detail-group">
+                                    <div class="detail-group-title">四维评分依据</div>
+                                    {% set dim_labels = {
+                                        'skill_score': ('技能匹配度', 40),
+                                        'experience_score': ('经历相关度', 25),
+                                        'education_score': ('学历门槛', 15),
+                                        'understanding_score': ('岗位理解', 20)
+                                    } %}
+                                    {% for key, label in dim_labels.items() %}
+                                    {% if md.get(key) %}
+                                    <div class="detail-row">
+                                        <div class="detail-row-label">
+                                            {{ label[0] }}
+                                            <span class="detail-row-score">
+                                                {{ r.fused.dimensions.llm.get(key, 0) }} / {{ label[1] }}
+                                            </span>
+                                        </div>
+                                        <div class="detail-row-text">{{ md.get(key) }}</div>
                                     </div>
-                                    <div class="detail-row-text">{{ md.get(key) }}</div>
-                                </div>
-                                {% endif %}
-                                {% endfor %}
-                            </div>
-                            {% endif %}
-
-                            <!-- 差距逐条对照 -->
-                            {% if r.fused.gaps %}
-                            <div class="detail-group">
-                                <div class="detail-group-title">差距逐条对照</div>
-                                {% for g in r.fused.gaps %}
-                                <div class="detail-gap">
-                                    <span class="detail-gap-mark">✗</span>
-                                    <span>{{ g }}</span>
-                                </div>
-                                {% endfor %}
-                            </div>
-                            {% endif %}
-
-                            <!-- 缺失技能 -->
-                            {% if r.fused.missing_skills %}
-                            <div class="detail-group">
-                                <div class="detail-group-title">
-                                    岗位要求但简历中未找到证据的技能（{{ r.fused.missing_skills|length }}）
-                                </div>
-                                <div class="detail-tags">
-                                    {% for s in r.fused.missing_skills %}
-                                    <span class="tag tag-miss">{{ s }}</span>
+                                    {% endif %}
                                     {% endfor %}
                                 </div>
+                                {% endif %}
+
+                                <!-- 差距逐条对照 -->
+                                {% if r.fused.gaps %}
+                                <div class="detail-group">
+                                    <div class="detail-group-title">差距逐条对照</div>
+                                    {% for g in r.fused.gaps %}
+                                    <div class="detail-gap">
+                                        <span class="detail-gap-mark">&#10007;</span>
+                                        <span>{{ g }}</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+
+                                <!-- 缺失技能 -->
+                                {% if r.fused.missing_skills %}
+                                <div class="detail-group">
+                                    <div class="detail-group-title">
+                                        岗位要求但简历中未找到证据的技能（{{ r.fused.missing_skills|length }}）
+                                    </div>
+                                    <div class="detail-tags">
+                                        {% for s in r.fused.missing_skills %}
+                                        <span class="tag tag-miss">{{ s }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
                             </div>
-                            {% endif %}
-                        </div>
-                    </details>
+                        </details>
+                    </div>
                     {% endif %}
-                </section>
+
+                    <!-- 可追溯性 -->
+                    <div class="card" style="margin-top:20px;">
+                        <h2 class="card-title">评分过程可追溯信息</h2>
+                        <p class="card-desc">
+                            保留 AI 通道的原始输出，评分结果可被复核与质疑——
+                            这是「AI 不是黑箱」的设计体现。Prompt 版本：{{ r.fused.prompt_version }}
+                        </p>
+                        <details>
+                            <summary style="cursor:pointer; font-size:13px; color:#2b7fff;">
+                                查看 AI 原始 JSON 输出
+                            </summary>
+                            <div class="detail-json" style="margin-top:10px;">{{ r.fused.raw or '（本次未产生 AI 输出）' }}</div>
+                        </details>
+                        {% if r.fused.warnings %}
+                        <div class="info-box warn" style="margin-top:12px;">
+                            <strong>评分过程自动修正 {{ r.fused.warnings|length }} 项</strong>：
+                            {% for w in r.fused.warnings %}{{ w }}{% if not loop.last %}；{% endif %}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </main>
             </div>
 
-            <!-- 可追溯性 -->
-            <section class="card">
-                <h2 class="card-title">评分过程可追溯信息</h2>
-                <p class="card-desc">
-                    保留 AI 通道的原始输出，评分结果可被复核与质疑——
-                    这是「AI 不是黑箱」的设计体现。Prompt 版本：{{ r.fused.prompt_version }}
-                </p>
-                <details>
-                    <summary style="cursor:pointer; font-size:13px; color:var(--color-primary);">
-                        查看 AI 原始 JSON 输出
-                    </summary>
-                    <div class="detail-json" style="margin-top:10px;">{{ r.fused.raw or '（本次未产生 AI 输出）' }}</div>
-                </details>
-                {% if r.fused.warnings %}
-                <div class="info-box warn" style="margin-top:12px;">
-                    <strong>评分过程自动修正 {{ r.fused.warnings|length }} 项</strong>：
-                    {% for w in r.fused.warnings %}{{ w }}{% if not loop.last %}；{% endif %}{% endfor %}
-                </div>
-                {% endif %}
-            </section>
+            <!-- ECharts 数据块：模板注入 JSON，JS 读取渲染
+                 （避免在 JS 里拼模板字符串，也避免 Jinja 渲染 JS 字面量） -->
+            <script type="application/json" id="radar-data-{{ loop.index0 }}">{{ {
+                'rule': r.fused.dimensions.rule,
+                'llm': r.fused.dimensions.llm,
+                'fused': r.fused.dimensions.final,
+                'matched': r.fused.matched_skills,
+                'missing': r.fused.missing_skills
+            } | tojson }}</script>
+            <script type="application/json" id="bar-data-{{ loop.index0 }}">{{ {
+                'rule': r.fused.dimensions.rule,
+                'llm': r.fused.dimensions.llm,
+                'fused': r.fused.dimensions.final
+            } | tojson }}</script>
         </div>
         {% endfor %}
 
-        <div class="btn-group">
+        <div class="btn-group" style="padding:0 34px 34px;">
             <!-- 带 report_token：换岗位再跑一次，沿用刚才那份简历
                  （异步改造后 token 从 URL 参数取，不再依赖 session） -->
             <a href="{{ url_for('match_bp.match_page', from_report=report_token) }}"
@@ -442,11 +497,8 @@
             <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
         </div>
         {% endif %}
-    </main>
 
-    <footer class="footer">
-        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
-    </footer>
+        <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 
     <!-- 报告页交互（岗位切换 + 图表重绘） -->

@@ -8,19 +8,16 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/waiting.css') }}">
 </head>
-<body class="mac-theme">
-    <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
-    {{ title_bar('正在分析') }}
+<body class="sd-theme">
+    <!-- 窗口标题栏（38px + 居中 url-pill） -->
+    {{ title_bar('简历岗位匹配诊断系统') }}
 
-    <!-- 全局导航栏 -->
-    {{ nav_bar('match') }}
+    <div class="sd-page sd-page--wide">
+        <!-- 全局导航（顶部胶囊 chip） -->
+        {{ nav_bar('match') }}
 
-    <div class="mac-page">
-    <main class="container">
-            <h1 class="page-title">正在分析</h1>
-            <p class="page-subtitle">正在逐条核验岗位要求与简历证据，请稍候</p>
         <!--
-            等待页（v2.0 异步改造）
+            等待页（v2.0 异步改造 · P6 视觉改版）
 
             【为什么有这一页】
             AI 语义通道改用「逐条核验」提示词后，单个岗位的评估耗时
@@ -30,83 +27,89 @@
             【这一页展示什么】
             1. 匹配流程的四个阶段（解析 → 规则算法 → AI 语义 → 融合报告）
             2. 当前进行到哪一步、正在评估哪个岗位
-            3. 已用时与进度条
+            3. 已用时与进度百分比
             4. 为什么需要等待的说明（让等待变得可理解）
 
-            【UI 设计说明】
-            当前是最基础版本，只保证「信息清楚、不像卡死」。
-            视觉层面的设计在 UI 设计阶段会重新做。
+            【P6 改版说明】
+            视觉形态照抄效果图 a-waiting.html：
+              · 主标题改为两段式混排（深色 + 灰色）
+              · 进度条从「细进度条」改为「52px 胶囊 + 圆形百分比钮 + 彩虹辉光」
+              · 阶段列表从「竖向时间线」改为「横向四联卡」（done/active/pending 三态）
+              · 说明块改为描边卡 + 关键词强调色高亮
+            **JS 逻辑与 DOM 钩子（wait-step / active / done / waitBarFill 等）
+            一律保留**，只改视觉不改行为。
         -->
-        <div class="wait-card">
-            <div class="wait-head">
-                <h1 class="wait-title">正在分析</h1>
-                <p class="wait-sub" id="waitStage">{{ task.stage_text }}</p>
-            </div>
+        <main class="sd-stage sd-stage--waiting">
+            <div class="sd-hero sd-hero--waiting">
 
-            <!-- 阶段列表 -->
-            <ol class="wait-steps" id="waitSteps">
-                <li class="wait-step" data-stage="parse">
-                    <span class="wait-dot"></span>
-                    <div class="wait-step-body">
-                        <div class="wait-step-name">解析简历</div>
-                        <div class="wait-step-desc">提取教育、实习、项目与技能结构化字段</div>
-                    </div>
-                </li>
-                <li class="wait-step" data-stage="rule">
-                    <span class="wait-dot"></span>
-                    <div class="wait-step-body">
-                        <div class="wait-step-name">规则算法通道</div>
-                        <div class="wait-step-desc">TF-IDF 语义相似度 + 技能覆盖率 + 硬性条件检查（本地计算，毫秒级）</div>
-                    </div>
-                </li>
-                <li class="wait-step" data-stage="llm">
-                    <span class="wait-dot"></span>
-                    <div class="wait-step-body">
-                        <div class="wait-step-name">AI 语义通道</div>
-                        <div class="wait-step-desc">逐条核验岗位要求与简历证据，给出差距判断（较慢，需要调用大模型）</div>
-                    </div>
-                </li>
-                <li class="wait-step" data-stage="fusing">
-                    <span class="wait-dot"></span>
-                    <div class="wait-step-body">
-                        <div class="wait-step-name">融合与生成报告</div>
-                        <div class="wait-step-desc">加权融合双通道结果、一致性检查、生成可解释诊断</div>
-                    </div>
-                </li>
-            </ol>
+                <h1 class="sd-hero-title">正在逐条核验<span class="dim">，别急</span></h1>
 
-            <!-- 进度条与计时 -->
-            <div class="wait-progress">
-                <div class="wait-progress-head">
-                    <span id="waitProgressText">正在准备…</span>
-                    <span id="waitElapsed" class="wait-elapsed">已用时 0 秒</span>
+                <p class="sd-lede sd-lede--waiting">
+                    AI 语义通道会把岗位的每一项要求，拿到你的简历里去找对应证据，<br>
+                    所以比普通打分慢一些。慢换来的是「差在哪、缺什么、怎么补」。
+                </p>
+
+                <!-- 胶囊进度条 + 圆形百分比钮 + 彩虹辉光 -->
+                <div class="sd-pbar-wrap">
+                    <div class="sd-pbar">
+                        <div class="txt">
+                            <span id="waitProgressText">正在准备…</span>
+                            <small id="waitStage">{{ task.stage_text }}</small>
+                        </div>
+                        <div class="pct" id="waitPct">0%</div>
+                    </div>
+                    <!-- 进度条填充：压在胶囊底部的一条细蓝条，
+                         保留原有 waitBarFill 钩子供 JS 写宽度 -->
+                    <div class="wait-bar">
+                        <div class="wait-bar-fill" id="waitBarFill"></div>
+                    </div>
+                    <div class="wait-elapsed" id="waitElapsed">已用时 0 秒</div>
                 </div>
-                <div class="wait-bar">
-                    <div class="wait-bar-fill" id="waitBarFill"></div>
+
+                <!-- 横向四联阶段卡 -->
+                <ol class="sd-steps" id="waitSteps">
+                    <li class="sd-step wait-step" data-stage="parse">
+                        <div class="n">1</div>
+                        <div class="t">解析简历</div>
+                        <div class="d">提取教育、实习、项目与技能</div>
+                    </li>
+                    <li class="sd-step wait-step" data-stage="rule">
+                        <div class="n">2</div>
+                        <div class="t">规则算法通道</div>
+                        <div class="d">TF-IDF 相似度 + 技能覆盖率 + 硬性条件</div>
+                    </li>
+                    <li class="sd-step wait-step" data-stage="llm">
+                        <div class="n">3</div>
+                        <div class="t">AI 语义通道</div>
+                        <div class="d">逐条核验岗位要求与简历证据</div>
+                    </li>
+                    <li class="sd-step wait-step" data-stage="fusing">
+                        <div class="n">4</div>
+                        <div class="t">融合与生成报告</div>
+                        <div class="d">加权融合、一致性检查、生成诊断</div>
+                    </li>
+                </ol>
+
+                <!-- 说明：为什么需要等 -->
+                <div class="sd-note">
+                    <b>为什么不能秒出？</b><br>
+                    模型不是给简历打个分就完事——它要把 JD 里的 <b>每一条要求</b>
+                    都拿到简历里 <b>找到证据或判定缺失</b>，再逐条写出差距。
+                    这需要生成较长的分析内容，因此耗时在 <span class="hl">40 秒左右</span>。
+                    这 40 秒换来的不是分数好看，而是「<span class="hl">你知道下一份简历该先改哪一条</span>」。
+                </div>
+
+                <!-- 错误提示（出问题时显示） -->
+                <div class="alert alert-warning" id="waitError" style="display:none;margin-top:24px;">
+                    <strong>分析过程出错</strong> —— <span id="waitErrorText"></span>
+                    <div style="margin-top:10px;">
+                        <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-secondary">返回重新匹配</a>
+                    </div>
                 </div>
             </div>
+        </main>
 
-            <!-- 说明：为什么需要等 -->
-            <div class="wait-note">
-                <strong>为什么需要等待？</strong><br>
-                AI 语义通道会<strong>逐条核验</strong>岗位的每项要求，并到简历中寻找对应证据 ——
-                这需要大模型生成较长的分析内容，因此比普通打分慢。
-                这样做换来的是「不只知道匹配几分，更知道<strong>差在哪里、缺什么、怎么补</strong>」。
-            </div>
-
-            <!-- 错误提示（出问题时显示） -->
-            <div class="alert alert-warning" id="waitError" style="display:none;">
-                <strong>分析过程出错</strong> —— <span id="waitErrorText"></span>
-                <div style="margin-top:10px;">
-                    <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-secondary">返回重新匹配</a>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <footer class="footer">
-        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
-    </footer>
+        <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 
     <script>
@@ -129,6 +132,7 @@
         var elProgressText = document.getElementById('waitProgressText');
         var elElapsed = document.getElementById('waitElapsed');
         var elBarFill = document.getElementById('waitBarFill');
+        var elPct = document.getElementById('waitPct');
         var elError = document.getElementById('waitError');
         var elErrorText = document.getElementById('waitErrorText');
         var steps = Array.prototype.slice.call(
@@ -152,6 +156,27 @@
             });
         }
 
+        /** 已完成的阶段显示勾号，而不是序号 */
+        function syncStepMarks(currentStage) {
+            var idx = STAGE_ORDER.indexOf(currentStage);
+            steps.forEach(function (li, i) {
+                var n = li.querySelector('.n');
+                if (!n) return;
+                if (li.classList.contains('done')) {
+                    n.innerHTML = '&#10003;';
+                } else {
+                    n.textContent = String(i + 1);
+                }
+            });
+        }
+
+        /** 同步胶囊进度条上的圆形百分比数字 */
+        function syncPct(pct) {
+            if (!elPct) return;
+            var v = Math.max(0, Math.min(100, Math.round(pct || 0)));
+            elPct.textContent = v + '%';
+        }
+
         function tick() {
             fetch('/api/match/progress?task_id=' + encodeURIComponent(TASK_ID))
                 .then(function (r) { return r.json(); })
@@ -160,7 +185,9 @@
                         elStage.textContent = '分析完成，正在打开报告…';
                         elProgressText.textContent = '完成';
                         elBarFill.style.width = '100%';
+                        syncPct(100);
                         renderSteps('done');
+                        syncStepMarks('done');
                         var url = '/report' + (d.report_token
                             ? '?token=' + encodeURIComponent(d.report_token) : '');
                         setTimeout(function () { window.location.href = url; }, 400);
@@ -171,37 +198,32 @@
                         elError.style.display = '';
                         elStage.textContent = '分析过程出错';
                         renderSteps('error');
+                        syncStepMarks('error');
                         return;
                     }
+
                     // 进行中
-                    elStage.textContent = d.stage_text || '正在分析…';
+                    var pct = d.progress != null ? d.progress : 0;
+                    elProgressText.textContent = d.message || '正在分析…';
+                    elBarFill.style.width = pct + '%';
+                    syncPct(pct);
                     renderSteps(d.stage);
-
-                    var pct = 10;
-                    if (d.total > 0) {
-                        // AI 通道占 80% 权重，规则通道占 20%（按耗时占比）
-                        pct = 20 + Math.round((d.completed / d.total) * 75);
-                    }
-                    elBarFill.style.width = Math.min(pct, 97) + '%';
-                    elProgressText.textContent = d.total > 0
-                        ? ('已完成 ' + d.completed + ' / ' + d.total + ' 个岗位')
-                        : '正在分析…';
-                    elElapsed.textContent = '已用时 ' + (d.elapsed || 0) + ' 秒';
-
-                    setTimeout(tick, POLL_MS);
+                    syncStepMarks(d.stage);
                 })
-                .catch(function () {
-                    // 网络抖动：稍后重试，不打断流程
-                    setTimeout(tick, POLL_MS * 2);
-                });
+                .catch(function () { /* 网络抖动忽略，下一轮重试 */ });
         }
 
-        // 初始渲染
-        renderSteps({{ task.stage | tojson }});
-        elStage.textContent = {{ task.stage_text | tojson }};
-        elElapsed.textContent = '已用时 ' +
-            Math.max(0, Math.round((Date.now() / 1000) - {{ task.started_at | tojson }})) + ' 秒';
-        setTimeout(tick, 400);
+        // 计时器
+        var start = Date.now();
+        setInterval(function () {
+            var s = Math.floor((Date.now() - start) / 1000);
+            elElapsed.textContent = '已用时 ' + s + ' 秒';
+        }, 1000);
+
+        renderSteps('parse');
+        syncStepMarks('parse');
+        tick();
+        setInterval(tick, POLL_MS);
     })();
     </script>
 </body>

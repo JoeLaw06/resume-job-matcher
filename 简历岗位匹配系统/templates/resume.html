@@ -9,18 +9,19 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/resume.css') }}">
 {% from 'nav.html' import nav_bar %}
 </head>
-<body class="mac-theme">
+<body class="sd-theme">
     <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
-    {{ title_bar('简历录入与文本解析') }}
+    {{ title_bar('简历岗位匹配诊断系统') }}
 
 
     <!-- 全局导航栏 -->
     {{ nav_bar('resume') }}
 
-    <div class="mac-page">
+    <div class="sd-page">
+    <div class="sd-topbar">
+        <h1>简历录入与文本解析 <span>· 上传或粘贴简历，查看解析与结构化抽取结果</span></h1>
+    </div>
     <main class="container">
-            <h1 class="page-title">简历录入与文本解析</h1>
-            <p class="page-subtitle">上传或粘贴简历，查看解析与结构化抽取结果</p>
         {% if error %}
         <div class="alert alert-warning">
             <strong>解析未完成</strong> —— {{ error }}
@@ -254,9 +255,7 @@
         </section>
         {% endif %}
 
-        <footer class="footer">
-            <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
-        </footer>
+        <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </main>
     </div>
 </body>

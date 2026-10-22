@@ -1,0 +1,165 @@
+/* ===============================================
+   sd/window.css —— 窗口壳与导航
+   ===============================================
+   【这个文件解决什么】
+   1. 窗口标题栏 —— 38px + 居中 url-pill（效果图三张图都有）
+   2. 顶部胶囊 chip 导航 —— 取代上一版的左侧边栏
+   3. 桌面模式适配 —— 页面顶到四条边
+
+   【为什么改标题栏形态】
+   效果图三张图的窗口条都是：38px 高的浅灰条，左侧三个交通灯，
+   正中一个 280×22 的灰底圆角矩形（像浏览器地址栏）显示应用名。
+   上一版是 52px + 纯文字居中 —— 观感不同。
+
+   【为什么不用左侧边栏】
+   效果图里没有侧边栏。上一版自己加了一个 —— 那是「我以为的 macOS」，
+   不是用户要的东西。改回顶部胶囊 chip 导航，与效果图的 report 页
+   岗位切换 chip 同一形态。
+   =============================================== */
+
+/* ===============================================
+   1. 窗口标题栏
+   =============================================== */
+.sd-titlebar {
+    height: var(--sd-winbar-h);
+    flex: 0 0 var(--sd-winbar-h);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    position: relative;
+    background: var(--sd-chrome);
+    border-bottom: 1px solid rgba(0, 0, 0, .04);
+    /* 拖动区域标记：pywebview 靠这个 class 识别可拖动元素 */
+    -webkit-app-region: drag;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 200;
+}
+
+.pywebview-drag-region {
+    -webkit-app-region: drag;
+}
+
+/* ---------- 交通灯 ---------- */
+.sd-lights {
+    display: flex;
+    gap: 8px;
+    -webkit-app-region: no-drag;
+}
+
+.sd-light {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    position: relative;
+    cursor: pointer;
+    transition: filter var(--sd-dur-fast) var(--sd-ease);
+}
+
+.sd-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .45), transparent 55%);
+    pointer-events: none;
+}
+
+.sd-light--r { background: #ff5f57; }
+.sd-light--y { background: #febc2e; }
+.sd-light--g { background: #28c840; }
+
+.sd-light:hover { filter: brightness(1.08); }
+.sd-light:active { filter: brightness(.94); }
+
+/* ---------- 居中 url-pill ---------- */
+.sd-url-pill {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--sd-urlpill-w);
+    height: var(--sd-urlpill-h);
+    border-radius: var(--sd-r-xs);
+    background: rgba(0, 0, 0, .055);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #5f5f6a;
+    letter-spacing: .02em;
+    -webkit-app-region: no-drag;
+}
+
+/* 浏览器模式下隐藏交通灯 —— 浏览器有自己的标题栏 */
+body:not(.desktop-mode) .sd-lights {
+    display: none;
+}
+
+/* ===============================================
+   2. 顶部胶囊 chip 导航
+   =============================================== */
+.sd-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 14px var(--sd-s-5) 0;
+    background: var(--sd-panel);
+    position: relative;
+    z-index: 100;
+}
+
+.sd-nav .sd-chip {
+    font-size: 12.5px;
+    padding: 6px 15px;
+}
+
+/* ===============================================
+   3. 页面容器
+   =============================================== */
+.sd-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--sd-panel);
+}
+
+/* 报告页 / 等待页这类宽版心 */
+.sd-page--wide {
+    max-width: var(--sd-report-max);
+    margin: 0 auto;
+    width: 100%;
+    box-shadow: var(--sd-shadow-window);
+    border-radius: 0;
+}
+
+/* 浏览器调试模式下给窗口外留一圈底色，模拟独立窗口 */
+body:not(.desktop-mode) {
+    padding: 26px;
+    background: var(--sd-canvas);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+body:not(.desktop-mode) .sd-page {
+    width: 100%;
+    max-width: var(--sd-report-max);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--sd-shadow-window);
+}
+
+/* 桌面模式：铺满，无圆角无外边距 */
+body.desktop-mode {
+    padding: 0;
+    background: var(--sd-canvas);
+}
+
+body.desktop-mode .sd-page {
+    border-radius: 0;
+    max-width: none;
+    box-shadow: none;
+}

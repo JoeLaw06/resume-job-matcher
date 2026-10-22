@@ -2,26 +2,108 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>组件样张 · macOS 风格 UI 规范</title>
+    <title>组件样张 · Radiant 风格 UI 规范</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/mac/sample.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sd/sample.css') }}">
 </head>
-<body class="mac-theme mac-sample">
+<body class="sd-theme sd-sample">
 <div class="sample-wrap">
 
     <h1 class="sample-h1">组件样张</h1>
-    <p class="sample-sub">macOS 风格 UI 规范 · 每类组件的完整状态</p>
+    <p class="sample-sub">Radiant 风格 UI 规范 · 每类组件的完整状态</p>
+
+    <!-- ========== 胶囊主动作 ========== -->
+    <section class="sample-section">
+        <h2 class="sample-section-title">胶囊主动作</h2>
+        <p class="sample-section-desc">白底 + 蓝色描边 + 焦点环 + 彩虹辉光</p>
+
+        <div class="sample-row" style="margin-bottom:16px;">
+            <div class="sd-cta-wrap" style="margin:0;">
+                <a class="sd-cta" href="#">
+                    <span>上传简历开始诊断</span>
+                    <span class="arrow">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>
+                        </svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+
+        <div class="sample-row" style="margin-bottom:16px;">
+            <span class="sample-label">彩虹辉光</span>
+            <div class="sd-pbar-wrap" style="margin:0;width:420px;">
+                <div class="sd-pbar">
+                    <div class="txt">
+                        正在评估 3 / 4 个岗位
+                        <small>当前：RPA 开发工程师 · AI 语义通道</small>
+                    </div>
+                    <div class="pct">72%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sample-row">
+            <span class="sample-label">旋转渐变</span>
+            <div class="sd-radiant" style="width:220px;height:52px;border-radius:999px;
+                 background:#fff;display:flex;align-items:center;justify-content:center;
+                 font-size:13px;font-weight:600;">
+                旋转锥形渐变边框
+            </div>
+        </div>
+
+        <p class="sample-note">
+            .sd-cta-wrap::after —— 彩虹渐变 + blur(9px) 贴在胶囊底缘<br>
+            .sd-pbar —— 52px 胶囊 + 圆形发光百分比钮<br>
+            .sd-radiant —— @property --rotation + conic-gradient 5s 线性旋转（老浏览器降级为静态渐变）
+        </p>
+    </section>
+
+    <!-- ========== 能力卡 ========== -->
+    <section class="sample-section">
+        <h2 class="sample-section-title">能力卡</h2>
+        <p class="sample-section-desc">灰底 + 1px 极细描边 + 46px 白底圆角方块图标 + 居中排版</p>
+
+        <div class="sd-cards" style="margin-top:0;max-width:800px;">
+            <div class="sd-card">
+                <div class="ico">&#128196;</div>
+                <h3>简历解析 <span>结构化字段</span></h3>
+                <p>PDF 自动解析<br>教育、实习、项目、技能</p>
+            </div>
+            <div class="sd-card">
+                <div class="ico">&#127919;</div>
+                <h3>岗位匹配 <span>双通道评分</span></h3>
+                <p>规则算法 + AI 语义<br>硬性条件逐条核对</p>
+            </div>
+            <div class="sd-card">
+                <div class="ico">&#128202;</div>
+                <h3>诊断报告 <span>差距与建议</span></h3>
+                <p>命中、缺失一目了然<br>给出可执行改进项</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 胶囊 chip ========== -->
+    <section class="sample-section">
+        <h2 class="sample-section-title">胶囊 chip</h2>
+        <p class="sample-section-desc">导航与岗位切换共用同一形态</p>
+        <div class="sample-row">
+            <div class="sd-chip on"><b>RPA 开发工程师</b> · 78 分</div>
+            <div class="sd-chip">数据分析师（仓储运营）· 61 分</div>
+            <div class="sd-chip">飞书 RPA 开发助理 · 55 分</div>
+            <div class="sd-chip">测试工程师（社交语聊）· 43 分</div>
+        </div>
+    </section>
 
     <!-- ========== 按钮 ========== -->
     <section class="sample-section">
         <h2 class="sample-section-title">按钮</h2>
-        <p class="sample-section-desc">四种类型 × 三种尺寸 × 五种状态</p>
+        <p class="sample-section-desc">三种尺寸 + 禁用 + 加载</p>
 
         <div class="sample-row" style="margin-bottom:12px;">
             <span class="sample-label">Primary</span>
             <button class="btn btn-primary">开始匹配</button>
-            <button class="btn btn-primary">悬停态</button>
             <button class="btn btn-primary" disabled>禁用</button>
             <button class="btn btn-primary is-loading">正在分析</button>
         </div>
@@ -29,56 +111,22 @@
         <div class="sample-row" style="margin-bottom:12px;">
             <span class="sample-label">Secondary</span>
             <button class="btn btn-secondary">返回首页</button>
-            <button class="btn btn-secondary">再解析一份</button>
             <button class="btn btn-secondary" disabled>禁用</button>
-        </div>
-
-        <div class="sample-row" style="margin-bottom:12px;">
-            <span class="sample-label">Tinted</span>
-            <button class="btn btn-tinted">查看详情</button>
-            <button class="btn btn-tinted">导出报告</button>
-            <button class="btn btn-tinted" disabled>禁用</button>
-        </div>
-
-        <div class="sample-row" style="margin-bottom:12px;">
-            <span class="sample-label">Plain</span>
-            <button class="btn btn-plain">了解算法原理</button>
-            <button class="btn btn-plain">查看技术选型</button>
         </div>
 
         <div class="sample-row">
             <span class="sample-label">尺寸</span>
-            <button class="btn btn-primary btn-lg">Large 40px</button>
-            <button class="btn btn-primary">Regular 32px</button>
-            <button class="btn btn-primary btn-sm">Small 26px</button>
-            <button class="btn btn-secondary btn-lg">Large</button>
+            <button class="btn btn-primary btn-lg">Large 44px</button>
+            <button class="btn btn-primary">Regular 34px</button>
+            <button class="btn btn-primary btn-sm">Small 28px</button>
             <button class="btn btn-secondary btn-sm">Small</button>
-        </div>
-
-        <p class="sample-note">
-            聚焦态用 box-shadow 光晕（0 0 0 3px rgba(0,113,227,.35)），不用 outline。<br>
-            悬停态上浮 1px + 阴影加深；按下态归位；禁用态 opacity .4 且移除所有动效。
-        </p>
-    </section>
-
-    <!-- ========== 分段控件 ========== -->
-    <section class="sample-section">
-        <h2 class="sample-section-title">分段控件</h2>
-        <p class="sample-section-desc">macOS 标志性控件，用于互斥的视图切换</p>
-        <div class="sample-row">
-            <div class="segmented">
-                <a class="segmented-item active" href="#">全部 (14)</a>
-                <a class="segmented-item" href="#">游戏 (3)</a>
-                <a class="segmented-item" href="#">其他 (1)</a>
-                <a class="segmented-item" href="#">RPA (4)</a>
-            </div>
         </div>
     </section>
 
     <!-- ========== 表单 ========== -->
     <section class="sample-section">
         <h2 class="sample-section-title">表单</h2>
-        <p class="sample-section-desc">聚焦时蓝色发光框，是参考图里最标志性的一处</p>
+        <p class="sample-section-desc">聚焦时蓝色焦点环</p>
 
         <div class="sample-cols">
             <div class="card">
@@ -106,92 +154,74 @@
                     <label class="form-label">粘贴简历内容</label>
                     <textarea class="form-textarea" placeholder="把简历全文粘贴到这里……至少 100 字"></textarea>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">禁用态</label>
-                    <input type="text" class="form-input" value="不可编辑" disabled>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 语义色整卡 ========== -->
+    <section class="sample-section">
+        <h2 class="sample-section-title">语义色整卡</h2>
+        <p class="sample-section-desc">命中绿底绿边 / 缺失红底红边</p>
+
+        <div class="sd-two">
+            <div class="sd-box sd-box--ok">
+                <h4>&#10003; 已命中技能 <span class="cnt">6</span></h4>
+                <div class="sd-tags">
+                    <span class="tag tag-hit">Python</span>
+                    <span class="tag tag-hit">uibo</span>
+                    <span class="tag tag-hit">影刀 RPA</span>
+                    <span class="tag tag-hit">数据采集</span>
+                    <span class="tag tag-hit">文档抽取</span>
+                    <span class="tag tag-hit">流程自动化</span>
+                </div>
+            </div>
+            <div class="sd-box sd-box--miss">
+                <h4>&#10007; 缺失技能 <span class="cnt">3</span></h4>
+                <div class="sd-tags">
+                    <span class="tag tag-miss">SQL 优化</span>
+                    <span class="tag tag-miss">帆软报表</span>
+                    <span class="tag tag-miss">多线程调度</span>
                 </div>
             </div>
         </div>
-
-        <p class="sample-note">
-            原生 &lt;select&gt; 保留 —— 跨平台键盘行为一致，不引入自定义下拉的无障碍问题。<br>
-            文件上传用虚线拖拽区，悬停时边框转蓝、底色转淡蓝。
-        </p>
     </section>
 
-    <!-- ========== 卡片 ========== -->
+    <!-- ========== 统计行 + meter ========== -->
     <section class="sample-section">
-        <h2 class="sample-section-title">卡片</h2>
-        <p class="sample-section-desc">标题取消 2px 蓝色下边框，改为标题 + 说明两行</p>
+        <h2 class="sample-section-title">统计行与 meter</h2>
+        <p class="sample-section-desc">虚线分隔 + 右侧 15px/700 数字 + 6px 进度条</p>
 
-        <div class="sample-cols">
-            <div class="card">
-                <h3 class="card-title">静态卡片</h3>
-                <p class="card-desc">不含交互，仅承载信息。</p>
-                <p style="font-size:var(--mac-fs-callout);color:var(--mac-text-2);margin:0;">
-                    卡片内边距 20px，圆角 12px，阴影为「多层 + 极低对比」的三层叠加。
-                </p>
-            </div>
-            <a class="card" href="#">
-                <h3 class="card-title">可点击卡片</h3>
-                <p class="card-desc">悬停时上浮 2px，阴影升级。</p>
-                <p style="font-size:var(--mac-fs-callout);color:var(--mac-blue);margin:0;">
-                    查看诊断报告 →
-                </p>
-            </a>
+        <div class="sample-row" style="display:block;">
+            <div class="sd-section-h">双通道对比</div>
+            <div class="sd-statline"><span>规则算法</span><b>64</b></div>
+            <div class="sd-meter"><i style="width:64%"></i></div>
+            <div class="sd-statline" style="margin-top:12px;"><span>AI 语义评估</span><b>80</b></div>
+            <div class="sd-meter"><i style="width:80%;background:#7c5cf0"></i></div>
+            <div class="sd-statline" style="margin-top:12px;"><span>融合结果</span><b>78</b></div>
+            <div class="sd-meter"><i style="width:78%;background:#12a150"></i></div>
         </div>
     </section>
 
-    <!-- ========== 通知横幅 ========== -->
+    <!-- ========== 差距项列表 ========== -->
     <section class="sample-section">
-        <h2 class="sample-section-title">通知横幅</h2>
-        <p class="sample-section-desc">替代旧的左边框 4px 直角色条，改为圆头色条 + 图标</p>
+        <h2 class="sample-section-title">差距项逐条对照</h2>
+        <p class="sample-section-desc">标题栏 + 逐条 ✓ / ✗ 对照</p>
 
-        <div class="alert alert-success">
-            <span class="alert-icon">✓</span>
-            <div>大模型分析已启用。简历结构化抽取会优先使用大模型，失败时自动降级为本地规则抽取。</div>
-        </div>
-
-        <div class="alert alert-warning">
-            <span class="alert-icon">!</span>
-            <div><strong>大模型分析未启用</strong>，系统当前运行在<strong>本地规则抽取模式</strong>——简历解析、匹配计算、诊断报告全部核心功能均可正常使用。</div>
-        </div>
-    </section>
-
-    <!-- ========== 标签 ========== -->
-    <section class="sample-section">
-        <h2 class="sample-section-title">标签与徽标</h2>
-        <p class="sample-section-desc">去掉 1px 边框，改用淡雅底色</p>
-        <div class="sample-row" style="flex-direction:column;align-items:flex-start;gap:12px;">
-            <div>
-                <span class="sample-label" style="min-width:auto;display:block;margin-bottom:6px;">命中技能</span>
-                <span class="tag tag-hit">Python</span>
-                <span class="tag tag-hit">uibot</span>
-                <span class="tag tag-hit">Selenium</span>
-            </div>
-            <div>
-                <span class="sample-label" style="min-width:auto;display:block;margin-bottom:6px;">缺失技能</span>
-                <span class="tag tag-miss">Spring Boot</span>
-                <span class="tag tag-miss">Kafka</span>
-            </div>
-            <div>
-                <span class="sample-label" style="min-width:auto;display:block;margin-bottom:6px;">岗位类别</span>
-                <span class="cat-badge">游戏</span>
-                <span class="cat-badge">RPA</span>
-                <span class="cat-badge">其他</span>
-            </div>
+        <div class="sd-gaplist">
+            <div class="hd">差距项 · 逐条对照</div>
+            <div class="sd-gap"><span class="x">&#10007;</span>岗位要求 <b>SQL 查询与性能优化经验</b>，简历中仅有 <b>MySQL 基础增删改查</b>，未体现索引或慢查询处理。</div>
+            <div class="sd-gap"><span class="x">&#10007;</span>岗位要求 <b>帆软 FineBI 报表搭建</b>，简历中未见任何报表工具经历，建议先补一个小型报表项目。</div>
+            <div class="sd-gap sd-gap--ok"><span class="x">&#10003;</span>岗位要求 <b>影刀 RPA 自动化落地</b>，简历中 <b>「影刀机器人实习：完成 3 条电商对账流程自动化」</b>可直接对应。</div>
         </div>
     </section>
 
     <!-- ========== 表格 ========== -->
     <section class="sample-section">
         <h2 class="sample-section-title">表格</h2>
-        <p class="sample-section-desc">无斑马纹、无竖线，只留 0.5px 横分隔</p>
+        <p class="sample-section-desc">无斑马纹、无竖线，只留 1px 横分隔</p>
         <table class="job-table">
             <thead>
-                <tr>
-                    <th>岗位名称</th><th>类别</th><th>城市</th><th>薪资</th><th>学历要求</th>
-                </tr>
+                <tr><th>岗位名称</th><th>类别</th><th>城市</th><th>薪资</th><th>学历要求</th></tr>
             </thead>
             <tbody>
                 <tr>
@@ -204,99 +234,65 @@
                     <td><span class="cat-badge">其他</span></td>
                     <td>广州</td><td>7-9K</td><td>大专</td>
                 </tr>
-                <tr>
-                    <td><a class="job-link" href="#">RPA开发工程师</a></td>
-                    <td><span class="cat-badge">RPA</span></td>
-                    <td>不限</td><td>面议</td><td>大专</td>
-                </tr>
             </tbody>
         </table>
-    </section>
-
-    <!-- ========== 属性列表 ========== -->
-    <section class="sample-section">
-        <h2 class="sample-section-title">属性列表</h2>
-        <p class="sample-section-desc">macOS「关于本机」式的标签/值两列，无卡片边框</p>
-        <div class="card">
-            <div class="info-grid">
-                <div class="info-item">
-                    <div class="info-label">岗位名称</div>
-                    <div class="info-value">Cocos游戏开发工程师</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">岗位类别</div>
-                    <div class="info-value">游戏</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">工作城市</div>
-                    <div class="info-value">不限</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">薪资区间</div>
-                    <div class="info-value">面议</div>
-                </div>
-            </div>
-        </div>
     </section>
 
     <!-- ========== 设计令牌 ========== -->
     <section class="sample-section">
         <h2 class="sample-section-title">设计令牌</h2>
-        <p class="sample-section-desc">所有取值集中在 tokens.css，改一处全局生效</p>
+        <p class="sample-section-desc">全部取自原始效果图源码，改一处全局生效</p>
 
         <div class="sample-cols">
             <div class="card">
                 <h3 class="card-title" style="margin-bottom:12px;">配色</h3>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;">
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#0071E3;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">系统蓝</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:#2b7fff;box-shadow:var(--sd-shadow-card);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">电光蓝</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#248A3D;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">系统绿</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:#12a150;box-shadow:var(--sd-shadow-card);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">成功绿</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#8944AB;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">系统紫</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:#7c5cf0;box-shadow:var(--sd-shadow-card);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">AI 紫</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#C93400;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">系统橙</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:#e0483c;box-shadow:var(--sd-shadow-card);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">缺失红</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#D70015;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">系统红</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:#1b1b1f;box-shadow:var(--sd-shadow-card);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">主文字</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#1D1D1F;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">主文字</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:#9c9ca6;box-shadow:var(--sd-shadow-card);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">标题灰</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#6E6E73;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">辅助文字</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:#f7f7f9;border:1px solid var(--sd-line);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">卡片底</div>
                     </div>
                     <div style="text-align:center;">
-                        <div style="width:56px;height:56px;border-radius:10px;background:#F5F5F7;box-shadow:var(--mac-shadow-card);"></div>
-                        <div style="font-size:11px;color:var(--mac-text-3);margin-top:5px;">窗口底</div>
+                        <div style="width:56px;height:56px;border-radius:12px;background:var(--sd-rainbow);"></div>
+                        <div style="font-size:11px;color:var(--sd-muted);margin-top:5px;">彩虹</div>
                     </div>
                 </div>
-                <p class="sample-note" style="margin-top:14px;">
-                    主文字 15.8:1 · 辅助文字 5.3:1 · 系统蓝配白字 4.6:1 —— 全部达到 WCAG AA
-                </p>
             </div>
 
             <div class="card">
                 <h3 class="card-title" style="margin-bottom:12px;">字阶与圆角</h3>
-                <div style="font-size:34px;font-weight:700;letter-spacing:-0.6px;line-height:1.2;">Display 34</div>
-                <div style="font-size:24px;font-weight:600;letter-spacing:-0.3px;line-height:1.3;margin-top:4px;">Title 1 · 24</div>
-                <div style="font-size:19px;font-weight:600;letter-spacing:-0.2px;line-height:1.3;margin-top:4px;">Title 2 · 19</div>
-                <div style="font-size:14px;line-height:1.6;margin-top:4px;">Body · 14 / 22</div>
-                <div style="font-size:13px;font-weight:500;line-height:1.5;margin-top:2px;">Callout · 13 / 19</div>
-                <div style="font-size:12px;line-height:1.4;margin-top:2px;">Caption · 12 / 16</div>
-                <div style="font-size:11px;font-weight:500;line-height:1.3;margin-top:2px;">Micro · 11 / 14</div>
+                <div style="font-size:46px;font-weight:800;letter-spacing:-.025em;line-height:1.18;">Display 46</div>
+                <div style="font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.2;margin-top:4px;">Hero 40</div>
+                <div style="font-size:23px;font-weight:750;letter-spacing:-.02em;line-height:1.3;margin-top:4px;">Title 23</div>
+                <div style="font-size:15.5px;line-height:1.85;margin-top:4px;">Sub · 15.5 / 1.85</div>
+                <div style="font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin-top:2px;">Card H · 14.5 / 700</div>
+                <div style="font-size:13px;line-height:1.6;margin-top:2px;">Body · 13 / 22</div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a9aa6;margin-top:4px;">Section · 11 / 700</div>
                 <p class="sample-note" style="margin-top:14px;">
-                    圆角：窗口 12 · 卡片 12 · 输入 10 · 按钮 8 · 标签 6 · 胶囊 999
+                    圆角：胶囊 999 · 卡片 16 · 小 10 · 极小 6 · 图标 13
                 </p>
             </div>
         </div>

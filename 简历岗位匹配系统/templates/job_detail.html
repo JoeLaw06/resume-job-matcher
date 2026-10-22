@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/job_detail.css') }}">
 {% from 'nav.html' import nav_bar %}
 </head>
-<body class="mac-theme">
+<body class="sd-theme">
     <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
     {{ title_bar(job.position) }}
 
@@ -17,10 +17,11 @@
     <!-- 全局导航栏 -->
     {{ nav_bar('jobs') }}
 
-    <div class="mac-page">
+    <div class="sd-page">
+    <div class="sd-topbar">
+        <h1>{{ job.position }} <span>· 岗位详情 · 硬性条件与技能要求</span></h1>
+    </div>
     <main class="container">
-            <h1 class="page-title">{{ job.position }}</h1>
-            <p class="page-subtitle">岗位详情 · 硬性条件与技能要求</p>
         <section class="card">
             <h2 class="card-title">岗位基本信息</h2>
             <div class="detail-grid">
@@ -86,9 +87,7 @@
         </div>
     </main>
 
-    <footer class="footer">
-        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
-    </footer>
+    <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 </body>
 </html>

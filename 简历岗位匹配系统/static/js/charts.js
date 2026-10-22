@@ -43,13 +43,24 @@
         return typeof window.echarts !== 'undefined';
     }
 
-    /** 统一的图表主题配置 */
+    /**
+     * 统一的图表主题配置
+     *
+     * 【配色出处】照抄原始效果图 a-report.html 的图表配色：
+     *   规则算法 #2b7fff（电光蓝）、AI 语义 #7c5cf0（紫）、融合 #12a150（绿）
+     * 这三个值与 sd/tokens.css 的 --sd-chan-* 一致，也与报告页
+     * 四维明细表里的条形图颜色一致 —— 全站同一套通道色。
+     */
     var PALETTE = {
-        rule: '#2c5aa0',        // 规则算法通道
-        llm: '#6b46c1',         // AI 语义通道
-        fused: '#2e9e5b',       // 融合结果
-        axis: '#d8dee9',
-        label: '#4a5568'
+        rule: '#2b7fff',        // 规则算法通道
+        llm: '#7c5cf0',         // AI 语义通道
+        fused: '#12a150',       // 融合结果
+        axis: '#eceef2',
+        label: '#6b6b78',
+        label2: '#9a9aa6',
+        split: '#f0f0f3',
+        areaA: '#fff',
+        areaB: '#fafbfc'
     };
 
     var DIM_MAX = {
@@ -174,7 +185,7 @@
                 center: ['50%', '46%'],
                 splitNumber: 4,
                 axisName: { color: PALETTE.label, fontSize: 12 },
-                splitArea: { areaStyle: { color: ['#fbfcfe', '#f4f7fb'] } },
+                splitArea: { areaStyle: { color: [PALETTE.areaA, PALETTE.areaB] } },
                 axisLine: { lineStyle: { color: PALETTE.axis } },
                 splitLine: { lineStyle: { color: PALETTE.axis } }
             },
@@ -266,7 +277,7 @@
                 name: '得分',
                 nameTextStyle: { color: PALETTE.label, fontSize: 11 },
                 axisLabel: { color: PALETTE.label, fontSize: 11 },
-                splitLine: { lineStyle: { color: '#eef1f6' } }
+                splitLine: { lineStyle: { color: PALETTE.split } }
             },
             series: [
                 series('规则算法', PALETTE.rule, data.rule),
@@ -319,7 +330,7 @@
                     name: '未命中',
                     type: 'bar',
                     stack: 'total',
-                    itemStyle: { color: '#e2e8f0' },
+                    itemStyle: { color: '#f1f2f5' },
                     data: matched.map(function () { return 0; })
                         .concat(missing.map(function () { return 1; }))
                 }
