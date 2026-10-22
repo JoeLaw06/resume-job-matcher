@@ -17,13 +17,26 @@
     <!-- 全局导航栏 -->
     {{ nav_bar('jobs') }}
 
-    <div class="sd-page">
+    <div class="sd-page sd-page--content">
     <div class="sd-topbar">
         <h1>岗位库 <span>· 真实招聘岗位，可按类别与关键词检索</span></h1>
+        <p class="sub">岗位按类别与关键词检索。学历与经验取自 JD 标题区的企业硬性标注，技能已做同义词归一化。</p>
+        <div class="sd-pillrow">
+            <span class="sd-chip on"><b>{{ jobs|length }}</b> 个岗位</span>
+            <span class="sd-chip"><b>{{ categories|length }}</b> 个岗位类别</span>
+            <span class="sd-chip">硬性条件取自 JD 标题区</span>
+            <span class="sd-chip">技能已同义词归一化</span>
+        </div>
     </div>
     <main class="container">
         <section class="card">
-            <h2 class="card-title">筛选条件</h2>
+            <div class="sd-chead">
+                <div class="ico">&#128269;</div>
+                <div class="tx">
+                    <h2>筛选条件</h2>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <form method="get" action="{{ url_for('job_bp.job_list') }}" class="filter-form">
                 <div class="form-group">
                     <label class="form-label" for="category">岗位类别</label>
@@ -53,14 +66,23 @@
         </section>
 
         <section class="card">
-            <h2 class="card-title">岗位列表</h2>
-            <p class="card-desc">
-                学历与经验取自 JD 标题区的企业硬性标注，
-                技能清单已用技能词典做同义词归一化，可直接用于匹配计算。
-            </p>
+            <div class="sd-chead">
+                <div class="ico">&#128202;</div>
+                <div class="tx">
+                    <h2>岗位列表</h2>
+                    <p>
+                        学历与经验取自 JD 标题区的企业硬性标注，
+                        技能清单已用技能词典做同义词归一化，可直接用于匹配计算。
+                    </p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <p class="result-count">共 {{ jobs|length }} 个岗位{% if selected_category or keyword %}（已筛选，全部 {{ total }} 个）{% endif %}</p>
 
             {% if jobs %}
+            <!-- 表格外层可横向滚动 —— 技能列标签多，窄窗口下整体出滚动条，
+                 而不是把单词折断（折断的「不」「限」很难看） -->
+            <div class="sd-tablewrap">
             <table class="job-table">
                 <thead>
                     <tr>
@@ -99,6 +121,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
             {% else %}
             <div class="empty-hint">
                 没有符合条件的岗位。<br>

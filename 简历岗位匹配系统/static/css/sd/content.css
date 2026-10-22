@@ -1,0 +1,743 @@
+/* ===============================================
+   sd/content.css —— 五个「内容页」的 Radiant 版式
+   ===============================================
+   【这个文件解决什么】
+   覆盖 resume / match / jobs / job_detail / about 五页。
+   这五页在 P6 换风格时只「套了统一组件样式」，没有逐页精修 ——
+   页面结构仍是旧版的「一个白底大卡片 + h2 标题 + 一段说明 + 内容」，
+   与已精修的首页 / 等待页 / 报告页放在一起，精致度明显低一档。
+
+   【照抄的参照】
+   ① explore/a-report.html —— 报告页顶栏（h1 + 灰副标题 + 说明行 + 胶囊 chip 行）
+      与白底 hairline 盒子
+   ② explore/a-home.html   —— 三张能力卡的 46px 白底圆角方块图标 + 灰底 hairline 卡
+   ③ explore/a-waiting.html—— 说明块（描边 + 半透明白底）
+   ④ static/css/sd/pages.css 里已有的 .sd-topbar / .sd-pillrow / .sd-chip / .sd-note
+
+   【为什么新建一个文件而不是改 pages/*.css】
+   D-056 定下的规矩是「新视觉层的规则全部挂 body.sd-theme 下，
+   不改 .btn/.card/.form-input 等既有类名的定义」。
+   pages/*.css 里的 .job-list / .filter-btn / .module-card / .jd-body
+   属于旧层文件，本文件不改它们，只在新层里以更高优先级重新定义外观。
+
+   【优先级说明 —— 别删这两条】
+   本文件的规则一律写成 `body.sd-theme .sd-page--content X`（0,3,0），
+   因为 pages/*.css 在 base.css **之后**加载（见各模板的 <link> 顺序），
+   同优先级时旧层会赢。写成 0,3,0 才能稳定压住旧层的 0,1,0 / 0,2,0 规则。
+   =============================================== */
+
+/* ===============================================
+   1. 页面底：纵向渐变 + 三层彩色光晕
+   ===============================================
+   【这是与「纯色底」最本质的区别】
+   首页 / 等待页有 .sd-stage（渐变 + 三层光晕），报告页有 .sd-main 的两层光晕。
+   这五页原来是纯白底 —— 白卡片画在白页面上，**没有层次感**，
+   视觉重量与已精修的三页完全不在一个档位。
+
+   【为什么用 background-image 而不是 ::before 伪元素】
+   伪元素方案要配合 overflow:hidden 才能裁切光晕，
+   但桌面模式下 .sd-page 不设 overflow:hidden（内容超高时页面要能滚），
+   一旦裁切，内容超出视口就滚不动了 —— 那是答辩事故级问题。
+   直接用多张背景图，天然跟随元素高度，不需要裁切。
+   */
+body.sd-theme .sd-page--content {
+    background-color: var(--sd-panel);
+    background-image:
+        var(--sd-halo-c-1),
+        var(--sd-halo-c-2),
+        var(--sd-halo-c-3),
+        linear-gradient(180deg, #ffffff 0%, #fbfbfc 58%, #f6f6f8 100%);
+    background-repeat: no-repeat;
+}
+
+/* 顶栏在内容页上改为透明，让页面底色透上来
+   （报告页顶栏自带白→#fcfcfd 渐变，是另一种形态，不受影响） */
+body.sd-theme .sd-page--content .sd-topbar {
+    background: transparent;
+}
+
+/* 版心对齐 —— 顶栏与内容卡片左边缘对齐
+   【为什么要改】
+   原来顶栏是全宽（padding 26px 34px），内容在 1080px 的 .container 里，
+   于是标题从 x=27 开始、卡片从 x=135 开始，**错开 108px**，
+   页面看着像两个东西拼在一起。改成顶栏与容器同宽同内边距后两边对齐。
+
+   【width:100% 不能省】
+   .sd-page 是 `display:flex; flex-direction:column`。
+   在**列**方向 flex 容器里给子元素写 `margin: 0 auto`，
+   auto 外边距会吃掉横向剩余空间并**取消 stretch 行为**，
+   元素会收缩成内容宽度（实测顶栏缩到 791px 而不是 1080px），
+   反而对齐得更歪。必须显式写 `width:100%` 才能撑满再受 max-width 约束。
+   （这是 flexbox 的一个反直觉点：横向 auto 外边距 ≠ 居中，会禁掉 stretch） */
+body.sd-theme .sd-page--content .sd-topbar {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 30px 20px 0;
+}
+
+body.sd-theme .sd-page--content .container {
+    max-width: 1080px;
+}
+
+/* ===============================================
+   2. 区块头：图标方块 + 标题
+   ===============================================
+   照抄首页能力卡的图标方块：46×46 白底 + 13px 圆角 + 1px 极细描边 +
+   极轻投影，emoji 居中 22px。内容页用小一号（38×38 / 11px 圆角 / 18px emoji），
+   因为内容页区块密度高，图标不该抢标题的视觉重量。
+
+   色彩 emoji 是 D-055 明确选定的方向（效果图原文就是 📄🎯📊），
+   不引入 SVG 图标库 —— 零依赖、系统原生渲染、跨平台一致。
+   */
+.sd-chead {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.sd-chead .ico {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #fff;
+    border: 1px solid var(--sd-line);
+    box-shadow: var(--sd-shadow-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.sd-chead .tx {
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.sd-chead .tx h2 {
+    font-size: var(--sd-fs-card-h);
+    font-weight: var(--sd-fw-card-h);
+    letter-spacing: var(--sd-ls-card-h);
+    color: var(--sd-ink);
+    margin: 0;
+}
+
+/* h3 变体 —— 卡片内部的次级区块标题（比 h2 小一号） */
+.sd-chead .tx h3 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--sd-ink);
+    margin: 0;
+}
+
+.sd-chead .tx p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--sd-body);
+}
+
+/* 区块头下方的一条极细分隔线
+   —— 让「图标 + 标题」和下面的内容在视觉上分开 */
+.sd-chead + .sd-chead-rule {
+    height: 1px;
+    background: var(--sd-line);
+    margin: 14px 0 16px;
+}
+
+/* ===============================================
+   3. 属性列表：网格化的键值卡
+   ===============================================
+   【原来为什么不好】
+   sd/components.css 把 .info-grid / .detail-grid 定成「一行一条、
+   标签在左数值在右」，那是照抄报告页左栏 .statline 的窄栏形态。
+   放到 1080px 宽的内容区里，标签和数值被拉到两端，中间空一大片 ——
+   简历页 7 条、岗位详情页 6 条，一屏放不下几行。
+
+   【改成什么】
+   网格化的键值卡：每格独立成卡（灰底 + hairline），
+   标签在上（12px 弱化），数值在下（14px 加粗）。
+   简历页 7 条在 1080px 下排成 4 列两行，岗位详情页 6 条排成 3 列两行。
+
+   【grid-template-columns 必须显式写】
+   旧层 resume.css / job_detail.css 里有
+   `grid-template-columns: repeat(auto-fill, minmax(150px,1fr))` 残留。
+   D-056 记的坑：只改 display 不够，必须显式写 grid-template-columns。
+   这里显式写死，残留规则自然失效。
+   */
+body.sd-theme .sd-page--content .info-grid,
+body.sd-theme .sd-page--content .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    gap: 10px;
+    margin-top: 0;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+}
+
+body.sd-theme .sd-page--content .info-item,
+body.sd-theme .sd-page--content .detail-item {
+    display: block;
+    padding: 11px 14px;
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-sm);
+    border-bottom: 1px solid var(--sd-line);
+    margin: 0;
+}
+
+body.sd-theme .sd-page--content .info-label,
+body.sd-theme .sd-page--content .detail-label {
+    display: block;
+    font-size: 12px;
+    color: var(--sd-muted);
+    margin-bottom: 3px;
+}
+
+body.sd-theme .sd-page--content .info-value,
+body.sd-theme .sd-page--content .detail-value {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sd-ink);
+    text-align: left;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+/* 未识别字段保持弱化（原来的 .empty 规则在旧层是 0,2,0，
+   这里保持 0,3,0 让它稳定生效） */
+body.sd-theme .sd-page--content .info-value.empty,
+body.sd-theme .sd-page--content .detail-value.empty {
+    color: var(--sd-muted);
+    font-weight: 400;
+}
+
+/* ===============================================
+   4. 胶囊 chip 行（顶栏）
+   ===============================================
+   照抄报告页顶栏的 .sd-pillrow：一行胶囊 chip，
+   每条是一个事实项（用 <b> 强调关键词）。
+   */
+body.sd-theme .sd-page--content .sd-pillrow {
+    margin-top: 16px;
+    padding-bottom: 4px;
+}
+
+body.sd-theme .sd-page--content .sd-pillrow .sd-chip {
+    font-size: 12px;
+    padding: 5px 13px;
+}
+
+/* ===============================================
+   5. 岗位库页
+   =============================================== */
+
+/* ---------- 筛选表单：做成一条「筛选栏」 ---------- */
+body.sd-theme .sd-page--content .filter-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-sm);
+}
+
+body.sd-theme .sd-page--content .filter-form .form-group {
+    margin-bottom: 0;
+    min-width: 160px;
+}
+
+body.sd-theme .sd-page--content .filter-form .form-group.grow {
+    flex: 1;
+    min-width: 220px;
+}
+
+/* ---------- 表格外层：横向可滚，绝不裁切 ---------- */
+.sd-tablewrap {
+    margin-top: 14px;
+    overflow-x: auto;
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-card);
+    background: var(--sd-panel);
+}
+
+body.sd-theme .sd-page--content .sd-tablewrap .job-table {
+    margin-top: 0;
+    border: none;
+    border-radius: 0;
+}
+
+/* ---------- 技能列：允许换行（真 bug 修复） ----------
+   【为什么是 bug】
+   sd/components.css 给所有 td 加了 white-space:nowrap，
+   而 pages/jobs.css 给 .skill-cell 设的 max-width:320px
+   在 nowrap 下**完全失效**（nowrap 时单元格只会被内容撑开）。
+   结果「技能要求」列把整张表撑到超出卡片宽度，右侧被裁掉一截
+   —— p4-jobs.png 里能直接看到「Type…」被切。
+   旧层 mac/components.css 当年有例外规则，换成 sd 层时漏掉了。
+   这里补回：技能列允许换行 + 最小宽度。 */
+body.sd-theme .sd-page--content .job-table td.skill-cell {
+    white-space: normal;
+    min-width: 250px;
+    max-width: 330px;
+}
+
+body.sd-theme .sd-page--content .job-table td.skill-cell .tag {
+    margin: 0 6px 6px 0;
+}
+
+/* ---------- 岗位名链接：电光蓝 ---------- */
+body.sd-theme .sd-page--content .job-link {
+    color: var(--sd-accent);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+body.sd-theme .sd-page--content .job-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- 结果计数 ---------- */
+body.sd-theme .sd-page--content .result-count {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--sd-muted);
+}
+
+/* ---------- 空状态 ---------- */
+body.sd-theme .sd-page--content .empty-hint {
+    text-align: center;
+    padding: 48px 20px;
+    font-size: 13px;
+    color: var(--sd-muted);
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-card);
+}
+
+/* ===============================================
+   6. 匹配页
+   =============================================== */
+
+/* ---------- 类别筛选按钮：改用胶囊 chip 语汇 ----------
+   旧层是实心蓝圆角矩形（filter-btn.active 蓝底白字），
+   与导航 chip、报告页 chip 完全是两套语言。统一成胶囊。 */
+body.sd-theme .sd-page--content .filter-btn {
+    padding: 5px 13px;
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-pill);
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--sd-body);
+    background: var(--sd-surface);
+    cursor: pointer;
+    transition: background-color var(--sd-dur-fast) var(--sd-ease),
+                border-color var(--sd-dur-fast) var(--sd-ease),
+                color var(--sd-dur-fast) var(--sd-ease);
+}
+
+body.sd-theme .sd-page--content .filter-btn:hover {
+    border-color: var(--sd-accent-line);
+    color: var(--sd-accent);
+    background: var(--sd-panel);
+}
+
+body.sd-theme .sd-page--content .filter-btn.active {
+    background: var(--sd-accent-soft);
+    border-color: var(--sd-accent-line);
+    color: var(--sd-accent);
+    font-weight: 600;
+}
+
+/* ---------- 岗位列表 ---------- */
+body.sd-theme .sd-page--content .job-list {
+    max-height: 520px;
+    overflow-y: auto;
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-card);
+    background: var(--sd-panel);
+}
+
+body.sd-theme .sd-page--content .job-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--sd-line-2);
+    background: var(--sd-panel);
+    transition: background-color var(--sd-dur-fast) var(--sd-ease);
+    cursor: pointer;
+}
+
+body.sd-theme .sd-page--content .job-item:last-child {
+    border-bottom: none;
+}
+
+body.sd-theme .sd-page--content .job-item:hover {
+    background: var(--sd-surface);
+}
+
+body.sd-theme .sd-page--content .job-item input[type=checkbox] {
+    margin-top: 3px;
+    width: 15px;
+    height: 15px;
+    accent-color: var(--sd-accent);
+    cursor: pointer;
+    flex: 0 0 15px;
+}
+
+body.sd-theme .sd-page--content .job-info {
+    flex: 1;
+    min-width: 0;
+}
+
+body.sd-theme .sd-page--content .job-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--sd-ink);
+    margin-bottom: 4px;
+}
+
+body.sd-theme .sd-page--content .job-meta {
+    font-size: 12px;
+    color: var(--sd-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+body.sd-theme .sd-page--content .job-meta span {
+    margin-right: 0;
+}
+
+body.sd-theme .sd-page--content .job-cat {
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--sd-accent);
+    background: var(--sd-accent-soft);
+    border-radius: var(--sd-r-pill);
+    padding: 1px 9px;
+}
+
+/* ---------- 已载入简历：语义色整卡 ---------- */
+body.sd-theme .sd-page--content .loaded-resume {
+    padding: 14px 16px;
+    border: 1px solid var(--sd-ok-line);
+    border-left: 1px solid var(--sd-ok-line);
+    border-radius: var(--sd-r-card);
+    background: #fbfdfc;
+}
+
+body.sd-theme .sd-page--content .loaded-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--sd-ink);
+}
+
+body.sd-theme .sd-page--content .loaded-meta {
+    font-size: 12.5px;
+    color: var(--sd-body);
+    margin: 6px 0 8px;
+}
+
+body.sd-theme .sd-page--content .loaded-hint {
+    font-size: 12px;
+    color: var(--sd-muted);
+    margin-bottom: 12px;
+    line-height: 1.7;
+}
+
+/* ---------- 「换一份简历」折叠区 ---------- */
+body.sd-theme .sd-page--content .replace-resume {
+    margin-top: 14px;
+}
+
+body.sd-theme .sd-page--content .replace-resume > summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--sd-body);
+    padding: 7px 13px;
+    border: 1px dashed var(--sd-line);
+    border-radius: var(--sd-r-pill);
+    list-style: none;
+    user-select: none;
+    display: inline-block;
+    transition: border-color var(--sd-dur-fast) var(--sd-ease),
+                color var(--sd-dur-fast) var(--sd-ease);
+}
+
+body.sd-theme .sd-page--content .replace-resume > summary::-webkit-details-marker {
+    display: none;
+}
+
+body.sd-theme .sd-page--content .replace-resume > summary::before {
+    content: "▸ ";
+    color: var(--sd-accent);
+}
+
+body.sd-theme .sd-page--content .replace-resume[open] > summary::before {
+    content: "▾ ";
+}
+
+body.sd-theme .sd-page--content .replace-resume > summary:hover {
+    border-color: var(--sd-accent-line);
+    color: var(--sd-accent);
+}
+
+/* ---------- 已选计数 ---------- */
+body.sd-theme .sd-page--content .selected-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sd-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 流程说明：照抄等待页的 .sd-note 形态 ---------- */
+body.sd-theme .sd-page--content .step-hint {
+    margin-top: 12px;
+    max-width: 760px;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--sd-body);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-card);
+    background: rgba(255, 255, 255, .72);
+    padding: 16px 20px;
+}
+
+/* ===============================================
+   7. 简历页
+   =============================================== */
+
+/* 上传列内容垂直居中，让两列视觉重量平衡
+   （原来左列内容只占顶部，下面空一大片） */
+body.sd-theme .sd-page--content .resume-layout > .form-group:first-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* 解析结果里的分段块 */
+body.sd-theme .sd-page--content .section-block {
+    border-left: none;
+    padding: 12px 14px;
+    margin-top: 10px;
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-sm);
+}
+
+body.sd-theme .sd-page--content .section-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sd-ink);
+    margin-bottom: 4px;
+}
+
+body.sd-theme .sd-page--content .section-body {
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--sd-body);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+body.sd-theme .sd-page--content .section-len {
+    font-size: 11.5px;
+    color: var(--sd-muted);
+    font-weight: 400;
+    margin-left: 8px;
+}
+
+/* 技能清单容器 */
+body.sd-theme .sd-page--content .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 4px;
+}
+
+/* 原文条目 —— 次要信息，弱化 */
+body.sd-theme .sd-page--content .raw-statements {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--sd-muted);
+}
+
+body.sd-theme .sd-page--content .raw-statements li {
+    margin-bottom: 3px;
+}
+
+/* 提示块 —— 照抄等待页说明块的描边形态 */
+body.sd-theme .sd-page--content .hint-box {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--sd-body);
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-sm);
+    padding: 10px 13px;
+}
+
+body.sd-theme .sd-page--content .hint-box code {
+    background: var(--sd-surface-3);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11.5px;
+}
+
+/* 解析结果面板：与区块头视觉分层 */
+body.sd-theme .sd-page--content .result-panel {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin-top: 22px;
+}
+
+body.sd-theme .sd-page--content .result-panel .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sd-ink);
+    margin-bottom: 12px;
+}
+
+/* ===============================================
+   8. 岗位详情页
+   =============================================== */
+
+/* JD 原文框：描边卡形态，与其余区块统一 */
+body.sd-theme .sd-page--content .jd-body {
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--sd-body);
+    white-space: pre-wrap;      /* 保留 JD 原文换行 */
+    word-break: break-word;
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-sm);
+    padding: 16px 18px;
+    margin-top: 10px;
+    max-height: 560px;
+    overflow-y: auto;
+}
+
+/* 数据来源脚注 */
+body.sd-theme .sd-page--content .source-note {
+    font-size: 11.5px;
+    color: var(--sd-muted);
+    margin-top: 12px;
+    line-height: 1.8;
+}
+
+/* ===============================================
+   9. 关于页
+   =============================================== */
+
+/* 能力卡：灰底 hairline，形态对齐首页三张能力卡 */
+body.sd-theme .sd-page--content .module-card {
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-line);
+    border-radius: var(--sd-r-card);
+    padding: 16px 18px;
+    transition: border-color var(--sd-dur-base) var(--sd-ease),
+                background-color var(--sd-dur-base) var(--sd-ease);
+}
+
+body.sd-theme .sd-page--content .module-card:hover {
+    background: #fff;
+    border-color: #dcdce2;
+}
+
+/* 能力编号：胶囊角标（原来是等宽字体的方块蓝标签） */
+body.sd-theme .sd-page--content .module-code {
+    font-family: inherit;
+    font-weight: 650;
+    font-size: 11px;
+    color: var(--sd-accent);
+    background: var(--sd-accent-soft);
+    border: 1px solid var(--sd-accent-line);
+    padding: 2px 10px;
+    border-radius: var(--sd-r-pill);
+}
+
+body.sd-theme .sd-page--content .module-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--sd-ink);
+    margin-bottom: 6px;
+}
+
+body.sd-theme .sd-page--content .module-desc {
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--sd-body);
+}
+
+/* 小节标题：11px 大写弱化标签（报告页 .sd-section-h 的形态） */
+body.sd-theme .sd-page--content .about-section {
+    margin-top: 18px;
+}
+
+body.sd-theme .sd-page--content .about-section h3 {
+    font-size: var(--sd-fs-section);
+    font-weight: var(--sd-fw-section);
+    letter-spacing: var(--sd-ls-section);
+    text-transform: uppercase;
+    color: #9a9aa6;
+    margin-bottom: 10px;
+}
+
+body.sd-theme .sd-page--content .about-section p,
+body.sd-theme .sd-page--content .about-section li {
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--sd-body);
+}
+
+body.sd-theme .sd-page--content .about-section ul {
+    padding-left: 18px;
+}
+
+body.sd-theme .sd-page--content .about-section li {
+    margin-bottom: 4px;
+}
+
+/* ===============================================
+   10. 窄窗口适配
+   ===============================================
+   答辩机窗口不一定宽。属性网格在 900px 以下折成两列，
+   匹配页双栏在 900px 以下折成一栏。
+   =============================================== */
+@media (max-width: 900px) {
+    body.sd-theme .sd-page--content .info-grid,
+    body.sd-theme .sd-page--content .detail-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    body.sd-theme .sd-page--content .info-grid,
+    body.sd-theme .sd-page--content .detail-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    body.sd-theme .sd-page--content .sd-topbar {
+        padding: 24px 16px 0;
+    }
+}

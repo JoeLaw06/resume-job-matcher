@@ -17,9 +17,16 @@
     <!-- 全局导航栏 -->
     {{ nav_bar('match') }}
 
-    <div class="sd-page">
+    <div class="sd-page sd-page--content">
     <div class="sd-topbar">
         <h1>智能匹配诊断 <span>· 双通道评分：TF-IDF 规则算法 + 大模型语义理解</span></h1>
+        <p class="sub">规则算法与 AI 语义并行评分，加权融合后生成可解释诊断报告。断网时自动降级为纯规则评分。</p>
+        <div class="sd-pillrow">
+            <span class="sd-chip on"><b>规则算法</b> TF-IDF + 技能覆盖率</span>
+            <span class="sd-chip"><b>AI 语义</b> 逐条核验岗位要求</span>
+            <span class="sd-chip"><b>硬性条件</b> 学历 · 经验逐条核对</span>
+            <span class="sd-chip"><b>一致性检查</b> 档位矛盾才提示</span>
+        </div>
     </div>
     <main class="container">
         {% if error %}
@@ -40,7 +47,13 @@
                 <section class="card">
                     {% if resume_info %}
                     <!-- ========== 已载入简历（M1 暂存复用）========== -->
-                    <h2 class="card-title">第一步 · 简历已就绪</h2>
+                    <div class="sd-chead">
+                        <div class="ico">&#128196;</div>
+                        <div class="tx">
+                            <h2>第一步 · 简历已就绪</h2>
+                        </div>
+                    </div>
+                    <div class="sd-chead-rule"></div>
                     <div class="loaded-resume">
                         <div class="loaded-name">{{ resume_info.filename or '（未命名）' }}</div>
                         <div class="loaded-meta">
@@ -83,8 +96,14 @@
                     </details>
                     {% else %}
                     <!-- ========== 首次进入：正常上传 ========== -->
-                    <h2 class="card-title">第一步 · 录入简历</h2>
-                    <p class="card-desc">支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析，表格型简历请用粘贴方式。</p>
+                    <div class="sd-chead">
+                        <div class="ico">&#128196;</div>
+                        <div class="tx">
+                            <h2>第一步 · 录入简历</h2>
+                            <p>支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析，表格型简历请用粘贴方式。</p>
+                        </div>
+                    </div>
+                    <div class="sd-chead-rule"></div>
 
                     <div class="form-group">
                         <label class="form-label">上传简历文件</label>
@@ -106,11 +125,17 @@
 
                 <!-- 右：岗位选择 -->
                 <section class="card">
-                    <h2 class="card-title">第二步 · 选择目标岗位</h2>
-                    <p class="card-desc">
-                        已选 <span class="selected-count" id="selCount">0</span> 个岗位。
-                        多选时 AI 通道并发评分，6 个岗位约 17 秒完成。
-                    </p>
+                    <div class="sd-chead">
+                        <div class="ico">&#127919;</div>
+                        <div class="tx">
+                            <h2>第二步 · 选择目标岗位</h2>
+                            <p>
+                                已选 <span class="selected-count" id="selCount">0</span> 个岗位。
+                                多选时 AI 通道并发评分，6 个岗位约 17 秒完成。
+                            </p>
+                        </div>
+                    </div>
+                    <div class="sd-chead-rule"></div>
 
                     <div class="filter-bar">
                         <button type="button" class="filter-btn active" data-cat="">全部（{{ jobs|length }}）</button>

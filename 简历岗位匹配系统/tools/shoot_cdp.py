@@ -31,6 +31,7 @@ import socket
 import struct
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,27 +50,65 @@ PAGES = [
     ('/job/1',          'job-detail',  '岗位详情'),
     ('/about',          'about',       '关于'),
     ('/dev/components', 'components',  '组件样张'),
-    ('/waiting',        'waiting',     '等待页'),
+    # 【为什么列表里没有等待页】
+    # 等待页的真实路由是 /match/waiting?task_id=xxx —— 必须带一个**活的** task_id，
+    # 而 task 存在服务进程内存里（见 D-057 配套注意）。
+    # 原来这里写的是 '/waiting'，那个路由根本不存在（404），
+    # 截出来的是 404 错误页，**会把 tools/shoot_report.py 拍的真等待页覆盖掉**。
+    # 等待页截图请用 tools/shoot_report.py（它会真跑一次 /match/run 造出 task）。
 ]
 
 
 # ============ CDP 客户端（最小实现）============
 
-def _find_cdp_target(port, timeout=20):
-    """从调试端口找到页面的 WebSocket 地址。"""
+def _find_cdp_target(port, timeout=20, want_path=None):
+    """
+    从调试端口找到页面的 WebSocket 地址。
+
+    【want_path —— 修「截图整体错位一页」的 bug】
+    页面导航（location.href = ...）之后，WebView2 的 target 会换一个新的
+    WebSocket URL，但**旧 target 在 /json/list 里还会留一小会儿**。
+    原实现直接返回列表里第一个 page target，于是：
+      · 导航到第 N 页时，抓到的是第 N-1 页残留的 target
+      · 结果所有截图**整体错位一页**（p4-resume.png 里画的是岗位匹配页）
+
+    交接文档里写过「必须轮询等新 target 的 URL 变成目标页再抓」，
+    但代码里一直没实现这个判断 —— 这次实窗验证把它暴露出来了。
+
+    修法：传 want_path 时，只接受 URL 路径匹配该路径的 target，
+    并轮询等待它出现（最多 timeout 秒）。
+    """
     deadline = time.time() + timeout
     last_err = None
+    fallback = None
     while time.time() < deadline:
         try:
             with urllib.request.urlopen(f'http://127.0.0.1:{port}/json/list',
                                         timeout=3) as r:
                 targets = json.loads(r.read().decode('utf-8'))
-            for t in targets:
-                if t.get('type') == 'page' and t.get('webSocketDebuggerUrl'):
-                    return t
+            pages = [t for t in targets
+                     if t.get('type') == 'page' and t.get('webSocketDebuggerUrl')]
+            if want_path:
+                # 两边都去掉尾斜杠；根路径 '/' 去掉斜杠后是空串，
+                # 要归一成 '/' —— 否则 '/' 永远匹配不上（这是第一版的 bug）。
+                norm = want_path.rstrip('/') or '/'
+                for t in pages:
+                    url = t.get('url') or ''
+                    path = urllib.parse.urlparse(url).path or '/'
+                    if (path.rstrip('/') or '/') == norm:
+                        return t
+                # 没匹配上：先留一个兜底（可能是 404 空页），继续等
+                if pages and fallback is None:
+                    fallback = pages[0]
+            elif pages:
+                return pages[0]
         except Exception as e:
             last_err = e
-            time.sleep(0.6)
+        time.sleep(0.4)
+    if fallback is not None:
+        print(f'[WARN] 未等到 URL 匹配 {want_path} 的 target，'
+              f'退回 {fallback.get("url", "")[:60]}')
+        return fallback
     raise RuntimeError(f'未找到 CDP 目标：{last_err}')
 
 
@@ -268,11 +307,16 @@ def main():
         for path, slug, name in PAGES:
             try:
                 window.evaluate_js(f"location.href = '{path}'")
-                time.sleep(2.2)
+                time.sleep(1.2)
                 # 每次都重新查 target —— 页面导航后 WebSocket 目标会变，
-                # 复用旧连接会立刻断开
-                tgt = _find_cdp_target(DEBUG_PORT)
+                # 复用旧连接会立刻断开。
+                # want_path：只接受 URL 匹配本页的 target，
+                # 否则会抓到上一页残留的 target，导致所有截图整体错位一页。
+                tgt = _find_cdp_target(DEBUG_PORT, want_path=path)
                 out = os.path.join(SHOTS_DIR, f'p4-{slug}.png')
+                # 截图尺寸异常小 = 截到的是 404/空白页，不写盘
+                # （否则会用一张废图覆盖掉之前拍对的截图）
+                MIN_PLAUSIBLE = 40000
                 # 组件样张页很长：整页截一份看全貌，再截一份视口看细节
                 if slug == 'components':
                     size = _cdp_capture(tgt['webSocketDebuggerUrl'], out,
@@ -285,6 +329,14 @@ def main():
                     continue
                 size = _cdp_capture(tgt['webSocketDebuggerUrl'], out,
                                      full_page=False)
+                if size < MIN_PLAUSIBLE:
+                    print(f'  [WARN] {name:8} {path:12} 截图仅 {size} 字节'
+                          f'（疑似 404/空白页），已丢弃不写盘')
+                    try:
+                        os.remove(out)
+                    except OSError:
+                        pass
+                    continue
                 print(f'  [OK] {name:8} {path:12} {size} bytes')
             except Exception as e:
                 print(f'  [FAIL] {name:8} {path:12} {e}')

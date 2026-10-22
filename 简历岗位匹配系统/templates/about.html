@@ -17,17 +17,30 @@
     <!-- 全局导航栏 -->
     {{ nav_bar('about') }}
 
-    <div class="sd-page">
+    <div class="sd-page sd-page--content">
     <div class="sd-topbar">
         <h1>系统说明 <span>· 设计思路 · 技术选型 · 关键取舍</span></h1>
+        <p class="sub">本系统面向应届与实习求职者，核心不是给一个分数，而是给一份可复算、可解释的诊断。</p>
+        <div class="sd-pillrow">
+            <span class="sd-chip on"><b>双通道</b> 规则算法 + AI 语义</span>
+            <span class="sd-chip"><b>纯规则抽取</b> 零模型依赖</span>
+            <span class="sd-chip"><b>本地运行</b> 不依赖云端</span>
+            <span class="sd-chip"><b>量化验证</b> 28 份人工标注样本</span>
+        </div>
     </div>
     <main class="container">
         <section class="card">
-            <h2 class="card-title">系统定位</h2>
-            <p class="card-desc">
-                本系统面向应届求职者与实习求职者，解决「简历写了什么、岗位要什么、差在哪」的问题。
-                核心不是给一个分数，而是给一份<strong>可复算、可解释</strong>的诊断。
-            </p>
+            <div class="sd-chead">
+                <div class="ico">&#127919;</div>
+                <div class="tx">
+                    <h2>系统定位</h2>
+                    <p>
+                        本系统面向应届求职者与实习求职者，解决「简历写了什么、岗位要什么、差在哪」的问题。
+                        核心不是给一个分数，而是给一份<strong>可复算、可解释</strong>的诊断。
+                    </p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <div class="about-section">
                 <h3>三步工作流</h3>
                 <ul>
@@ -47,10 +60,14 @@
              现在移到关于页，措辞也从开发视角改成产品视角。
              位置依据：关于页的读者正是想了解「这东西怎么做的」的人。 -->
         <section class="card">
-            <h2 class="card-title">系统能力构成</h2>
-            <p class="card-desc">
-                系统由以下能力模块协同完成一次诊断，各模块职责边界清晰、结果可追溯。
-            </p>
+            <div class="sd-chead">
+                <div class="ico">&#128202;</div>
+                <div class="tx">
+                    <h2>系统能力构成</h2>
+                    <p>系统由以下能力模块协同完成一次诊断，各模块职责边界清晰、结果可追溯。</p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
 
             <div class="module-grid">
                 {% for m in modules %}
@@ -66,7 +83,13 @@
         </section>
 
         <section class="card">
-            <h2 class="card-title">技术选型与关键取舍</h2>
+            <div class="sd-chead">
+                <div class="ico">&#9881;</div>
+                <div class="tx">
+                    <h2>技术选型与关键取舍</h2>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <table class="about-table">
                 <tr>
                     <th>决策点</th>
@@ -112,11 +135,17 @@
         </section>
 
         <section class="card">
-            <h2 class="card-title">数据说明</h2>
-            <p class="card-desc">
-                岗位数据来源于公开招聘渠道及合作企业岗位信息，经人工整理与结构化处理后形成，
-                并明确标注来源。
-            </p>
+            <div class="sd-chead">
+                <div class="ico">&#128194;</div>
+                <div class="tx">
+                    <h2>数据说明</h2>
+                    <p>
+                        岗位数据来源于公开招聘渠道及合作企业岗位信息，经人工整理与结构化处理后形成，
+                        并明确标注来源。
+                    </p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <div class="about-section">
                 <h3>当前规模</h3>
                 <ul>
@@ -129,7 +158,13 @@
         </section>
 
         <section class="card">
-            <h2 class="card-title">效果验证</h2>
+            <div class="sd-chead">
+                <div class="ico">&#128200;</div>
+                <div class="tx">
+                    <h2>效果验证</h2>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             {% if validation %}
             <p class="card-desc">
                 用 {{ validation.sample_count }} 份带人工标注（高 / 中 / 低）的简历做量化验证，

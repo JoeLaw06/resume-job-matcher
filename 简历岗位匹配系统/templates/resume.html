@@ -17,9 +17,16 @@
     <!-- 全局导航栏 -->
     {{ nav_bar('resume') }}
 
-    <div class="sd-page">
+    <div class="sd-page sd-page--content">
     <div class="sd-topbar">
-        <h1>简历录入与文本解析 <span>· 上传或粘贴简历，查看解析与结构化抽取结果</span></h1>
+        <h1>简历录入与解析 <span>· 上传或粘贴简历，查看解析与结构化抽取结果</span></h1>
+        <p class="sub">支持 PDF / Word / 纯文本粘贴。解析全程在本地完成，不上传简历原文。</p>
+        <div class="sd-pillrow">
+            <span class="sd-chip on"><b>三级降级</b> 解析引擎</span>
+            <span class="sd-chip"><b>教育四字段</b> 院校 · 专业 · 学历 · 起止</span>
+            <span class="sd-chip"><b>实习月数</b> 按月份区间并集计算</span>
+            <span class="sd-chip"><b>技能归一化</b> 同义词合并</span>
+        </div>
     </div>
     <main class="container">
         {% if error %}
@@ -37,11 +44,17 @@
              且结果区底部有「再解析一份」，重新上传的路径不受影响。 -->
         {% if not result %}
         <section class="card">
-            <h2 class="card-title">第一步 · 录入简历</h2>
-            <p class="card-desc">
-                支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析
-                （PyMuPDF → pypdf → pdfplumber），表格型简历请用粘贴方式。
-            </p>
+            <div class="sd-chead">
+                <div class="ico">&#128196;</div>
+                <div class="tx">
+                    <h2>第一步 · 录入简历</h2>
+                    <p>
+                        支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析
+                        （PyMuPDF → pypdf → pdfplumber），表格型简历请用粘贴方式。
+                    </p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
 
             <!-- 【硬性要求】enctype 必须写 multipart/form-data，
                  漏了会导致 request.files 永远是空的且不报错 -->
@@ -79,7 +92,14 @@
         {% if result %}
         <!-- ========== 解析结果 ========== -->
         <section class="card">
-            <h2 class="card-title">解析结果</h2>
+            <div class="sd-chead">
+                <div class="ico">&#128269;</div>
+                <div class="tx">
+                    <h2>解析结果</h2>
+                    <p>文件基本信息与结构化抽取结果，全部可核对到原文。</p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
 
             <div class="info-grid">
                 <div class="info-item">
@@ -121,9 +141,13 @@
             <!-- M2 结构化抽取结果：教育四字段 -->
             {% if edu_fields %}
             <div class="result-panel">
-                <h3 class="card-title" style="font-size:16px;">
-                    结构化抽取 · 教育四字段
-                </h3>
+                <div class="sd-chead">
+                    <div class="ico">&#127891;</div>
+                    <div class="tx">
+                        <h3>结构化抽取 · 教育四字段</h3>
+                    </div>
+                </div>
+                <div class="sd-chead-rule"></div>
                 <div class="info-grid">
                     <div class="info-item">
                         <div class="info-label">毕业院校</div>
@@ -156,9 +180,13 @@
             <!-- M2 结构化抽取结果：实习月数（含计算明细） -->
             {% if intern and intern.has_internship %}
             <div class="result-panel">
-                <h3 class="card-title" style="font-size:16px;">
-                    结构化抽取 · 实习经历
-                </h3>
+                <div class="sd-chead">
+                    <div class="ico">&#128188;</div>
+                    <div class="tx">
+                        <h3>结构化抽取 · 实习经历</h3>
+                    </div>
+                </div>
+                <div class="sd-chead-rule"></div>
                 <div class="info-grid">
                     <div class="info-item">
                         <div class="info-label">累计实习月数</div>
@@ -197,9 +225,13 @@
             <!-- M2 结构化抽取结果：技能清单 -->
             {% if skills and skills.normalized %}
             <div class="result-panel">
-                <h3 class="card-title" style="font-size:16px;">
-                    结构化抽取 · 技能清单
-                </h3>
+                <div class="sd-chead">
+                    <div class="ico">&#128203;</div>
+                    <div class="tx">
+                        <h3>结构化抽取 · 技能清单</h3>
+                    </div>
+                </div>
+                <div class="sd-chead-rule"></div>
                 <div class="tag-list">
                     {% for s in skills.normalized %}
                     <span class="tag tag-hit">{{ s }}</span>
@@ -224,9 +256,13 @@
 
             <!-- 分段结果全文 -->
             <div class="result-panel">
-                <h3 class="card-title" style="font-size:16px;">
-                    分段结果（共 {{ section_items | length }} 类）
-                </h3>
+                <div class="sd-chead">
+                    <div class="ico">&#128196;</div>
+                    <div class="tx">
+                        <h3>分段结果（共 {{ section_items | length }} 类）</h3>
+                    </div>
+                </div>
+                <div class="sd-chead-rule"></div>
                 {% if section_items %}
                     {% for name, content in section_items %}
                     <div class="section-block">

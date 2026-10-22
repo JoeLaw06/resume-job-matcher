@@ -17,13 +17,31 @@
     <!-- 全局导航栏 -->
     {{ nav_bar('jobs') }}
 
-    <div class="sd-page">
+    <div class="sd-page sd-page--content">
     <div class="sd-topbar">
         <h1>{{ job.position }} <span>· 岗位详情 · 硬性条件与技能要求</span></h1>
+        <p class="sub">学历与经验取自 JD 标题区的企业硬性标注，技能清单已做同义词归一化，可直接用于匹配计算。</p>
+        <div class="sd-pillrow">
+            {% if job.category %}<span class="sd-chip on"><b>{{ job.category }}</b></span>{% endif %}
+            {% if job.city %}<span class="sd-chip">工作城市 <b>{{ job.city }}</b></span>{% endif %}
+            {% if job.salary_min and job.salary_max %}
+            <span class="sd-chip">薪资 <b>{{ job.salary_min // 1000 }}-{{ job.salary_max // 1000 }}K</b></span>
+            {% else %}
+            <span class="sd-chip">薪资 <b>面议</b></span>
+            {% endif %}
+            <span class="sd-chip">学历 <b>{{ job.education or '不限' }}</b></span>
+            <span class="sd-chip">经验 <b>{{ job.experience or '不限' }}</b></span>
+        </div>
     </div>
     <main class="container">
         <section class="card">
-            <h2 class="card-title">岗位基本信息</h2>
+            <div class="sd-chead">
+                <div class="ico">&#128188;</div>
+                <div class="tx">
+                    <h2>岗位基本信息</h2>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <div class="detail-grid">
                 <div class="detail-item">
                     <div class="detail-label">岗位名称</div>
@@ -62,10 +80,14 @@
         </section>
 
         <section class="card">
-            <h2 class="card-title">技能要求</h2>
-            <p class="card-desc">
-                以下技能已通过技能词典做同义词归一化，是技能覆盖率计算的分母。
-            </p>
+            <div class="sd-chead">
+                <div class="ico">&#128203;</div>
+                <div class="tx">
+                    <h2>技能要求</h2>
+                    <p>以下技能已通过技能词典做同义词归一化，是技能覆盖率计算的分母。</p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <div style="margin-top:10px;">
                 {% for s in (job.skills_required or []) %}
                 <span class="tag tag-hit">{{ s }}</span>
@@ -76,7 +98,13 @@
         </section>
 
         <section class="card">
-            <h2 class="card-title">完整 JD 原文</h2>
+            <div class="sd-chead">
+                <div class="ico">&#128214;</div>
+                <div class="tx">
+                    <h2>完整 JD 原文</h2>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
             <div class="jd-body">{{ job.description }}</div>
             <p class="source-note">数据来源：{{ job.source }}{% if job.jd_file %} · 源文件 {{ job.jd_file }}{% endif %}</p>
         </section>

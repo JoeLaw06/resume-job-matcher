@@ -96,6 +96,11 @@
     --sd-halo-w-1: radial-gradient(640px 420px at 20% 4%,   rgba(139, 124, 246, .13), transparent 62%);
     --sd-halo-w-2: radial-gradient(560px 380px at 84% 14%,  rgba(59, 130, 246, .13), transparent 60%);
     --sd-halo-w-3: radial-gradient(720px 400px at 50% 108%, rgba(236, 72, 153, .08), transparent 62%);
+    /* 五个内容页（resume/match/jobs/job_detail/about）用的三层
+       —— 位置比首页更靠上，因为这些页顶部就有内容，不是居中留白的落地页 */
+    --sd-halo-c-1: radial-gradient(560px 380px at 14% 2%,   rgba(139, 124, 246, .11), transparent 62%);
+    --sd-halo-c-2: radial-gradient(500px 340px at 88% 8%,   rgba(59, 130, 246, .10),  transparent 60%);
+    --sd-halo-c-3: radial-gradient(700px 400px at 50% 100%, rgba(236, 72, 153, .06), transparent 62%);
 
     /* ==========================================
        二、字体

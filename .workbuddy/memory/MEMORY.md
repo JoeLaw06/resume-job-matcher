@@ -31,8 +31,22 @@
 
 ### 切换开关
 
-`static/css/pages/base.css` 顶部：注释掉 4 行 `sd/` 的 `@import`、
+`static/css/pages/base.css` 顶部：注释掉 **5** 行 `sd/` 的 `@import`、
 取消 3 行 `mac/` 的注释即可回退。旧层文件未删。
+
+> 2026-10-22 新增第 5 行 `sd/content.css`（五个内容页的专属版式）。
+> `content.css` 的规则全挂在 `body.sd-theme` 下，回退后自然不生效。
+
+### 视觉层五层结构（2026-10-22 起）
+
+```
+static/css/sd/
+  tokens.css     令牌（配色/字阶/圆角/阴影/渐变/动效/间距）
+  window.css     窗口壳（38px 标题栏 + url-pill + 顶部胶囊 chip 导航）
+  components.css 通用组件（卡片/按钮/表单/表格/标签/chip/语义整卡/统计行/差距列表）
+  pages.css      首页 / 等待页 / 报告页 三个关键页的专属布局
+  content.css    简历录入 / 岗位匹配 / 岗位库 / 岗位详情 / 关于 五个内容页的专属版式
+```
 
 ### 两条既定规矩
 
@@ -40,6 +54,8 @@
    等旧类名定义（它们被 9 个模板、上百行 CSS 引用，改定义会连锁炸）
 2. **重写复杂模板前先 diff 数据字段** —— 已有教训：改报告页业务字段渲染逻辑导致 500
    （`merged_ranges` 是数组不是 dict）。业务字段从 `git show HEAD:<file>` 取原版，只改视觉
+   → **已有工具**：`tools/diff_jinja.py`，比对改前/改后模板的 Jinja 字段集合，
+   报「丢失字段」即红。改模板前先跑这个。
 
 ---
 
@@ -89,6 +105,9 @@
 | **截图右边被切 / 拍到别的窗口** | PowerShell 抓屏有 DPI 虚拟化问题（本机缩放 125%） | **用 `tools/shoot_cdp.py`（Chrome DevTools 协议）**，抓 WebView 视口，不受屏幕坐标/DPI/遮挡影响 |
 | **CSS 改完效果没变** | 旧规则在新规则之后加载，或没放在同优先级的作用域下 | 确认 `base.css` 的 `@import` 顺序；组件规则一律挂 `body.sd-theme` 下 |
 | **属性列表被挤成竖排** | 旧 CSS 的 `grid-template-columns: repeat(auto-fill, minmax(150px,1fr))` 残留 | 只改 `display:flex` 不够，**必须显式写 `grid-template-columns: none`** |
+| **CDP 截图整体错位一页** | 页面导航后旧 target 在 `/json/list` 里还留一小会儿，`_find_cdp_target` 抓到上一页的 target | 已修：`shoot_cdp.py` 的 `_find_cdp_target(want_path=...)` 轮询等 URL 匹配的新 target。**根路径 `/` 要归一化**（`''.rstrip('/') or '/'`），否则永远匹配不上 |
+| **新 CSS 规则被旧层覆盖** | `pages/*.css` 在 `base.css` **之后**加载（见模板 `<link>` 顺序），同优先级时旧层赢 | 新层规则一律写 `body.sd-theme .sd-page--content X`（0,3,0），压住旧层的 0,1,0 / 0,2,0 |
+| **表格某列被裁切** | `white-space:nowrap` 下 `max-width` 完全失效（nowrap 时单元格只会被内容撑开） | 技能列等标签多的列要单独放开 `white-space:normal` + 给 `min-width`；表格外层套 `overflow-x:auto` 的滚动容器 |
 
 ## 验证基线（改动后必须回到这些数字）
 
