@@ -264,7 +264,11 @@ def fuse(rule_result, llm_result):
         # ===== 防线5：LLM 不可用 → 纯规则算法评分 =====
         note = 'AI 语义评分不可用，当前展示纯算法评分结果'
         if llm_result and llm_result.get('error'):
-            note += f"（原因：{llm_result['error'][:60]}）"
+            # 【2026-10-22 修正】截断长度 60 → 120
+            # 旧值 60 会把「缺少 openai 依赖（No module named 'openai'）——
+            # 请用项目 venv 的解释器启动」这类信息截掉一半，
+            # 现场看到半句话反而更困惑。真实原因要说完整。
+            note += f"（原因：{llm_result['error'][:120]}）"
         final_dims = dict(rule_dims)
         final_total = rule_total
         diff = 0.0

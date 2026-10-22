@@ -7,13 +7,13 @@
   },
   "spearman": {
     "rule": 0.8451,
-    "llm": 0.9226,
+    "llm": 0.9206,
     "final": 0.9101
   },
   "level_accuracy": {
     "rule_level": 0.4643,
-    "final_level": 0.8571,
-    "llm": 0.8462
+    "final_level": 0.8214,
+    "llm": 0.8148
   },
   "level_means": {
     "高": {
@@ -30,8 +30,8 @@
     },
     "低": {
       "rule": 16.27,
-      "llm": 39,
-      "final": 31.95,
+      "llm": 35.45,
+      "final": 30.01,
       "count": 11
     }
   },
@@ -581,12 +581,12 @@
       "human_level": "低",
       "job": "数据分析师（广告投放方向）",
       "rule_score": 26.25,
-      "llm_score": null,
-      "final_score": 29.3,
+      "llm_score": 0,
+      "final_score": 7.9,
       "rule_level": "低",
-      "llm_level": null,
-      "final_level": "低",
-      "consistency": "AI不可用",
+      "llm_level": "不匹配",
+      "final_level": "不匹配",
+      "consistency": "略有差异",
       "matched_skills": 1,
       "missing_skills": 3,
       "_rule_dims": {
@@ -595,7 +595,12 @@
         "education_score": 15.0,
         "understanding_score": 0.0
       },
-      "_llm_dims": {},
+      "_llm_dims": {
+        "skill_score": 0,
+        "experience_score": 0,
+        "education_score": 0,
+        "understanding_score": 0
+      },
       "rule_tfidf_pct": 4.17,
       "rule_skill_pct": 25.0,
       "rule_edu_pct": 1.0,

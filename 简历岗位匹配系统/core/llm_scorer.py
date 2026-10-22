@@ -335,14 +335,62 @@ def check_business_rules(data, job_skill_count):
     except (TypeError, ValueError):
         skill_score = 0
 
+    # ===============================================
+    # 「全 0」的两种截然不同成因 —— 必须靠诊断内容区分
+    # ===============================================
+    # 【问题背景（2026-10-22 实测发现）】
+    # 早期版本只判「skill_score == 0 就疑似照抄」，结果把**真实评估出的 0 分**
+    # 也判成了照抄模板，导致 AI 通道被整批丢弃。
+    # 实测案例：大数据运维简历投 Cocos 游戏开发岗，模型判定跨领域完全不匹配，
+    # 四维全给 0（这是**正确结论**），并输出了 11 条缺失技能、8 条差距对照句、
+    # 一段可执行建议 —— 诊断质量很高。但因为 skill_score==0，
+    # 被规则1 判成「疑似照抄模板」→ 重试 2 次仍全 0 → 防线5 降级。
+    # 结果：报告页显示「AI 不可用」，而 AI 其实已经给出了高质量诊断。
+    #
+    # 【两种成因的特征差异 —— 这才是判据】
+    #   A. 照抄模板：分数全 0 **且诊断内容全空**
+    #      （gaps 空、missing_skills 空、advice 空、highlights 空）
+    #      → 模型什么都没做，只是复述了 Prompt 里的示例
+    #   B. 真实评估：分数全 0 **但诊断内容详实**
+    #      → 模型逐条核验后得出的「全都不匹配」结论，是有效结果
+    #
+    # 【实测验证】
+    # 历史上 4 条被判「疑似照抄」的记录，逐条检查后**全部含真实诊断内容**，
+    # 零误判为真照抄 —— 说明旧规则从来没抓到过真的照抄模板，
+    # 只在误伤「真实 0 分」。
+    #
+    # 【为什么不能只看 gaps/missing/advice 是否为空】
+    # 「完美匹配」的真实评估，gaps 与 missing_skills 本来就该是空的
+    # （候选人确实满足所有要求）—— 但那种情况 highlights 非空、advice 非空，
+    # 且技能分不会全 0。综合判断后不会与照抄模板混淆。
+    has_diagnosis = bool(
+        data.get('gaps')
+        or data.get('missing_skills')
+        or data.get('highlights')
+        or (data.get('advice') or '').strip()
+    )
+
     # 规则1：岗位要求多门技能，但技能分为 0 → 疑似照抄
-    if job_skill_count > config.LLM_SUSPECT_SKILL_THRESHOLD and skill_score == 0:
+    # 【2026-10-22 修正】加了 has_diagnosis 前置条件：
+    # 只有「全 0 且毫无诊断内容」才判照抄；
+    # 「全 0 但有详实诊断」是真实的跨领域不匹配判定，放行。
+    if (job_skill_count > config.LLM_SUSPECT_SKILL_THRESHOLD
+            and skill_score == 0 and not has_diagnosis):
         return False, (f'疑似照抄模板：岗位要求 {job_skill_count} 项技能，'
-                       f'但技能得分返回 0')
+                       f'但技能得分返回 0，且未给出任何诊断内容')
 
     # 规则2：四维全为 0
-    if all(int(data.get(f, 0) or 0) == 0 for f in DIM_MAX):
-        return False, '四个维度得分全为 0，疑似未实际评估'
+    # 【2026-10-22 修正】加 has_diagnosis 前置条件 ——
+    # 真实跨领域不匹配就是四维全 0，但它有诊断内容，不是故障。
+    #
+    # 【规则2 不看岗位技能数（与规则1 的区别）】
+    # 规则1 的触发条件里有 job_skill_count，规则2 没有 ——
+    # 它的判据是「模型什么都没产出」，与岗位要求几门技能无关。
+    # 两条规则互补：规则1 抓「技能分 0 但其余维度有分」的照抄，
+    # 规则2 抓「四维全 0」的照抄。
+    if (all(int(data.get(f, 0) or 0) == 0 for f in DIM_MAX)
+            and not has_diagnosis):
+        return False, '四个维度得分全为 0，且未给出任何诊断内容，疑似未实际评估'
 
     # 规则3：总分为 0 但有命中技能 → 自相矛盾
     if int(data.get('total', 0) or 0) == 0 and data.get('matched_skills'):
@@ -393,12 +441,35 @@ class LLMScorer:
     def __init__(self):
         self._client = None
         self._api_unavailable = False   # API 不可用标记，避免反复重试
+        # 【2026-10-22 新增】客户端创建失败时的真实原因
+        # 旧实现用 `except Exception: return None` 把所有异常都吞掉，
+        # 报告页只能显示笼统的「API Key 未配置或客户端创建失败」，
+        # 排查时完全看不出到底是 Key 没读到、依赖没装、还是网络问题。
+        # 这里把真实异常记下来，随 error 一起透出。
+        self._client_error = ''
 
     def _get_client(self):
-        """惰性创建客户端。API Key 未配置时返回 None。"""
+        """
+        惰性创建客户端。
+
+        【2026-10-22 修正：不再吞掉真实异常】
+        旧实现：
+            try:
+                from openai import OpenAI
+                self._client = OpenAI(...)
+            except Exception:
+                return None        # ← 所有异常都变成「Key 未配置」
+        问题：`OpenAI(api_key='')` 抛的是 OpenAIError: Missing credentials，
+        `openai` 没装抛的是 ModuleNotFoundError —— 两者都被伪装成
+        「API Key 未配置」，报告页上的提示因此具有误导性。
+
+        现在把真实异常记进 self._client_error，由 _call_api 抛出。
+        """
         if self._client is not None:
             return self._client
         if not config.API_KEY:
+            self._client_error = (
+                '未配置 API Key（请在 config_local.py 中设置 ZHIPU_API_KEY）')
             return None
         try:
             from openai import OpenAI
@@ -406,9 +477,32 @@ class LLMScorer:
                 api_key=config.API_KEY,
                 base_url=config.API_BASE_URL,
                 timeout=config.LLM_SCORE_TIMEOUT,
+                # 【2026-10-22 新增】关掉 openai 客户端自带的内部重试
+                #
+                # 【为什么必须关】
+                # openai 3.x 的 DEFAULT_MAX_RETRIES = 2，意思是超时后它自己
+                # 再重试 2 次。而本模块的 score() 外面还有一层自己的重试
+                # （config.LLM_SCORE_MAX_RETRY = 2，即 3 轮尝试）。
+                # 两层相乘：单次调用最坏 60s×3 = 180s，3 轮最坏 540s = 9 分钟。
+                # 而等待页写的是「40 秒左右」—— 现场等 9 分钟是答辩事故。
+                #
+                # 【关掉之后的语义】
+                # 超时立即抛给本模块，由 score() 的重试逻辑统一处理
+                # （每轮之间退避 3s/6s），行为可预期、耗时可估算，
+                # 且失败原因能落到报告页上。
+                #
+                # 【为什么不能调大 timeout 代替】
+                # 调大 timeout 只是把等待时间往后推，9 分钟变 15 分钟而已，
+                # 而且并发 6 个岗位时排队会让实际响应更慢 —— 超时值本就
+                # 该按「单次调用实测耗时」定（实测 25~32s，60s 已有近 2 倍余量）。
+                max_retries=0,
             )
-        except Exception:
-            return None
+        except ModuleNotFoundError as e:
+            # 依赖没装：通常是用错解释器启动（例如用系统 Python 而非项目 venv）
+            self._client_error = (f'缺少 openai 依赖（{e}）—— '
+                                  f'请用项目 venv 的解释器启动')
+        except Exception as e:
+            self._client_error = f'客户端创建失败：{type(e).__name__}: {str(e)[:150]}'
         return self._client
 
     def _call_api(self, prompt, temperature=None, max_tokens=None):
@@ -417,7 +511,8 @@ class LLMScorer:
         """
         client = self._get_client()
         if client is None:
-            raise RuntimeError('API Key 未配置或客户端创建失败')
+            raise RuntimeError(self._client_error
+                               or 'API Key 未配置或客户端创建失败')
 
         resp = client.chat.completions.create(
             model=config.LLM_SCORE_MODEL,
@@ -531,10 +626,27 @@ class LLMScorer:
                 return result
 
             except Exception as e:
-                last_error = f'{type(e).__name__}: {str(e)[:200]}'
-                # 明确的不可恢复错误（Key 错误、余额不足）不再重试
-                msg = str(e)
-                if '1113' in msg or 'invalid api key' in msg.lower():
+                err_type = type(e).__name__
+                err_msg = str(e)
+                # RuntimeError 是本模块自己抛的（客户端创建失败），
+                # 消息已经是可读的中文说明，不必再加类型前缀
+                last_error = (err_msg if err_type == 'RuntimeError'
+                              else f'{err_type}: {err_msg[:200]}')
+                # 明确的不可恢复错误不再重试：
+                #   · 1113          余额不足
+                #   · invalid api key / 鉴权失败
+                #   · Missing credentials（Key 没读到）
+                #   · ModuleNotFoundError（依赖没装 —— 用错解释器了）
+                # 这些重试也没用，只会白等 3~6 秒退避。
+                low = err_msg.lower()
+                unrecoverable = (
+                    '1113' in err_msg
+                    or 'invalid api key' in low
+                    or 'missing credentials' in low
+                    or 'unauthorized' in low
+                    or err_type == 'ModuleNotFoundError'
+                )
+                if unrecoverable:
                     self._api_unavailable = True
                     break
                 # 其他错误退避后重试
