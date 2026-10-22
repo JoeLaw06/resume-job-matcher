@@ -1,9 +1,9 @@
-# CP-20261022-1437-ui-radiant-done.md
+# CP-20261022-1440-ui-radiant-done.md
 
-- 时间：2026-10-22 14:37
+- 时间：2026-10-22 14:40
 - 触发原因：换会话交接：UI 改版 P1~P6 全部完成，Radiant 风格落地
-- Git：branch=main  commit=99fa0a8  dirty=yes(10 files)
-- 变更文件：workbuddy/memory/DECISIONS.md、.workbuddy/memory/HANDOFF.md、.workbuddy/memory/STATE.md、.workbuddy/memory/checkpoints/INDEX.md、"\347\256\200\345\216\206\345\262\227\344\275\215\345\214\271\351\205\215\347\263\273\347\273\237/static/css/pages/report.css"、"\347\256\200\345\216\206\345\262\227\344\275\215\345\214\271\351\205\215\347\263\273\347\273\237/tools/p4_shots/p4-report-full.png"、"\347\256\200\345\216\206\345\262\227\344\275\215\345\214\271\351\205\215\347\263\273\347\273\237/tools/p4_shots/p4-report.png"、"\347\256\200\345\216\206\345\262\227\344\275\215\345\214\271\351\205\215\347\263\273\347\273\237/tools/p4_shots/p4-waiting.png"、"\347\256\200\345\216\206\345\262\227\344\275\215\345\214\271\351\205\215\347\263\273\347\273\237/tools/validate_fixes.py"、.workbuddy/memory/checkpoints/CP-20261022-1436-ui-radiant-done.md
+- Git：branch=main  commit=c0539d7  dirty=yes(3 files)
+- 变更文件：workbuddy/memory/HANDOFF.md、.workbuddy/memory/STATE.md、.workbuddy/memory/checkpoints/CP-20261022-1437-ui-radiant-done.md
 - 校验：M1 22/22；M2 29/29；M3 22/22；validate_fixes 断言已更新为新类名后全通过
 - 决策账本条目数：40
 - 阻塞：无
@@ -28,6 +28,10 @@
 
 UI 改版 P1~P6 已全部完成（Radiant 风格落地，8 页全迁移），**不再是待办**。
 下一个具体动作：全站视觉走查 + 8 页功能回归，把 UI 改版与 M0~M6 的整合问题一次清掉。
+
+**接手必读**：`E:\WorkBuddy 工作内容\2026-10-21\毕设UI设计\11-UI阶段交接文档.md`
+（含 Apple HIG → superdesign Radiant 的风格反转对照表、全部设计令牌、
+逐页类名、7 条踩过的坑）。原始效果图源码 `explore/a-*.html` 的数值可直接照抄。
 
 红线：11-10 打包完成；11-20 论文交付；11-25 答辩。
 **打包类动作（PyInstaller / dist / build）必须等用户明确指令** —— 用户已划过红线。
@@ -63,10 +67,9 @@ UI 改版 P1~P6 已全部完成（Radiant 风格落地，8 页全迁移），**�
 
 ## 进行中
 
-- **UI 改版 P1~P6 已完成**（Radiant 风格落地，8 页全迁移，视觉一致性约 92%）
-  - P1 pywebview 依赖与窗口能力实测 → P2 无边框窗口 + 自绘标题栏（交通灯实测收到调用）
-  - P3+P4 曾按 Apple HIG 实现 → **已被用户否决**（D-055）
-  - P6 整体重建为 Radiant 风格：新建 `static/css/sd/` 四层，8 页全改
+- **UI 改版 P1~P6 已完成**（Radiant 风格落地，8 页全迁移，视觉一致性约 92%）。
+  P3+P4 曾按 Apple HIG 实现 → **已被用户否决**（D-055）；P6 整体重建为 Radiant 风格
+  （新建 `static/css/sd/` 四层，8 页全改）。详见 D-054~D-059 与交接文档。
 - **待办（本轮主线）**：全站视觉走查 + 8 页功能回归 → 整合 M0-M6 与新 UI
 - **未做**：P7 图表图标细化、P8 Inter 字体（需解冻打包）、P9 打包、P10 总验收
 
@@ -82,7 +85,7 @@ UI 改版 P1~P6 已全部完成（Radiant 风格落地，8 页全迁移），**�
 
 | # | 问题 | 说明 | 归属 |
 |---|---|---|---|
-| 1 | **用户说「还有很多缺陷」但未给清单** | P6 交付后用户原话：「已经小有成效了 但是还有很多缺陷」。**需用户列出具体项** | 等用户 |
+| 1 | **用户说「还有很多缺陷」但未给清单** | P6 交付后用户原话。**需用户列出具体项** —— 当前唯一外部依赖 | 等用户 |
 | 2 | Inter 字体未随包 | 字宽与效果图有细微差异。Inter 是 OFL 许可**可**分发，但要下载字体+改 `build.spec`+解冻打包 | P8 |
 | 3 | emoji 跨平台质感 | Windows 用 Segoe UI Emoji（扁平），mac 用 Apple Color Emoji（立体）。形态/尺寸/位置已一致 | 无解 |
 | 4 | 旋转锥形渐变边框未用于主流程 | 效果图 CTA/进度条那两处是**静态彩虹辉光**；旋转边框是 superdesign 的 prompt 输入框组件 | 需用户指定位置 |
