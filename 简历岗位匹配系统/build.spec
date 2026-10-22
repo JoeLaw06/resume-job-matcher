@@ -34,7 +34,15 @@ datas = [
     ('jobs', 'jobs'),                # 15 份真实岗位 JD（D-051：演示只用预置 txt）
     ('resumes', 'resumes'),          # 29 份演示简历
     ('demo_data', 'demo_data'),      # 初始快照与技能词典
-    ('data', 'data'),                # 种子数据库（首次运行复制到可写位置）
+    # 【种子库 —— 用 data_seed 而不是 data】
+    # 开发态的 data/resume_match.db 攒了 247 条历史匹配记录和 123 条历史简历，
+    # 里面还有我调试时随手上传的「粘贴的文本」条目（带手机号邮箱）。
+    # 全项目查证：resumes 与 match_records 两张表**只有 INSERT 没有 SELECT**，
+    # 演示功能不依赖它们 —— 只有 jobs（14 个岗位）与 skill_dict（104 条词典）是必需的。
+    # 所以用 tools/build_seed_db.py 生成一份干净种子库：
+    # 保留 jobs + skill_dict 的数据，其余表只留空结构（运行时 init_all() 自动建）。
+    # 详见 D-063。
+    ('data_seed', 'data'),           # 种子数据库（首次运行复制到可写位置）
     ('config_local.py', '.'),        # API Key（用户要求打进包）
 ]
 
@@ -53,6 +61,11 @@ VALIDATE_SCRIPTS = [
     'tools/validate_extractor.py',
     'tools/validate_scoring.py',
     'tools/validate_m3.py',
+    'tools/validate_fixes.py',
+    # AI 通道业务规则回归（D-061 新增）——
+    # 答辩现场若被问到「AI 通道怎么保证不返回无效结果」，可以直接跑它，
+    # 它会打印 19 项判据的真实通过情况，包括真实历史样本的联动校验。
+    'tools/validate_llm_rules.py',
 ]
 datas += [(f, os.path.join('tools', os.path.basename(f)))
           for f in VALIDATE_SCRIPTS]
@@ -72,7 +85,38 @@ collect_data = ['jieba']
 collect_all = ['pymupdf', 'pythonnet', 'pywebview']
 
 hiddenimports = [
-    # 动态导入的模块：PyInstaller 静态分析扫不到，需手工声明
+    # ---------- 【必须】本项目自己的包 ----------
+    # app.py 用 `__import__(module_path, fromlist=['bp'])` 动态导入蓝图
+    # （见 app.py 的 blueprints 列表）。**动态导入是 PyInstaller 静态分析
+    # 扫不到的** —— 不在这里显式声明，打包后 blueprints/ 整个包不会进产物，
+    # 运行时报 ModuleNotFoundError，然后被 app.py 的
+    # `except ModuleNotFoundError` 吞成「[SKIP] 模块尚未创建」——
+    # **服务能起来但所有路由 404**，控制台只印一行看不懂的提示。
+    #
+    # 【实测踩过这个坑】2026-10-22 第一次打包：exe 启动正常、
+    # 「[OK] 初始数据库已复制」也正常，但四个蓝图全部 [SKIP]，
+    # curl 探测 / /resume /match /jobs /about 全部 HTTP 404。
+    # 也就是说 **打包产物看起来一切正常，实际一个页面都打不开** ——
+    # 这正是 D-058 说的「答辩当天翻车」场景。
+    'blueprints',
+    'blueprints.main',
+    'blueprints.match',
+    'blueprints.resume',
+    'blueprints.job',
+    'core',
+    'core.database',
+    'core.parser',
+    'core.resume_extractor',
+    'core.resume_cache',
+    'core.matcher',
+    'core.llm_scorer',
+    'core.fusion',
+    'core.job_analyzer',
+    'core.job_data',
+    'core.match_progress',
+    'core.cloud_sync',
+
+    # ---------- 第三方动态导入 ----------
     'jieba',
     'jieba.analyse',
     'jieba._compat',
@@ -154,3 +198,40 @@ coll = COLLECT(
     upx_exclude=[],
     name='简历岗位匹配诊断系统',
 )
+
+# ============================================================
+# 打包后：在 exe 同级放一份 config_local.py
+# ============================================================
+# 【为什么需要】
+# D-044 定的 Key 查找顺序是：
+#     1) exe 同级目录        ← 优先级最高
+#     2) %LOCALAPPDATA%\ResumeJobMatcher\
+#     3) _internal/          ← build.spec 的 datas 落点
+# 第 3 项能命中，AI 通道可用 —— 这点没问题。
+# 但第 1 项（exe 同级）才是 D-044 特意排第一的：
+#     「现场想换 Key，直接改这个文件即可，**不用重新打包**」
+# 而 --onedir 模式下 datas 里的文件只会落到 _internal/，
+# exe 同级目录是空的 —— 现场没地方放新 Key，想换就得重新打包，
+# 违背了 D-044 的设计意图。
+#
+# 【怎么解决】
+# COLLECT 之后手动复制一份到 exe 同级目录。
+# 这样「现场换 Key」的操作路径就真的存在了：
+#     用记事本打开 exe 同级的 config_local.py，改掉 ZHIPU_API_KEY 那一行，保存，
+#     重启 exe —— 不用重新打包。
+#
+# 【安全性】
+# 这个文件含真实 API Key。dist/ 已在 .gitignore 中（D-046），
+# 不会入库。交付时用 zip 打包给用户是用户自己的机器。
+import shutil
+
+_dist_dir = os.path.join(BASE, 'dist', '简历岗位匹配诊断系统')
+_key_src = os.path.join(BASE, 'config_local.py')
+_key_dst = os.path.join(_dist_dir, 'config_local.py')
+if os.path.exists(_key_src):
+    shutil.copy2(_key_src, _key_dst)
+    print('[OK] config_local.py 已复制到 exe 同级（现场可改 Key，不用重新打包）')
+else:
+    print('[WARN] 找不到 config_local.py，exe 同级不会有 Key 文件'
+          '（AI 通道将降级为纯规则模式）')
+

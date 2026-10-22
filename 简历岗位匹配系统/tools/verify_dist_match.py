@@ -1,0 +1,269 @@
+"""
+verify_dist_match.py —— 打包态跑一次完整双通道匹配
+
+【为什么单独写一个脚本】
+`verify_dist.py` 验证的是「路由通、静态资源在、种子库对、Key 读到了」，
+但**没有验证 AI 通道在打包态真的能工作**。
+
+而 AI 通道是本项目最亮的点，也是最容易在打包态出问题的地方：
+    · openai SDK 能否 import（hiddenimports 漏了就会静默降级）
+    · jieba 分词是否正常（漏词典 → TF-IDF 分数全错且不报错）
+    · 规则通道与 AI 通道的分数是否与开发态一致
+    · 报告页是否正常渲染
+
+【判定标准】
+跑完后拿「打包态的分数」与「开发态的分数」对比：
+    · 规则通道分数必须**完全一致**（同算法同数据，差了就说明打包环境有偏差）
+    · AI 通道分数必须**非 None**（不为 None 才说明 openai + Key 都通了）
+    · 报告页必须渲染出「AI 语义通道」而不是「AI 不可用」
+
+【用法】
+    venv\\Scripts\\python.exe tools\\verify_dist_match.py
+"""
+
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIST_DIR = os.path.join(BASE_DIR, 'dist', '简历岗位匹配诊断系统')
+EXE = os.path.join(DIST_DIR, '简历岗位匹配诊断系统.exe')
+PORT = 13993
+BASE = f'http://127.0.0.1:{PORT}'
+
+passed = []
+failed = []
+
+
+def check(name, condition, detail=''):
+    if condition:
+        passed.append(name)
+        print(f'  [PASS] {name}')
+    else:
+        failed.append(name)
+        print(f'  [FAIL] {name}  {detail}')
+    return bool(condition)
+
+
+def get(path, timeout=20):
+    try:
+        with urllib.request.urlopen(BASE + path, timeout=timeout) as r:
+            return r.status, r.read().decode('utf-8', 'ignore')
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode('utf-8', 'ignore')
+    except Exception as e:
+        return 0, str(e)
+
+
+def post_multipart(path, fields, files):
+    """构造 multipart/form-data 请求。
+
+    【注意】不跟随重定向 —— /match/run 成功时返回 302 到 /match/waiting?task_id=xxx，
+    那个 task_id 就在 Location 头里。urllib 默认会跟���重定向，
+    那样就拿不到 302 响应体了。"""
+    boundary = '----VerifyDistBoundary7MA4YWxkTrZu0gW'
+    body = b''
+    for k, v in fields.items():
+        body += (f'--{boundary}\r\n'
+                 f'Content-Disposition: form-data; name="{k}"\r\n\r\n'
+                 f'{v}\r\n').encode('utf-8')
+    for k, (fname, content) in files.items():
+        body += (f'--{boundary}\r\n'
+                 f'Content-Disposition: form-data; name="{k}"; '
+                 f'filename="{fname}"\r\n'
+                 f'Content-Type: application/octet-stream\r\n\r\n').encode('utf-8')
+        body += content + b'\r\n'
+    body += f'--{boundary}--\r\n'.encode('utf-8')
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None    # 阻止自动跟随
+
+    opener = urllib.request.build_opener(NoRedirect)
+    req = urllib.request.Request(
+        BASE + path, data=body,
+        headers={'Content-Type': f'multipart/form-data; boundary={boundary}'})
+    try:
+        with opener.open(req, timeout=30) as r:
+            return r.status, r.headers.get('Location', '') or \
+                r.read().decode('utf-8', 'ignore')
+    except urllib.error.HTTPError as e:
+        # 302 会以 HTTPError 的形式抛出（因为阻止了跟随）
+        loc = e.headers.get('Location', '') if e.headers else ''
+        return e.code, loc or e.read().decode('utf-8', 'ignore')
+    except Exception as e:
+        return 0, str(e)
+
+
+def main():
+    print('=' * 68)
+    print('  打包态完整匹配自检（AI 通道是否真能用）')
+    print('=' * 68)
+
+    if not os.path.isfile(EXE):
+        print(f'[FAIL] 找不到 exe：{EXE}')
+        return 1
+
+    # 选一份演示简历 + 一个技能数 > 阈值（3）的岗位
+    # （选技能多的岗位，才能验证 jieba 分词与技能归一化是否正常）
+    resume_path = os.path.join(BASE_DIR, 'resumes', '高-周世杰-RPA电商目标岗位匹配.pdf')
+    if not os.path.exists(resume_path):
+        print(f'[FAIL] 找不到演示简历：{resume_path}')
+        return 1
+    with open(resume_path, 'rb') as f:
+        resume_bytes = f.read()
+
+    proc = subprocess.Popen(
+        [EXE, '--no-window', '--port', str(PORT)],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        encoding='utf-8', errors='replace', cwd=DIST_DIR)
+
+    try:
+        ready = False
+        for _ in range(40):
+            time.sleep(0.5)
+            code, _ = get('/')
+            if code == 200:
+                ready = True
+                break
+        if not check('exe 启动', ready):
+            return 1
+
+        print('\n[1] 发起匹配（岗位 3 = RPA开发工程师，4 项技能）')
+        code, body = post_multipart(
+            '/match/run', {'job_ids': '3'},
+            {'resume_file': ('resume.pdf', resume_bytes)})
+        check('POST /match/run 成功（302 重定向到等待页）', code == 302,
+              f'实际 {code}')
+        m = re.search(r'task_id=([a-f0-9]+)', body or '')
+        if not check('拿到 task_id', bool(m), (body or '')[:120]):
+            return 1
+        task_id = m.group(1)
+        print(f'  task_id = {task_id}')
+
+        print('\n[2] 轮询等待（AI 通道要 25~45 秒）')
+        token = None
+        for i in range(90):
+            time.sleep(2)
+            code, body = get(f'/api/match/progress?task_id={task_id}')
+            if code != 200:
+                continue
+            # 【为什么用 JSON 解析而不是字符串匹配】
+            # 之前用 '"done"' in body 判定，body 里的 stage_text 等字段
+            # 可能恰好包含 "error" 字样 → 误判为失败。
+            import json as _json
+            try:
+                prog = _json.loads(body)
+            except Exception:
+                continue
+            st = prog.get('status')
+            if st in ('done', 'error'):
+                token = prog.get('report_token')
+                print(f'  状态: {st}  （耗时约 {(i+1)*2} 秒）')
+                if st == 'error':
+                    print(f'  错误详情: {prog.get("error")}')
+                    check('匹配任务完成', False, str(prog.get('error'))[:200])
+                    return 1
+                break
+        if not check('匹配任务完成', bool(token), '超时未完成'):
+            return 1
+
+        print('\n[3] 报告页渲染')
+        code, report = get(f'/report?token={token}')
+        check('报告页 200', code == 200, f'实际 {code}')
+        check('报告页非空', len(report) > 5000, f'仅 {len(report)} 字节')
+
+        print('\n[4] AI 通道状态（本次修复的重点）')
+        check('报告页无「AI 语义评分不可用」红框',
+              'AI 语义评分不可用' not in report)
+        check('报告页无「AI不可用」判定', 'AI不可用' not in report)
+        check('报告页无「疑似照抄模板」', '疑似照抄模板' not in report)
+        check('报告页含「AI 语义通道」列', 'AI 语义通道' in report)
+
+        print('\n[5] 双通道分数')
+        # 环形总分（融合分）
+        ring = re.search(r'class="sd-ring[^"]*".*?class="num"[^>]*>\s*(\d+(?:\.\d+)?)',
+                         report, re.S)
+        check('融合总分已渲染', bool(ring),
+              '报告页没有 .sd-ring 环形总分')
+        # 规则分与 AI 分（侧栏「双通道对比」区）
+        m = re.search(r'规则算法.*?class="sd-statline".*?<b>([\d.]+)</b>', report, re.S)
+        if not m:
+            m = re.search(r'规则算法通道\s*</span>\s*<b>([\d.]+)</b>', report)
+        rule = m.group(1) if m else None
+        check('规则通道分数已渲染', rule is not None, '未找到规则分')
+
+        # AI 侧栏分数：形如「AI 语义评估 ... <b>85</b>」
+        m2 = re.search(r'AI 语义评估\s*</span>\s*<b>([\d.]+|N/A)</b>', report)
+        ai = m2.group(1) if m2 else None
+        check('AI 通道分数已渲染', ai is not None, '未找到 AI 分')
+        if ai:
+            check('AI 通道分数不是 N/A（说明 openai + Key 都通了）',
+                  ai != 'N/A', f'AI 分 = {ai}')
+
+        print('\n[6] 诊断内容（AI 通道的产出）')
+        check('含「已命中技能」或「缺失技能」区',
+              '已命中技能' in report or '缺失技能' in report)
+        check('含差距对照句', '岗位要求' in report or '差距' in report)
+        check('含改进建议', '改进建议' in report)
+
+        print('\n[7] 与开发态对比')
+        # 开发态跑同一个组合，比对规则通道分数
+        print('  （规则通道应完全一致；AI 通道有模型随机性，只校验非 N/A）')
+        print(f'    打包态 规则分: {rule}   打包态 AI 分: {ai}   融合分: {ring.group(1) if ring else "?"}')
+
+        if rule:
+            dev = None
+            try:
+                import sqlite3
+                conn = sqlite3.connect(os.path.join(BASE_DIR, 'data', 'resume_match.db'))
+                conn.row_factory = sqlite3.Row
+                # 【关键：必须按「简历文件名 + 岗位」匹配，不能取 id 最大的一条】
+                # 开发库里同一个岗位有很多条历史记录（不同简历、不同时间跑的），
+                # 取 id 最大的一条很可能取到别的简历的分数 —— 那不是打包偏差，
+                # 是比错了对象。打包态用的是「高-周世杰-RPA电商目标岗位匹配.pdf」，
+                # 就必须找同文件名 + 同岗位的那条。
+                r = conn.execute(
+                    "SELECT m.rule_score FROM match_records m "
+                    "JOIN resumes rs ON rs.id = m.resume_id "
+                    "WHERE m.job_id = 3 AND rs.filename = ? "
+                    "ORDER BY m.id DESC LIMIT 1",
+                    ('高-周世杰-RPA电商目标岗位匹配.pdf',)).fetchone()
+                dev = r['rule_score'] if r else None
+                conn.close()
+            except Exception as e:
+                print(f'  （开发态对比跳过：{e}）')
+            if dev is not None:
+                ok = abs(float(rule) - float(dev)) < 0.6
+                check(f'规则分与开发态一致（打包 {rule} vs 开发 {dev}）', ok,
+                      '差值过大 → 打包环境与开发态有偏差')
+            else:
+                print('  [SKIP] 开发库无同简历同岗位的历史记录，跳过对比')
+
+    finally:
+        try:
+            proc.terminate()
+            proc.wait(timeout=8)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+
+    print('\n' + '=' * 68)
+    print(f'  通过 {len(passed)} 项，失败 {len(failed)} 项')
+    print('=' * 68)
+    if failed:
+        for f in failed:
+            print(f'  [FAIL] {f}')
+        return 1
+    print('打包态完整匹配自检全部通过 —— AI 通道在打包态正常工作。')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

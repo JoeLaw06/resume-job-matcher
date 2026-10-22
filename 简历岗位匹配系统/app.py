@@ -52,7 +52,28 @@ def create_app():
             module = __import__(module_path, fromlist=['bp'])
             app.register_blueprint(module.bp)
             print(f'[OK] 蓝图注册成功: {module_path} ({desc})')
-        except ModuleNotFoundError:
+        except ModuleNotFoundError as e:
+            # 【为什么这里要区分「开发期没写」与「打包期漏收」】
+            # 原本所有 ModuleNotFoundError 都被吞成「[SKIP] 模块尚未创建」，
+            # 结果 2026-10-22 第一次打包时，四个蓝图全部因为
+            # **PyInstaller 没扫到 __import__ 动态导入**而缺包，
+            # 控制台只印四行「[SKIP] 模块尚未创建」——
+            # 服务照常启动、种子库照常复制、看起来一切正常，
+            # 但所有路由 404，**打包产物一个页面都打不开**。
+            #
+            # 现在区分两种情况：
+            #   · 开发期真的没写这个模块 → 跳过（保留原行为）
+            #   · 打包期模块应该在但没进包 → **明确报致命错误**
+            # 判据：模块目录存在（说明源码在）但 import 失败（说明没打进包）
+            import os as _os
+            _pkg_dir = _os.path.join(
+                _os.path.dirname(_os.path.abspath(__file__)),
+                module_path.split('.')[0])
+            if _os.path.isdir(_pkg_dir):
+                print(f'[FATAL] 蓝图模块存在但无法导入（打包时漏收）：{module_path}')
+                print(f'        原因: {type(e).__name__}: {e}')
+                print('        → 检查 build.spec 的 hiddenimports 是否包含该模块')
+                raise
             print(f'[SKIP] 模块尚未创建，跳过: {desc}')
         except Exception as e:
             # 其他异常（变量名写错、路由冲突等）必须打印出来，

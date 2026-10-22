@@ -187,10 +187,26 @@ check('字段缺失时补 0 并告警', passed3c and len(warns3c) >= 4,
 # ============================================================
 # 三、与真实历史样本的联动校验
 # ============================================================
-print('\n[3] 真实历史样本（读 data/resume_match.db）')
+print('\n[3] 真实历史样本（读数据库）')
 
-db_path = os.path.join(BASE_DIR, 'data', 'resume_match.db')
-if os.path.exists(db_path):
+# 【为什么有两个候选路径】
+# 开发态：<项目>/data/resume_match.db（含全部历史记录）
+# 打包态：种子库在 <_internal>/data/，但**开发残留记录已被清空**
+#         （见 tools/build_seed_db.py 与 D-063），
+#         所以打包态读种子库拿不到历史样本 —— 这一段会跳过。
+# 真正的历史样本在演示机的可写库 %LOCALAPPDATA%\ResumeJobMatcher\data\ 下。
+import config as _config
+
+_db_candidates = [
+    os.path.join(BASE_DIR, 'data', 'resume_match.db'),
+    os.path.join(_config.DATA_FOLDER, 'resume_match.db'),
+]
+db_path = next((p for p in _db_candidates if os.path.exists(p)), None)
+
+if not db_path:
+    print('  [SKIP] 未找到数据库文件，跳过历史样本联动校验')
+else:
+    print(f'  数据库：{db_path}')
     import sqlite3
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -202,6 +218,8 @@ if os.path.exists(db_path):
         d = json.loads(row['llm_detail'])
         ok, msg = check_business_rules(d, 4)
         check('历史 id=226（截图那次）→ 修复后放行', ok, f'实际拦下：{msg}')
+    else:
+        print('  [SKIP] 无 id=226（干净种子库不含历史记录）')
 
     # v1.0 真照抄样本 → 仍应拦下
     row = conn.execute(
@@ -210,6 +228,8 @@ if os.path.exists(db_path):
         d = json.loads(row['llm_detail'])
         ok, msg = check_business_rules(d, 4)
         check('历史 id=104（v1.0真照抄）→ 仍拦截', not ok, f'实际放行了：{msg}')
+    else:
+        print('  [SKIP] 无 id=104（干净种子库不含历史记录）')
 
     # 全量扫描：历史上所有「疑似照抄」的记录，修复后应全部放行
     #
@@ -222,23 +242,25 @@ if os.path.exists(db_path):
     rows = conn.execute(
         "SELECT id, llm_detail, fusion_note FROM match_records "
         "WHERE llm_status='failed' AND llm_detail != ''").fetchall()
-    wrongly_rejected = []
-    for r in rows:
-        d = json.loads(r['llm_detail'])
-        ok, msg = check_business_rules(d, 4)
-        if not ok:
-            # 仍被拦 → 必须是「多维度给满分」的照抄上限样本
-            full_dims = sum(
-                1 for f, mx in (('skill_score', 40), ('experience_score', 25),
-                                ('education_score', 15), ('understanding_score', 20))
-                if int(d.get(f, 0) or 0) >= mx)
-            if full_dims < 2:
-                wrongly_rejected.append((r['id'], msg))
-    check(f'历史上 {len(rows)} 条失败记录：无「真实0分」被误伤',
-          not wrongly_rejected, f'仍被误伤：{wrongly_rejected}')
+    if not rows:
+        # 打包态的干净种子库里没有历史失败记录（开发残留已被清空，见 D-063）
+        print('  [SKIP] 该数据库无历史失败记录（干净种子库），跳过全量扫描')
+    else:
+        wrongly_rejected = []
+        for r in rows:
+            d = json.loads(r['llm_detail'])
+            ok, msg = check_business_rules(d, 4)
+            if not ok:
+                # 仍被拦 → 必须是「多维度给满分」的照抄上限样本
+                full_dims = sum(
+                    1 for f, mx in (('skill_score', 40), ('experience_score', 25),
+                                    ('education_score', 15), ('understanding_score', 20))
+                    if int(d.get(f, 0) or 0) >= mx)
+                if full_dims < 2:
+                    wrongly_rejected.append((r['id'], msg))
+        check(f'历史上 {len(rows)} 条失败记录：无「真实0分」被误伤',
+              not wrongly_rejected, f'仍被误伤：{wrongly_rejected}')
     conn.close()
-else:
-    print('  [SKIP] 数据库不存在，跳过历史样本联动校验')
 
 
 # ============================================================

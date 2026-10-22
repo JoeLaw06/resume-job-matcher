@@ -43,6 +43,36 @@ import threading
 import time
 import webbrowser
 
+# ============================================================
+# 控制台输出编码（打包态必需）
+# ============================================================
+# 【现象】
+# 打包后的 exe 在 Windows 控制台里打中文全是乱码：
+#     [����] ������λƥ�����ϵͳ ��������������˿�
+# 而开发态（venv\Scripts\python.exe）完全正常。
+#
+# 【原因】
+# PyInstaller 把源码按 **UTF-8** 编译进 exe，Python 的 stdout
+# 默认按 **UTF-8** 写出；但 Windows 控制台的代码页默认是 **GBK(936)**，
+# 于是「UTF-8 字节 → GBK 解码」就变成了乱码。
+# 开发态不乱码是因为终端（Windows Terminal / PowerShell）
+# 用了 UTF-8 代码页，而打包后的 exe 走的是 conhost 的默认代码页。
+#
+# 【修法】
+# 启动时把 stdout/stderr 重新配置为 UTF-8，并让 Python 在输出时
+# 用「replace」兜底（万一有字符真的编不进 GBK 也不至于抛异常）。
+#
+# 【为什么放在这里而不是 app.py】
+# launcher.py 是 exe 的入口，所有控制台输出（含 app.py 里的）
+# 都要经过它 —— 在这里设一次就够。且 `--no-window` 调试模式下
+# 输出也走同一套编码。
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    # 老版本 Python 或 stdout 被重定向为不可配置对象 → 忽略
+    pass
+
 # 保证从任意工作目录启动都能 import 到项目模块
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:

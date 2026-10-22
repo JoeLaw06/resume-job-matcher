@@ -1711,3 +1711,81 @@ AI 通道降级 → 该样本压根没写进 v2.0 缓存 → 统计里 `llm_scor
   可能要给标注规范补一句「档位指与目标岗位的匹配度」
 
 ---
+### D-063 | 2026-10-22 17:35 | 状态:生效
+
+**决策**：打包交付补三项修正，并确立「打包产物必须自检」的硬规矩：
+
+1. **build.spec 的 `hiddenimports` 补齐本项目自己的包**
+   （`blueprints.*` 四个蓝图 + `core.*` 全部模块）
+2. **app.py 的蓝图注册区分「开发期没写」与「打包期漏收」**
+   —— 后者**直接抛异常终止启动**，不再被吞成「[SKIP] 模块尚未创建」
+3. **launcher.py 入口把 stdout/stderr 重配为 UTF-8** —— 修打包态中文乱码
+4. **种子库改用 `data_seed/`**（新工具 `tools/build_seed_db.py` 生成）——
+   只保留 jobs(14) + skill_dict(104)，清空 247 条历史匹配记录与 123 条历史简历
+5. **`validate_fixes.py` / `validate_llm_rules.py` 一并打进包**（答辩现场可当场跑）
+
+**理由**：
+
+### 1. 第一次打包产出了「看起来完全正常、实际一个页面都打不开」的产物
+
+第一次打包（`cede95e` 之后）跑完没报错，exe 启动正常，
+控制台还打印了「[OK] 初始数据库已复制到可写目录」「[OK] 技能词典导入完成，共 104 条」。
+**但 curl 探测 `/` `/resume` `/match` `/jobs` `/about` 全部 HTTP 404。**
+
+根因：`app.py:52` 用 `__import__(module_path, fromlist=['bp'])` **动态导入**蓝图，
+PyInstaller 的静态分析扫不到字符串形式的模块名 → `blueprints/` 与 `core/`
+**整个包都没进产物**（实测 `_internal/blueprints` 目录不存在）。
+
+更糟的是 `app.py` 原本的异常处理把所有 `ModuleNotFoundError` 吞成
+「[SKIP] 模块尚未创建，跳过: M0 首页」——
+**四个蓝图全被跳过时，控制台只是印了四行看起来像"正常开发进度"的提示**，
+而服务照常启动、端口照常监听。这个静默失败模式正是 D-058
+「答辩现场才发现问题」所警告的。
+
+**这是本次打包最重要的发现**：如果只看「打包成功 + exe 能启动」就交付，
+答辩当天双击 exe 会得到一个全 404 的应用。
+
+### 2. 修法不是「加 hiddenimports 就完了」
+
+只加 `hiddenimports` 能修好本次的问题，但**下次再加动态导入还会重演**。
+所以同时改了 app.py 的异常处理：模块目录存在却 import 失败 →
+判定为「打包期漏收」→ **打印 [FATAL] 并终止启动**。
+宁可启动失败，也好过静默地给出一个全 404 的应用。
+
+### 3. 打包态中文乱码
+
+exe 控制台输出全是 `[����] ������λƥ��`，
+而开发态完全正常。原因是 PyInstaller 按 UTF-8 编译源码、
+Python 按 UTF-8 写 stdout，而 Windows conhost 默认代码页是 GBK(936)。
+在 launcher.py 入口 `sys.stdout.reconfigure(encoding='utf-8')` 一次即可
+（launcher 是 exe 入口，所有输出都经过它）。
+
+### 4. 种子库为什么要重做
+
+开发态 `data/resume_match.db` 有 **247 条历史匹配记录**（含大量
+`llm_status='failed'` 的降级测试记录）与 **123 条历史简历**
+（其中「粘贴的文本」条目带着我调试时的手机号 `158-7745-3390` 等）。
+
+全项目 grep 确认：`resumes` 与 `match_records` 两张表**只有 INSERT 没有 SELECT** ——
+演示功能不依赖它们。必需的数据只有 `jobs`(14) 与 `skill_dict`(104)。
+
+新工具 `tools/build_seed_db.py` 生成干净种子库（1188 KB → 64 KB），
+build.spec 改为收集 `data_seed/`。
+理由：种子库的定位是「目标机首次运行时的初始状态」，
+带着开发期残留和陌生手机号进交付物是负资产。
+
+### 5. 影响范围
+
+- `build.spec`（hiddenimports 补 20 个项目内模块、datas 改 data_seed/、验证脚本 +2）
+- `app.py`（蓝图注册的异常处理）
+- `launcher.py`（stdout 编码）
+- 新增 `tools/build_seed_db.py`
+- `tools/validate_llm_rules.py`（打包态下历史样本校验优雅跳过）
+- `.gitignore`（`data_seed/` 属构建产物，不入库）
+
+**推翻此决策的触发条件**：
+- 若未来把蓝图注册改成静态 import（`from blueprints import main`）——
+  则 `hiddenimports` 里那批项目内模块可以删掉
+- 若打包目标平台变化（如出 macOS 版）—— 乱码修法与种子库路径需重测
+
+---
