@@ -1,47 +1,33 @@
 /* ===============================================
    report.css —— report.html 的页面专属样式
    由原模板内联 <style> 块迁移而来（视觉零改动）
+
+   【P6 视觉改版后的清理说明】
+   P6 把报告页整体换成 superdesign Radiant 风格（详见 static/css/sd/），
+   本文件里与旧视觉绑定的规则已失效：
+     · .score-hero / .score-circle / .score-num / .score-label
+       —— 总分改成 .sd-ring 环形 SVG（sd/pages.css）
+     · .viz-grid / .viz-box / .viz-title / .viz-sub / .viz-legend / .dot-*
+       —— 图表区改成 .sd-viz / .sd-vizbox / .sd-legend（sd/pages.css）
+     · .gap-item / .highlight-item
+       —— 改成 .sd-gap（sd/components.css）
+     · .level-* —— 档位配色改成 .sd-ring .lv（sd/pages.css）
+   这些规则在本文件里留着没有作用，且会在视觉走查时误导判断，故已删除。
+
+   【保留说明】
+   .job-tab 保留 —— 它是 report.js 的 DOM 钩子（switchJob 按 .job-tab 找标签），
+   样式改由 sd/components.css 的 .sd-chip 提供。
+   但本文件在 base.css **之后**加载，同特异性的 .job-tab 会覆盖 .sd-chip 的
+   胶囊圆角与内边距，所以这里把 .job-tab 的样式全部清掉，
+   只保留 report.js 依赖的 .active 语义（改为只标记状态、不设外观）。
    =============================================== */
 
 /* ---- 报告页专属样式 ---- */
-        .score-hero { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
-        @media (max-width: 800px) { .score-hero { grid-template-columns: 1fr; } }
 
-        .score-circle { width: 200px; height: 200px; border-radius: 50%; display: flex;
-            flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; }
-        .score-num { font-size: 52px; font-weight: 700; line-height: 1; }
-        .score-label { font-size: 13px; margin-top: 6px; }
-
-        /* CSS class 用单字（MatchLevel.value），展示文案用 display_name（D-027）
-           好处：改中文文案不会打乱样式绑定 */
-        .level-高 { background: #e3f5ea; color: #1e6b3d; }
-        .level-中 { background: #e6f0fa; color: #1f4e79; }
-        .level-低 { background: #fdf6e8; color: #8a5a08; }
-        .level-不匹配 { background: #fdecea; color: #922b21; }
-        /* 兼容历史落库数据（改枚举前存的中文全称） */
-        .level-高度匹配 { background: #e3f5ea; color: #1e6b3d; }
-        .level-中度匹配 { background: #e6f0fa; color: #1f4e79; }
-        .level-低度匹配 { background: #fdf6e8; color: #8a5a08; }
-
-        /* ---------- 可视化区块（ECharts 容器）---------- */
-        .viz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
-        @media (max-width: 900px) { .viz-grid { grid-template-columns: 1fr; } }
-
-        .viz-box { border: 1px solid var(--color-border); border-radius: var(--radius);
-                   padding: 14px 16px 10px; background: #fff; }
-        .viz-title { font-size: 14px; font-weight: 700; color: var(--color-text); }
-        .viz-sub { font-size: 12px; color: var(--color-text-muted); margin: 3px 0 8px; }
+/* ---------- 可视化区块（ECharts 容器）---------- */
         .chart { width: 100%; }
         .chart-radar { height: 300px; }
         .chart-bar { height: 300px; }
-
-        .viz-legend { display: flex; gap: 16px; justify-content: center;
-                      font-size: 12px; color: var(--color-text-muted); padding-top: 4px; }
-        .viz-legend .dot { display: inline-block; width: 9px; height: 9px;
-                           border-radius: 2px; margin-right: 5px; vertical-align: middle; }
-        .dot-rule { background: #2c5aa0; }
-        .dot-llm { background: #6b46c1; }
-        .dot-fused { background: #2e9e5b; }
 
         /* 双通道对比表 */
         .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -62,16 +48,8 @@
         .info-box.warn { border-left-color: var(--color-warning); background: #fdf9f0; }
         .info-box.danger { border-left-color: var(--color-danger); background: #fdf5f4; }
 
-        .gap-item { padding: 9px 12px; background: #fdf5f4; border-radius: 6px; margin-bottom: 7px;
-            font-size: 13px; border-left: 3px solid var(--color-danger); }
-        .highlight-item { padding: 9px 12px; background: #f0f9f4; border-radius: 6px; margin-bottom: 7px;
-            font-size: 13px; border-left: 3px solid var(--color-success); }
-
-        .job-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-        .job-tab { padding: 7px 14px; border: 1px solid var(--color-border); border-radius: 6px;
-            font-size: 13px; cursor: pointer; background: #fff; transition: all .15s; }
-        .job-tab:hover { border-color: var(--color-primary); }
-        .job-tab.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+        /* job-tab 只作为 report.js 的 DOM 钩子，外观由 .sd-chip 提供 */
+        .job-tab { cursor: pointer; }
         .job-panel { display: none; }
         .job-panel.active { display: block; }
 

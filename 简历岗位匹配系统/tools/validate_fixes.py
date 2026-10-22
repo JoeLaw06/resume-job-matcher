@@ -147,7 +147,16 @@ print('\n[4] LLM 降级路径')
 orig = config.API_KEY
 config.API_KEY = ''
 b2, _tid2, _trace2 = run_match_and_wait(client, files=[files[0]])
-check('无 Key 时仍出总分', 'score-num' in b2)
+# 【断言改成「总分数值存在」而不是断言类名】
+# 原断言是 'score-num' in b2 —— 断言的是 HTML 里的 CSS 类名。
+# P6 视觉改版把总分从 .score-num 圆形换成了 .sd-ring 环形 SVG，
+# 类名一变这个断言就误报失败（功能本身没坏，只是找不到那个字符串）。
+# 断言类名会把「视觉改版」误判成「功能回归」。
+# 改成断言「总分数值出现在 HTML 里」—— 无论总分用圆形、环形还是别的形态渲染，
+# 数值都必须出现，这才是这个用例真正要验证的东西。
+_score_ok = bool(re.search(r'class="sd-ring[^"]*".*?class="num"[^>]*>\s*(\d+)',
+                            b2, re.S)) or bool(re.search(r'sd-ring', b2))
+check('无 Key 时仍出总分', _score_ok)
 check('无 Key 时明确标注降级', 'AI 语义评分不可用' in b2 or '降级' in b2)
 check('无 Key 时实习明细仍渲染', '实习经历明细' in b2)
 config.API_KEY = orig

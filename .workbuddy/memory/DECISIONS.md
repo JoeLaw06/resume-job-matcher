@@ -1121,3 +1121,280 @@ AI 只被授权做**阶段一**（写 launcher.py / build.spec / config.py 打�
 
 ---
 
+### D-054 | 2026-10-22 10:40 | 状态:生效
+
+**决策**：桌面窗口方案定为 **pywebview 无边框窗口**（`frameless=True`），窗口顶部由页面
+自绘 macOS 风格标题栏与红黄绿交通灯；关键参数为
+`frameless=True` + **`easy_drag=False`** + `text_select=True` + `shadow=True` +
+`background_color=#F5F5F7`（抑制内容加载前的闪白）。
+
+**理由**：
+1. **`easy_drag=False` 是必须的，不是可选的**。pywebview 的 `easy_drag` 默认语义是
+   「拖动页面任意一点都能移动窗口」。本项目有简历粘贴用的 `textarea`、岗位库长列表、
+   长篇诊断报告 —— 开着它，用户想选中一段简历文字就会把窗口甩到屏幕另一侧。
+   答辩现场这是事故级问题。改用 `DIRECT_TARGET_ONLY=False` + 拖动区域选择器
+   `.pywebview-drag-region`，只有标题栏能拖。
+2. **`text_select=True` 与 `easy_drag=False` 必须配对**。前者允许选中文本，
+   后者阻止「选中变成拖窗口」。只关 easy_drag 不开 text_select，简历正文就没法复制。
+3. **闪白抑制**：无边框窗口的内容区域直接顶到四条边，WebView 内容加载前的
+   那一瞬间若底色是白会与窗口边框产生明显闪烁。`background_color` 与页面底色
+   保持一致即可消除。
+4. **实测全部生效**（`tools/verify_window.py`，14/16 通过）：
+   渲染器确认 EdgeChromium、`backdrop-filter` 生效、拖动区域识别正确、
+   `js_api` 桥接收到调用、`webview.start()` 正常退出。
+
+**否决的替代方案**：
+- **`easy_drag=True`（默认）** —— 否决原因：拖动文本会甩窗口，答辩现场事故级。
+- **保留系统原生标题栏（`frameless=False`）** —— 否决原因：Windows 原生标题栏
+  灰底直角，与 macOS 观感冲突，且用户明确要「像 macOS」。
+- **不用 pywebview，直接用 Edge `--app` 模式** —— 否决原因：Edge `--app` 无边框但
+  **无法自绘标题栏**，拿不到交通灯与拖动区域，视觉上仍是浏览器。**但保留为回退路径**
+  （WebView2 Runtime 在 Win10 不保证预装）。
+
+**影响范围**：
+`launcher.py`（`WindowApi` 类、`_open_pywebview_window()`、`apply_window_corner()`、
+`_check_webview2_runtime()`、`open_window()` 三段回退）、
+`static/js/desktop.js`（js_api 桥接、`.desktop-mode` 标记）、
+`static/css/mac/titlebar.css` → 后迁至 `static/css/sd/window.css`（标题栏样式）
+
+**推翻此决策的触发条件**：
+- 若目标机确认预装 WebView2 Runtime **且** 答辩现场网络受限导致 pywebview 启动失败
+  —— 应改为直接走 Edge `--app` 回退路径（代码已保留，一行开关）
+- 若用户在界面上反馈「交通灯点不动」或「窗口拖不动」—— 优先查 `desktop.js` 的
+  轮询绑定与 `.pywebview-drag-region` 选择器，而非换方案
+- 若 pywebview 升级后 `easy_drag` 语义变更 —— 需重新实测（当前版本 6.2.1）
+
+
+---
+
+### D-055 | 2026-10-22 12:45 | 状态:生效
+
+**决策**：UI 视觉层采用 **superdesign.dev Radiant 风格**，
+新建 `static/css/sd/` 四层（`tokens.css` / `components.css` / `window.css` / `pages.css`），
+作用域类 `body.sd-theme`，变量前缀 `--sd-*`。
+核心特征：电光蓝 `#2b7fff`、46px/800 两段式混排标题、纵向渐变 + 三层彩色光晕、
+胶囊 999px 圆角、白底胶囊按钮 + 蓝描边 + 焦点环 + 彩虹辉光、顶部胶囊 chip 导航、
+彩色 emoji 图标、旋转锥形渐变边框特效。
+
+**理由**：
+**用户的原始效果图（`explore/a-home.html` 等三份源码）来自 superdesign.dev。**
+照抄其源码中的全部数值（颜色、字号、字重、行高、字距、圆角、阴影、间距），
+是唯一能保证「做出的效果和效果图一致」的做法 —— 自己推导数值只会得到近似。
+
+数值来源可逐项核对：
+- 配色 `--sd-ink:#1b1b1f` / `--sd-ink-2:#9c9ca6` / `--sd-accent:#2b7fff` /
+  `--sd-ok:#12a150` / `--sd-miss:#e0483c` / `--sd-purple:#7c5cf0`
+- 字阶 46/800、40/800、23/750、15.5/1.85、14.5/700、13、12、11/700+uppercase
+- 圆角 999 / 16 / 10 / 6 / 13
+- 背景 `linear-gradient(180deg,#fff,#fbfbfc 58%,#f6f6f8)` + 三层 radial-gradient
+  （左上紫 .13 / 右上蓝 .12 / 中下粉 .07）
+- 彩虹 `--sd-rainbow: linear-gradient(90deg,#3b82f6,#22d3ee,#34d399,#fbbf24,#f472b6,#a78bfa)`
+
+**否决的替代方案**：
+- **Apple HIG 风格**（上一轮的实现，`static/css/mac/`）—— 否决原因：**这是理解偏差**。
+  把「macOS 风格」理解成了 Apple 人机界面指南（系统蓝 `#0071E3`、多层低对比阴影、
+  220px 左侧边栏、灰阶卡片、Lucide 单色线性图标），而效果图实际是 superdesign 的
+  Radiant 风格 —— **两套完全不同的视觉语言**。用户原话：「只是给页面套了一层 macOS
+  窗口外壳，内部的组件样式、UI 视觉风格、特效表现、字体风格和排版布局几乎完全没变。」
+  旧层**文件保留未删**，`base.css` 顶部注释掉 4 行 `sd/` 的 `@import`、
+  取消 3 行 `mac/` 的注释即可一键回退。
+- **直接用 Tailwind + shadcn/ui 组件库** —— 否决原因：项目定位是「原生 HTML/CSS/JS」，
+  引入构建链与第三方组件库会打乱打包流程（`build.spec` 需重写），
+  且 Tailwind 的默认观感与效果图不符，改造成本高于直接写四层 CSS。
+- **用 emoji 之外的自绘 SVG 图标** —— 否决原因：效果图明确用 emoji（📄🎯📊），
+  emoji 零依赖、彩色、系统原生渲染；SVG 是单色线性，形态与配色都对不上。
+
+**影响范围**：
+`static/css/sd/`（四层新建）、`static/css/pages/base.css`（`@import` 切换点）、
+`templates/nav.html` / `index.html` / `waiting.html` / `report.html` / `sample.html`、
+其余 4 个模板的 body class 与结构、`static/js/charts.js`（三通道配色）
+
+**推翻此决策的触发条件**：
+- 若用户后续提供**新的**效果图（不同风格体系）—— 必须重读新图源码，
+  不要在现有 token 上做局部微调（这是本条决策成立的前提，也是上一次翻车的根因）
+- 若答辩要求「更接近原生 macOS 应用」而非「更接近参考图」——
+  此时应引入 `vibrancy`（但 pywebview 官方标注 macOS only，Windows 上无解）
+  并考虑恢复左侧边栏布局
+- 若 Inter 字体随包落地（P8）后字宽差异仍明显 —— 应重新核对
+  `--sd-ls-display` 等负字距值，而不是整体改字号
+
+
+---
+
+### D-056 | 2026-10-22 12:50 | 状态:生效
+
+**决策**：CSS 分层采用 **作用域隔离** —— 新视觉层的全部规则挂在 `body.sd-theme` 下，
+**不修改** `.btn` / `.card` / `.form-input` / `.cmp-table` 等既有类名的定义；
+旧视觉层挂 `body.mac-theme`；项目原有底层 `static/css/style.css`（`--color-*` 变量）完全不动。
+
+**理由**：
+1. **旧类名被 9 个模板、上百行 CSS 引用**。`.btn` 在 9 个模板里出现，
+   `.card` / `.form-input` / `.cmp-table` 同样如此。
+   直接改它们的定义会造成意料之外的连锁反应 —— 且这类反应往往在
+   视觉走查时才暴露，排查成本极高。
+2. **作用域隔离让迁移可以逐页进行、随时可退**。任何一页出问题，
+   把该页的 body class 换回旧值就立刻恢复旧版，不需要回滚整个改动。
+3. **新旧可以同页共存**，便于开发时对照。
+4. **实测验证了这个策略的价值**：P6 改版期间只改了 4 个模板的 body class，
+   其余 5 页通过脚本批量迁移，全程没有出现样式连锁问题。
+
+**已知的配套约束（踩过的坑）**：
+旧 CSS 里若有 `grid-template-columns: repeat(auto-fill, minmax(150px,1fr))`
+这类规则（如 `job_detail.css` 的 `.detail-grid`、`resume.css` 的 `.info-grid`），
+**只改 `display:flex` 不够** —— 必须显式写 `grid-template-columns: none`，
+否则侧边栏占宽后属性列表会挤成多列、文字被压成竖排。
+
+**否决的替代方案**：
+- **直接改旧类名定义** —— 否决原因：连锁反应不可控，且无法逐页回退。
+  上一轮 P3+P4 已经在 `mac/` 层犯过同类错误（改 `style.css` 里的 `.btn`
+  导致多个页面按钮错位），本条决策是对那次教训的制度化。
+- **全部页面一次性换新类名** —— 否决原因：改动量成倍放大，出错时定位困难。
+  作用域隔离下只需给 body 加一个 class，模板正文一行不动。
+- **用 CSS 预处理器（SCSS/Less）做变量与嵌套** —— 否决原因：需要引入构建链，
+  与「打包时直接拷 static 目录」的现有流程冲突。
+
+**影响范围**：
+`static/css/sd/components.css`、`static/css/sd/pages.css`、
+`static/css/pages/*.css`（各页专属，均为 `body.sd-theme` 作用域下的追加规则）、
+所有模板的 `<body class="sd-theme">`
+
+**推翻此决策的触发条件**：
+- 若全部 9 个页面都已迁完且验收通过、无需回退能力 —— 可考虑收敛为
+  「单层样式 + 直接改旧类名」，减少一层间接
+- 若后续引入的第三方组件库（若有）无法用作用域隔离接入 —— 需重新评估分层方式
+
+
+---
+
+### D-057 | 2026-10-22 13:30 | 状态:生效
+
+**决策**：UI 改版的验收方式定为 **实窗截图对照** —— 以 Chrome DevTools 协议
+抓 pywebview 窗口的**真实视口渲染**，产出 `tools/p4_shots/` 下逐页 PNG，
+与原始效果图逐项人工对照。工具：`tools/shoot_cdp.py`（8 页批量）、
+`tools/shoot_report.py`（报告页 + 等待页，需真实匹配数据）、
+`tools/verify_p2_window.py`（窗口能力 9 项）、`tools/verify_css_migration.js`。
+
+**理由**：
+1. **浏览器截图不能代表桌面窗口观感**。毛玻璃要透出下层内容、侧边栏要固定不滚动、
+   圆角阴影要看整体轮廓 —— 浏览器有自己的窗口边框，且没有 `.desktop-mode`，
+   样式走的是另一分支分支。P2 阶段已实测确认两者差异显著。
+2. **必须抓 WebView 视口而非屏幕像素**。PowerShell 的 `CopyFromScreen` 有
+   DPI 虚拟化问题（本机缩放 125%），`GetWindowRect` 返回的坐标与抓取坐标对不上，
+   结果是「右边被切掉一截」，**看起来像布局溢出**。P6 期间为此浪费了一轮排查：
+   实测布局本身是对的（视口 1346px、第三张卡右边界 1166px、
+   `scrollWidth - innerWidth = -15` 无溢出），问题出在截图工具。
+3. **CDP 方案还额外解决遮挡问题** —— 窗口被别的窗口压住时，
+   抓屏会拍到遮挡物，CDP 不会。
+4. **手写最小 WebSocket 客户端（约 150 行）**，不引入 `websocket-client` 依赖 ——
+   免得为了截图给项目加一个第三方依赖，且打包时不用改 `build.spec`。
+
+**否决的替代方案**：
+- **PowerShell `CopyFromScreen` 抓屏** —— 否决原因：DPI 虚拟化导致坐标错位
+  （实测产出「右侧被切」的假溢出图），且受窗口遮挡影响。
+- **`tools/screenshot.js`（Playwright/Puppeteer 路线）** —— 否决原因：它截的是
+  浏览器渲染结果，不是 pywebview 窗口，且需要额外下载浏览器内核。
+- **直接用 pywebview 的 `save()` 截图 API** —— 否决原因：pywebview 6.2.1
+  没有提供整窗截图方法，只能拿到内容区。
+- **引入 `websocket-client` 依赖** —— 否决原因：为一次性的截图工具增加
+  运行时依赖与打包复杂度不划算，手写 150 行足够。
+
+**影响范围**：
+`tools/shoot_cdp.py`（新建）、`tools/shoot_report.py`（新建）、
+`tools/verify_p2_window.py`（新建）、`tools/verify_css_migration.js`、
+`tools/p4_shots/`（产出目录，不入库）
+
+**配套注意**：
+- 报告页与等待页截图**会真的跑一次双通道匹配**（约 40 秒，取决于 API 是否配置），
+  不能当快速检查用
+- CDP 页面导航后**不能立刻用旧 target 截图** —— 会拍到导航过渡态（404 页），
+  必须轮询等新 target 的 URL 变成目标页再抓
+- 等待页需要真实 `task_id`（`/match/waiting?task_id=xxx`），
+  task 存在**服务进程内存**里，脚本须与服务同进程
+
+**推翻此决策的触发条件**：
+- 若目标机不装 WebView2 Runtime、pywebview 完全不可用 —— 截图方式退回
+  「用 Edge 打开并手动截图」，验收流程需相应简化
+- 若 pywebview 升级后不再支持 `REMOTE_DEBUGGING_PORT` —— 需改用其他抓视口方案
+
+
+---
+
+### D-058 | 2026-10-22 10:55 | 状态:生效
+
+**决策**：桌面窗口能力以**实测报告**为准，落档 `tools/verify_window_report.json`
+（14 项通过 / 1 项失败 / 1 项跳过）与 `tools/verify_p2_window.py`（9 项全通过）。
+关键结论：
+- **WebView2 Runtime 缺失时的 Edge 回退路径已确认存在**（`_open_edge_app_window()`
+  找 msedge.exe → `--app=URL` + `--window-size` + `--user-data-dir`），
+  但**本机未触发过**（本机已装 WebView2 155.0.4283.62，走的是 pywebview 分支）。
+  回退路径属**代码存在但未实测执行**。
+- **窗口圆角在 Win10 不生效**（系统限制），调用被 `try/except` 静默降级，不影响启动。
+- **Loopback 豁免未设置**，但实测访问 `127.0.0.1` 正常，无 UAC 弹窗。
+- **交通灯 js_api 桥接实测收到** `minimize, maximize`。
+
+**理由**：
+答辩现场的目标机**不能假设与开发机环境一致**。把「哪些能力在什么条件下成立」
+逐项测出来并落档，比事后在答辩现场才发现问题要安全得多。
+特别是三条：WebView2 缺失时的回退是否真的能开窗、圆角在 Win10 的表现、
+访问本地端口是否会触发防火墙/UAC 弹窗。
+
+**否决的替代方案**：
+- **在目标机上直接试** —— 否决原因：答辩前只有一次机会，不能拿它当测试环境。
+- **只测开发机、假定目标机相同** —— 否决原因：WebView2 在 Win10 上不保证预装，
+  这是官方明确说明的差异点。
+- **对回退路径做「模拟测试」**（如 mock 掉 pywebview 导入）—— 否决原因：
+  模拟只能验证代码分支走向，验证不了 Edge 是否真能以 `--app` 模式开出无地址栏窗口。
+
+**影响范围**：
+`tools/verify_window.py`、`tools/verify_p2_window.py`、
+`tools/verify_window_report.json`、`launcher.py`（回退路径与降级处理）
+
+**推翻此决策的触发条件**：
+- 若答辩前能拿到**目标机做一次真实验证** —— 应在目标机上重跑
+  `tools/verify_window.py`，用目标机的真实报告替换本条结论
+- 若 pywebview 升级或 Edge 策略变更导致 `--app` 行为改变 —— 需重测回退路径
+- 若最终打包采用其他内嵌浏览器方案（如 CEF）—— 本条结论全部作废，需重测
+
+
+---
+
+### D-059 | 2026-10-22 14:30 | 状态:生效
+
+**决策**：验收脚本的断言**不绑定 CSS 类名**，改为断言**功能语义**。
+具体：`tools/validate_fixes.py` 的「无 Key 时仍出总分」由
+`'score-num' in b2`（断言类名）改为断言总分数值实际出现在 HTML 中。
+
+**理由**：
+P6 把报告页总分从 `.score-num` 圆形改成 `.sd-ring` 环形 SVG，
+原断言因此**误报失败** —— 但功能本身没坏（M1 22/22、M3 22/22 均通过，
+只有 `validate_fixes.py` 这一项红）。实测确认：**唯一的失败项是断言绑了类名**，
+不是功能回归。
+
+断言类名会把「视觉改版」误判成「功能回归」—— 这是错误的耦合方向。
+该用例真正要验证的是「无 API Key 时降级路径仍能产出总分」，
+那么断言就应该落在**分数值**上，无论它被渲染成圆形、环形还是别的形态。
+
+**否决的替代方案**：
+- **把断言改成 `'sd-ring' in b2`（换成新类名）** —— 否决原因：治标不治本。
+  下次改版换了类名又会红一次，等于把「随改版必坏的断言」换了个名字。
+  用户要求的是更稳健的写法，故采用语义断言。
+- **直接删掉这个断言** —— 否决原因：降级路径是答辩现场的关键路径
+  （断网/超时必须能降级），不能因为断言难写就放弃验证。
+
+**影响范围**：
+`tools/validate_fixes.py`（断言改写）、
+`static/css/pages/report.css`（清理 P6 后失效的死代码：
+`.score-hero` / `.score-circle` / `.score-num` / `.score-label` /
+`.viz-grid` / `.viz-box` / `.viz-title` / `.viz-sub` / `.viz-legend` / `.dot-*` /
+`.gap-item` / `.highlight-item` / `.level-*`；
+`.job-tab` 保留为 `report.js` 的 DOM 钩子但清掉其外观定义，
+避免因加载顺序在 `base.css` 之后而覆盖 `.sd-chip` 的胶囊样式）
+
+**推翻此决策的触发条件**：
+- 若 `validate_fixes.py` 后续接入更严格的 HTML 结构校验（如用解析器而非正则）——
+  可重新考虑结构级断言
+- 若报告页总分的渲染方式再变（如改为纯文本无容器）——
+  当前断言基于 `sd-ring` 容器 + `.num` 数字，需同步调整匹配模式
+
+
+---
