@@ -111,6 +111,9 @@ static/css/sd/
 | **AI 通道「不可用」但其实调用成功了** | 防线4 规则1 只看 `skill_score == 0` 就判「照抄模板」，把**真实评估出的 0 分**误杀了 | 判据必须加「有无诊断内容」：全 0 **且** gaps/missing/highlights/advice 全空才是照抄（D-061） |
 | **失败原因全是「API Key 未配置」** | `_get_client` 的 `except Exception: return None` 把 Key 未读到 / 依赖没装 / 客户端创建失败全伪装成同一句 | 按异常类型分别记录真实原因（D-061）。另注：`validate_fixes.py` 会 `config.API_KEY=''` **故意**造降级样本，库里那批「Key未配」是自测数据不是故障 |
 | **一次匹配等 9 分钟** | openai 客户端 `DEFAULT_MAX_RETRIES=2` × 本模块 `LLM_SCORE_MAX_RETRY=2`，超时被放大 | 客户端 `max_retries=0`，重试统一由本模块管（D-061） |
+| **打包产物「能启动但全 404」** | `app.py` 用 `__import__()` 动态导入蓝图，PyInstaller 扫不到 → `blueprints/`+`core/` 整个包没进产物；异常又被吞成「[SKIP] 模块尚未创建」 | build.spec 的 `hiddenimports` 补项目内模块 + app.py 改成「模块目录存在却 import 失败 → [FATAL] 终止启动」（D-063） |
+| **打包态控制台中文乱码** | PyInstaller 按 UTF-8 编译、Python 按 UTF-8 写 stdout，Windows conhost 默认代码页 GBK | exe 入口 `sys.stdout.reconfigure(encoding='utf-8')`（D-063） |
+| **打包交付带了开发残留** | 开发态 db 里有历史匹配记录与带手机号的测试简历 | 用 `tools/build_seed_db.py` 生成干净种子库，build.spec 收 `data_seed/`（D-063） |
 
 ## 验证基线（改动后必须回到这些数字）
 
