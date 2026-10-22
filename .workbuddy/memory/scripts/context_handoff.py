@@ -29,6 +29,7 @@ MEMDIR = ".workbuddy/memory"
 TOKEN_LIMIT = 2200
 MAX_DECISIONS_KEPT = 30
 MAX_CHECKPOINTS_KEPT = 20
+ARCHIVE_NAME = "DECISIONS_ARCHIVE.md"
 
 # ---------------------------------------------------------------- 基础工具
 
@@ -270,6 +271,194 @@ def duplicate_sections(text: str) -> dict:
 
 def count_decisions(text: str) -> int:
     return len(re.findall(r"^###\s+D-\d+", text, re.M))
+
+
+# ---------------------------------------------------------------- 账本切分
+
+# 决策条目块的起始行：'### D-0xx | ... | 状态:xxx'
+_ENTRY_HEAD = re.compile(r"^###\s+(D-\d+)\s*\|", re.M)
+
+
+def split_ledger(text: str) -> tuple:
+    """把账本切成 (头部, [(决策号, 完整条目文本), ...])。
+
+    头部 = 第一个决策条目之前的所有内容（标题、只追加规则、取代关系索引）。
+    条目 = 从 '### D-0xx' 行起，到下一个 '### D-0xx' 行之前（含中间的分隔线）。
+    条目文本原样保留（不 strip 内容），保证归档后正文一字不差。
+    """
+    matches = list(_ENTRY_HEAD.finditer(text))
+    if not matches:
+        return text, []
+    head = text[:matches[0].start()]
+    entries = []
+    for i, mm in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        entries.append((mm.group(1), text[mm.start():end]))
+    return head, entries
+
+
+def entry_status(block: str) -> str:
+    """取条目的状态字段文本（'生效' / '已取代（...）' / ...）。"""
+    m = re.search(r"状态[:：]\s*([^\n|]+)", block)
+    return m.group(1).strip() if m else ""
+
+
+def is_superseded(block: str) -> bool:
+    """是否已被取代（状态含 '已取代'）。"""
+    return "已取代" in entry_status(block)
+
+
+def _archive_pointer(kept_count: int, archived_count: int, first_archived: str,
+                     last_archived: str, archive_name: str,
+                     kept_ids: list = None, kept_note: str = "") -> str:
+    kept_ids = kept_ids or []
+    id_range = ""
+    if kept_ids:
+        id_range = f"，编号跨 {kept_ids[0]} ~ {kept_ids[-1]}"
+    note = f"\n- 保留条目中包含「已被取代」与「取代关系索引内」的条目{kept_note}，\n" \
+           f"  它们是新会话理解「为什么改成现在这样」的关键锚点，不可归档。\n" if kept_note else ""
+    return (
+        f"\n## 归档说明\n\n"
+        f"- 本文件为**当前活跃账本**，保留 {kept_count} 条决策{id_range}。\n"
+        f"- 另有 {archived_count} 条更早的决策（{first_archived} ~ {last_archived}）已移至\n"
+        f"  [`{archive_name}`](./{archive_name})，正文原文保留，**未做任何删改**。\n"
+        f"- 决策总条数不变（活跃 + 归档 = 全部），只是物理上分了两个文件。\n"
+        f"- 回查旧决策：`grep \"{first_archived}\" {archive_name}`\n"
+        f"- 取代关系索引见上方表格，始终留在本文件头部，不会随归档丢失。\n"
+        f"{note}"
+    )
+
+
+def cmd_archive(args):
+    """把旧决策条目移出主账本，落到独立归档文件。
+
+    设计原则（与账本「只追加」规则不冲突）：
+      - 归档是**搬迁**，不是删除 —— 条目正文原文逐字保留在归档文件
+      - 主账本头部规则、取代关系索引、归档指针始终留在主账本
+      - **已被取代的决策永不归档**（它们是新会话理解"为什么改"的关键锚点）
+      - 归档后主账本条数 = 保留数 + 被取代条目数
+      - 幂等：归档文件已存在则追加，不覆盖
+    """
+    root = Path(args.root).resolve()
+    m = mem_root(root)
+    dec_p = m / "DECISIONS.md"
+    if not dec_p.exists():
+        print(f"[archive] 错误：找不到 {dec_p}", file=sys.stderr)
+        return 2
+
+    dec = read_text(dec_p)
+    head, entries = split_ledger(dec)
+    if not entries:
+        print("[archive] 账本无决策条目，无需归档", file=sys.stderr)
+        return 2
+
+    keep_n = args.keep if args.keep > 0 else MAX_DECISIONS_KEPT
+    total = len(entries)
+
+    # ── 选出保留集合 ──────────────────────────────────────────
+    # 保留规则（三条，缺一不可）：
+    #   ① 最近 keep_n 条
+    #   ② 已被取代的条目 —— 它们是新会话理解"为什么改"的关键锚点
+    #   ③ 取代关系索引里出现的所有编号 —— 索引是当前生效链的入口，
+    #      若把被取代者或取代者归档掉，新会话在主账本里就找不到
+    #      「现行阈值/权重/一致性口径」这类当前有效的约束。
+    superseded = {d for d, b in entries if is_superseded(b)}
+    indexed = set(re.findall(r"D-\d{3}", head))
+    tail_keep = entries[-keep_n:] if keep_n < total else entries[:]
+    tail_ids = {d for d, _ in tail_keep}
+
+    kept, to_archive = [], []
+    for d, b in entries:
+        if d in tail_ids or d in superseded or d in indexed:
+            kept.append((d, b))
+        else:
+            to_archive.append((d, b))
+
+    # 全部保留则无事可做
+    if not to_archive:
+        print(f"[archive] 无需归档：账本 {total} 条，其中 {len(superseded)} 条已被取代"
+              f"（永不归档），其余均在保留窗口内")
+        return 0
+
+    # ── 预览模式 ──────────────────────────────────────────────
+    if args.dry_run:
+        print(f"[archive] 预览（--dry-run，未写入任何文件）")
+        print(f"  账本总条数 : {total}")
+        print(f"  保留条数   : {len(kept)}")
+        print(f"  归档条数   : {len(to_archive)}")
+        print(f"  归档范围   : {to_archive[0][0]} ~ {to_archive[-1][0]}")
+        print(f"  归档文件   : {m / ARCHIVE_NAME}")
+        print(f"  主账本预计 : {total - len(to_archive)} 条")
+        print(f"  永不归档   : 被取代 {sorted(superseded) or '无'}"
+              f"；取代索引内 {sorted(indexed) or '无'}")
+        print("-" * 52)
+        for d, _ in to_archive:
+            print(f"  将归档 {d}")
+        return 0
+
+    # ── 写归档文件 ────────────────────────────────────────────
+    arch_p = m / ARCHIVE_NAME
+    if arch_p.exists():
+        old_arch = read_text(arch_p)
+        # 幂等：已归档过的条目不再重复搬
+        already = set(re.findall(r"^###\s+(D-\d+)\s*\|", old_arch, re.M))
+        dup = [d for d, _ in to_archive if d in already]
+        if dup:
+            print(f"[archive] 跳过 {len(dup)} 条已在归档文件中的条目: "
+                  f"{dup[0]} ~ {dup[-1]}")
+            to_archive = [(d, b) for d, b in to_archive if d not in already]
+            kept += [(d, b) for d, b in entries
+                     if d in already and d not in {x for x, _ in kept}]
+        if not to_archive:
+            print("[archive] 全部候选条目已在归档文件中，无需追加")
+            return 0
+    else:
+        old_arch = ""
+
+    if old_arch:
+        new_arch = old_arch.rstrip() + "\n\n---\n\n"
+    else:
+        new_arch = (
+            f"# 决策账本 · 归档卷\n\n"
+            f"> 本文件存放从 `DECISIONS.md` 移出的历史决策条目。\n"
+            f"> **正文原样搬迁，未做任何删改**；主账本 `DECISIONS.md` 保留头部规则、\n"
+            f"> 取代关系索引与当前活跃条目。\n"
+            f"> 回查方式：`grep \"D-0xx\" DECISIONS_ARCHIVE.md`。\n"
+            f"> 归档时间：{ts_human(now())}\n\n---\n\n"
+        )
+    for _, b in to_archive:
+        # 剥掉条目尾部自带的分隔线，归档文件统一用一个 --- 分隔，
+        # 否则会出现双重分隔线（原条目带一个 + 归档追加一个）
+        body = re.sub(r"(?:\n[ \t]*---[ \t]*)+$", "", b.rstrip())
+        new_arch += body.rstrip() + "\n\n---\n\n"
+    new_arch = new_arch.rstrip() + "\n"
+    write_text(arch_p, new_arch)
+
+    # ── 重写主账本 ────────────────────────────────────────────
+    kept_ids = [d for d, _ in kept]
+    new_head = head.rstrip() + "\n"
+    if "## 归档说明" not in new_head:
+        kept_note = ""
+        if superseded:
+            kept_note = f"（如 {'、'.join(sorted(superseded))}）"
+        new_head += _archive_pointer(
+            len(kept), len(to_archive),
+            to_archive[0][0], to_archive[-1][0], ARCHIVE_NAME,
+            kept_ids=kept_ids, kept_note=kept_note)
+    new_dec = new_head + "\n" + "\n".join(
+        re.sub(r"(?:\n[ \t]*---[ \t]*)+$", "", b.rstrip()) + "\n\n---\n\n"
+        for _, b in kept)
+    write_text(dec_p, new_dec)
+
+    print(f"[archive] 归档完成")
+    print(f"  归档文件 : {arch_p}")
+    print(f"  归档条数 : {len(to_archive)}（{to_archive[0][0]} ~ {to_archive[-1][0]}）")
+    print(f"  主账本   : {dec_p}")
+    print(f"  保留条数 : {len(kept)} / 总计 {total + len(to_archive)} 条")
+    if superseded:
+        print(f"  保留被取代条目（永不归档）: {'、'.join(sorted(superseded))}")
+    print(f"  回查方式 : grep \"{to_archive[0][0]}\" {ARCHIVE_NAME}")
+    return 0
 
 
 def cmd_cp(args):
@@ -677,6 +866,12 @@ def cmd_status(args):
     print(f" 记忆目录      : {m}")
     print(f" STATE.md      : {state_lines} 行, {estimate_tokens(state)} token")
     print(f" 决策条目      : {ndec} 条{'  [超过 ' + str(MAX_DECISIONS_KEPT) + '，建议归档]' if dec_over else ''}")
+    arch_p = m / ARCHIVE_NAME
+    if arch_p.exists():
+        _, arch_entries = split_ledger(read_text(arch_p))
+        arch_ids = [d for d, _ in arch_entries]
+        print(f" 归档条目      : {len(arch_ids)} 条"
+              + (f"（{arch_ids[0]} ~ {arch_ids[-1]}，见 {ARCHIVE_NAME}）" if arch_ids else ""))
     print(f" 检查点        : {len(cps)} 个, 最近一个 {age}")
     print(f" 上次 slug     : {last_cp.name if last_cp else '—'}")
     print("-" * 52)
@@ -846,22 +1041,37 @@ def cmd_verify(args):
                 f"[红] 账本最新决策 {last_did} 未出现在 STATE.md —— "
                 "快照与账本漂移，接手者会看不到这条决策")
         # 8b. STATE 头部声明的条数是否与实际一致
+        # 注意：归档后 STATE 里的「决策账本: N 条」指**总条数**（活跃 + 归档），
+        # 不能直接跟主账本条数比，否则归档后一律误报。
+        arch_count = 0
+        arch_p_cnt = m / ARCHIVE_NAME
+        if arch_p_cnt.exists():
+            _, arch_ents_cnt = split_ledger(read_text(arch_p_cnt))
+            arch_count = len(arch_ents_cnt)
+        total_decisions = len(entries) + arch_count
         dm = re.search(r"决策账本[:：]\s*(\d+)\s*条", state)
-        if dm and int(dm.group(1)) != len(entries):
+        if dm and int(dm.group(1)) != total_decisions:
             problems.append(
-                f"[红] STATE.md 头部声明账本 {dm.group(1)} 条，实际 {len(entries)} 条 —— "
-                "刷新快照时漏改了计数")
+                f"[红] STATE.md 头部声明账本 {dm.group(1)} 条，实际 {total_decisions} 条"
+                + (f"（活跃 {len(entries)} + 归档 {arch_count}）" if arch_count else "")
+                + " —— 刷新快照时漏改了计数")
         # 8c. 最近 3 条决策是否都在 STATE 里出现（防止只同步了老决策）
         missing_recent = [d for d, _ in entries[-3:] if d not in state]
         for d in missing_recent:
             problems.append(f"[红] 最近决策 {d} 未同步到 STATE.md")
         # 8d. STATE 是否引用了账本里不存在的决策号（决策已定但没落账）
+        # 注意：归档后，主账本只保留最近若干条，**归档卷里的条目同样算「已落账」**。
+        # 若只查主账本，归档过的历史决策会被误报成「未落盘」。
         valid_ids = {d for d, _ in entries}
+        arch_p_tmp = m / ARCHIVE_NAME
+        if arch_p_tmp.exists():
+            _, arch_ents_tmp = split_ledger(read_text(arch_p_tmp))
+            valid_ids |= {d for d, _ in arch_ents_tmp}
         cited = set(re.findall(r"D-(\d{3})", state))
         ghost = sorted("D-" + c for c in cited if "D-" + c not in valid_ids)
         for g in ghost:
             problems.append(
-                f"[红] STATE.md 引用了 {g}，但账本里没有这条决策 —— "
+                f"[红] STATE.md 引用了 {g}，但账本与归档卷里都没有这条决策 —— "
                 "该决策尚未落盘，接手者会查不到")
     # 9. STATE 小节重复（同名小节堆叠）
     dups = duplicate_sections(state)
@@ -869,6 +1079,42 @@ def cmd_verify(args):
         problems.append(
             f"[黄] STATE.md 小节「{k}」重复出现 {v} 次 —— "
             "刷新时应覆盖对应小节而不是追加同名小节")
+
+    # 10. 归档文件一致性（归档后主账本与归档卷的并集必须等于原始总条数）
+    arch_p = m / ARCHIVE_NAME
+    if arch_p.exists():
+        arch_txt = read_text(arch_p)
+        _, arch_entries = split_ledger(arch_txt)
+        arch_ids = [d for d, _ in arch_entries]
+        main_ids = [d for d, _ in entries]
+        dup_ids = sorted(set(arch_ids) & set(main_ids))
+        if dup_ids:
+            problems.append(
+                f"[红] {len(dup_ids)} 条决策同时存在于主账本与归档文件: "
+                f"{dup_ids[0]} ~ {dup_ids[-1]} —— 归档会重复，改正其一")
+        if len(set(arch_ids)) != len(arch_ids):
+            problems.append(f"[红] 归档文件内部有重复决策条目 —— 归档被重复执行过")
+        # 编号连续性：主账本与归档合起来应覆盖 1..max
+        all_ids = sorted(set(arch_ids) | set(main_ids),
+                         key=lambda x: int(x.split("-")[1]))
+        if all_ids:
+            nums = [int(x.split("-")[1]) for x in all_ids]
+            gaps = [n for n in range(1, max(nums) + 1) if n not in nums]
+            if gaps:
+                problems.append(
+                    f"[红] 决策编号有缺口: 缺 {gaps[:8]}{'...' if len(gaps) > 8 else ''} "
+                    f"—— 决策可能在归档或编辑中丢失")
+            if min(nums) != 1:
+                problems.append(
+                    f"[红] 决策编号从 {min(nums)} 开始，D-001 缺失 —— "
+                    "最早的决策可能已丢失")
+        # 归档条目必须有完整四字段
+        for did, blk in arch_entries:
+            for f in ("决策", "理由", "否决的替代方案", "推翻此决策的触发条件"):
+                if not _field(blk, f).strip():
+                    problems.append(
+                        f"[红] 归档条目 {did} 缺失「{f}」字段 —— 归档搬迁时内容损坏")
+                    break
 
     print("=" * 60)
     print(" 压缩后校验（verify）")
@@ -894,7 +1140,8 @@ def cmd_verify(args):
 def main():
     _fix_stdout()
     ap = argparse.ArgumentParser(description="上下文无缝衔接工具")
-    ap.add_argument("cmd", choices=["init", "cp", "handoff", "status", "probe", "verify"])
+    ap.add_argument("cmd", choices=["init", "cp", "handoff", "status", "probe",
+                                     "verify", "archive"])
     ap.add_argument("--root", default=".", help="项目根目录（默认当前目录）")
     ap.add_argument("--count", type=int, default=3, help="probe: 出题数量（默认3）")
     ap.add_argument("--slug", default="checkpoint", help="检查点 slug（kebab-case，≤4 词）")
@@ -903,11 +1150,16 @@ def main():
     ap.add_argument("--verify", default="", help="校验命令与结果")
     ap.add_argument("--blocked", default="", help="阻塞项")
     ap.add_argument("--token-budget", type=int, default=TOKEN_LIMIT)
+    ap.add_argument("--keep", type=int, default=0,
+                    help="archive: 主账本保留多少条最近决策（0=用默认 %d）" % MAX_DECISIONS_KEPT)
+    ap.add_argument("--dry-run", action="store_true",
+                    help="archive: 只预览不写入")
     ap.add_argument("--strict", action="store_true")
     args = ap.parse_args()
 
     handler = {"init": cmd_init, "cp": cmd_cp, "handoff": cmd_handoff,
-               "status": cmd_status, "probe": cmd_probe, "verify": cmd_verify}
+               "status": cmd_status, "probe": cmd_probe, "verify": cmd_verify,
+               "archive": cmd_archive}
     try:
         sys.exit(handler[args.cmd](args) or 0)
     except KeyboardInterrupt:
