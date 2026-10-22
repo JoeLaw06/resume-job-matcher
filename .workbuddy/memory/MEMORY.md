@@ -108,6 +108,9 @@ static/css/sd/
 | **CDP 截图整体错位一页** | 页面导航后旧 target 在 `/json/list` 里还留一小会儿，`_find_cdp_target` 抓到上一页的 target | 已修：`shoot_cdp.py` 的 `_find_cdp_target(want_path=...)` 轮询等 URL 匹配的新 target。**根路径 `/` 要归一化**（`''.rstrip('/') or '/'`），否则永远匹配不上 |
 | **新 CSS 规则被旧层覆盖** | `pages/*.css` 在 `base.css` **之后**加载（见模板 `<link>` 顺序），同优先级时旧层赢 | 新层规则一律写 `body.sd-theme .sd-page--content X`（0,3,0），压住旧层的 0,1,0 / 0,2,0 |
 | **表格某列被裁切** | `white-space:nowrap` 下 `max-width` 完全失效（nowrap 时单元格只会被内容撑开） | 技能列等标签多的列要单独放开 `white-space:normal` + 给 `min-width`；表格外层套 `overflow-x:auto` 的滚动容器 |
+| **AI 通道「不可用」但其实调用成功了** | 防线4 规则1 只看 `skill_score == 0` 就判「照抄模板」，把**真实评估出的 0 分**误杀了 | 判据必须加「有无诊断内容」：全 0 **且** gaps/missing/highlights/advice 全空才是照抄（D-061） |
+| **失败原因全是「API Key 未配置」** | `_get_client` 的 `except Exception: return None` 把 Key 未读到 / 依赖没装 / 客户端创建失败全伪装成同一句 | 按异常类型分别记录真实原因（D-061）。另注：`validate_fixes.py` 会 `config.API_KEY=''` **故意**造降级样本，库里那批「Key未配」是自测数据不是故障 |
+| **一次匹配等 9 分钟** | openai 客户端 `DEFAULT_MAX_RETRIES=2` × 本模块 `LLM_SCORE_MAX_RETRY=2`，超时被放大 | 客户端 `max_retries=0`，重试统一由本模块管（D-061） |
 
 ## 验证基线（改动后必须回到这些数字）
 
@@ -116,7 +119,8 @@ M1 验收            22/22   (tools/validate_m1.py)
 M3 验收            22/22   (tools/validate_m3.py)
 M2 抽取            29/29 全维度 100%  (tools/validate_extractor.py)
 validate_fixes     全通过
-评分三通道        规则 0.8451 / 46.4%   AI 0.9226 / 84.6%   融合 0.9101 / 85.7%
+防线4 规则回归     19/19   (tools/validate_llm_rules.py)   ← 2026-10-22 新增
+评分三通道        规则 0.8451 / 46.4%   AI 0.9206 / 81.5%   融合 0.9101 / 82.1%
 档位阈值          66 / 42 / 22   融合权重 规则0.10 / AI0.90
 ```
 
@@ -124,6 +128,11 @@ validate_fixes     全通过
 
 > **旧数字 0.9153 / 92.9% 已作废**（D-052）——那是 v1.0「模型照抄题目」缺陷下的数字，
 > 校验层会把 total 强行重算成四维之和，分数是假分。当前口径以 DECISIONS.md D-052 为唯一权威。
+
+> **2026-10-22 数字再更新**（D-062）：AI `0.9226/84.6%` → **`0.9206/81.5%`**、
+> 融合 `0.9101/85.7%` → **`0.9101/82.1%`**。变化来自 D-061 修掉「真实 0 分被误判」
+> 后，1 个原本被整条丢弃的跨领域样本进入了统计（该样本修复前**靠 AI 坏掉而侥幸蒙对**）。
+> 不是退化，是测量方法修正后的正常结果。**现行口径以 D-062 为准。**
 
 ## 记忆分层
 
