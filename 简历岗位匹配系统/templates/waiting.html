@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/waiting.css') }}">
 </head>
 <body>
+    <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
+    {{ title_bar('正在分析') }}
+
     <!-- 全局导航栏 -->
     {{ nav_bar('match') }}
 

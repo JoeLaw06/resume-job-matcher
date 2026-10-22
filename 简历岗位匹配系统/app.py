@@ -78,6 +78,10 @@ def create_app():
     # 所以宏里的 url_for 依然能正常工作。
     _nav_tpl = app.jinja_env.get_template('nav.html')
     app.jinja_env.globals['nav_bar'] = _nav_tpl.module.nav_bar
+    # P2：桌面标题栏宏（macOS 风格交通灯）同样注册成全局。
+    # 与 nav_bar 同一个理由 —— 靠人记着在每个模板 import 一次，
+    # 新增页面一定会漏，漏了就是 500。
+    app.jinja_env.globals['title_bar'] = _nav_tpl.module.title_bar
 
     @app.errorhandler(413)
     def file_too_large(e):

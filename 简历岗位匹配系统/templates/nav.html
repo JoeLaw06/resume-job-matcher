@@ -13,7 +13,32 @@
       结果新增页面时忘了加，直接 500。改成全局注册后不会再漏。）
 
     current 取值：home / resume / match / jobs / about
+
+    【P2 新增 title_bar 宏】
+    路线 B 走 pywebview 无边框窗口（frameless=True），Windows 的原生标题栏
+    被去掉了 —— 窗口顶部那一条改由我们自己画，就是 macOS 风格的红黄绿交通灯。
+    这个标题栏必须放在 <body> 的**最前面**（在 .header 之前），
+    所以不能塞进 nav_bar 宏里，只能单独一个宏、各模板在 body 开头调用。
+
+    title_bar(page_title) 参数：
+        页面标题，显示在标题栏中央。传空则显示应用名。
 #}
+
+{% macro title_bar(page_title='') -%}
+<header class="mac-titlebar pywebview-drag-region">
+    <div class="traffic-lights">
+        <div class="traffic-dot traffic-dot--red"    data-win="close" title="关闭"></div>
+        <div class="traffic-dot traffic-dot--yellow" data-win="min"   title="最小化"></div>
+        <div class="traffic-dot traffic-dot--green"  data-win="zoom"  title="最大化"></div>
+    </div>
+    <div class="mac-titlebar-title">{{ page_title or '简历岗位匹配诊断' }}</div>
+    <div class="mac-titlebar-spacer"></div>
+</header>
+{# 桌面窗口桥接脚本随标题栏一起引入 —— 放在这里就不用改 8 个模板的 <head>。
+   defer 保证它在文档解析完成后才执行，此时 body 已存在，可以加 class。 #}
+<script src="{{ url_for('static', filename='js/desktop.js') }}" defer></script>
+{%- endmacro %}
+
 
 {% macro nav_bar(current) -%}
 <nav class="nav">

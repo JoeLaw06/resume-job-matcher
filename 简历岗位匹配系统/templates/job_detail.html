@@ -10,6 +10,9 @@
 {% from 'nav.html' import nav_bar %}
 </head>
 <body>
+    <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
+    {{ title_bar(job.position) }}
+
     <header class="header">
         <div class="header-inner">
             <h1>{{ job.position }}</h1>
