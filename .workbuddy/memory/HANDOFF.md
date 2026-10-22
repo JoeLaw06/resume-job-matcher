@@ -1,8 +1,27 @@
 # 交接摘要
 
-- 生成时间: 2026-10-21 21:32
+- 生成时间: 2026-10-22 14:15（顶部补入 UI 阶段指针）
 - 项目路径: E:\毕业设计
-- 决策账本: E:\毕业设计.workbuddy\memory\DECISIONS.md
+- 决策账本: E:\毕业设计\.workbuddy\memory\DECISIONS.md
+- **UI 设计决策账本**: `E:\WorkBuddy 工作内容\2026-10-21\毕设UI设计\design-ledger.md`
+
+---
+
+## ★★ 如果当前任务是 UI 相关，先读这两份（不要直接动手）
+
+1. **UI 阶段交接文档**
+   `E:\WorkBuddy 工作内容\2026-10-21\毕设UI设计\11-UI阶段交接文档.md`
+
+2. **原始效果图源码**（数值可直接照抄，不要凭感觉调）
+   `E:\WorkBuddy 工作内容\2026-10-21\毕设UI设计\explore\a-home.html`
+   `E:\WorkBuddy 工作内容\2026-10-21\毕设UI设计\explore\a-report.html`
+   `E:\WorkBuddy 工作内容\2026-10-21\毕设UI设计\explore\a-waiting.html`
+
+**最关键的一点**：设计风格已从「Apple 人机界面指南（HIG）」反转成
+「superdesign.dev Radiant 风格」。当前生效的是后者，前者已停用但文件保留（可回退）。
+详见 `MEMORY.md` 顶部「★ 正在进行的工作」一节。
+
+---
 
 ## 目标
 
