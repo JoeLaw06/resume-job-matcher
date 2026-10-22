@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-10-22 10:55:07",
+  "python": "3.13.14",
+  "windows": [
+    "10",
+    "10.0.19045",
+    "SP0",
+    "Multiprocessor Free"
+  ],
+  "passed": 14,
+  "failed": 1,
+  "skipped": 1,
+  "fatal_names": [],
+  "checks": [
+    {
+      "name": "Python 版本",
+      "ok": true,
+      "detail": "3.13.14",
+      "fatal": false
+    },
+    {
+      "name": "pywebview 可导入",
+      "ok": true,
+      "detail": "已安装",
+      "fatal": false
+    },
+    {
+      "name": "pythonnet 可导入",
+      "ok": true,
+      "detail": "已安装（edgechromium 后端依赖）",
+      "fatal": false
+    },
+    {
+      "name": ".NET Framework 版本",
+      "ok": true,
+      "detail": "Release=533325",
+      "fatal": false
+    },
+    {
+      "name": "WebView2 Runtime",
+      "ok": true,
+      "detail": "155.0.4283.62",
+      "fatal": false
+    },
+    {
+      "name": "Loopback 豁免",
+      "ok": null,
+      "detail": "未设置（2026-10-22 实测：未设置也能正常访问 localhost）",
+      "fatal": false
+    },
+    {
+      "name": "系统支持窗口圆角",
+      "ok": false,
+      "detail": "Windows 10 build 10.0.19045 → 圆角不生效，调用被 try/except 静默降级，不影响启动",
+      "fatal": false
+    },
+    {
+      "name": "DRAG_REGION_SELECTOR",
+      "ok": true,
+      "detail": "'.pywebview-drag-region'",
+      "fatal": false
+    },
+    {
+      "name": "DIRECT_TARGET_ONLY",
+      "ok": true,
+      "detail": "False → False 表示子元素也能触发拖动（标题文字可拖，正合需要）",
+      "fatal": false
+    },
+    {
+      "name": "create_window(frameless=True)",
+      "ok": true,
+      "detail": "窗口对象创建成功",
+      "fatal": false
+    },
+    {
+      "name": "渲染器 EdgeChromium",
+      "ok": true,
+      "detail": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Sa",
+      "fatal": false
+    },
+    {
+      "name": "CSS 与桥能力探测",
+      "ok": true,
+      "detail": "{\"backdrop\":\"blur(10px)\",\"hasDragRegion\":true,\"apiReady\":true,\"desktopMode\":true}",
+      "fatal": false
+    },
+    {
+      "name": "窗口截图",
+      "ok": true,
+      "detail": "E:\\毕业设计\\简历岗位匹配系统\\tools\\window_probe.png",
+      "fatal": false
+    },
+    {
+      "name": "交通灯 JS 触发",
+      "ok": true,
+      "detail": "最小化/最大化已触发",
+      "fatal": false
+    },
+    {
+      "name": "webview.start() 正常退出",
+      "ok": true,
+      "detail": "事件循环结束",
+      "fatal": false
+    },
+    {
+      "name": "js_api 实际收到调用",
+      "ok": true,
+      "detail": "minimize, maximize",
+      "fatal": false
+    }
+  ]
+}

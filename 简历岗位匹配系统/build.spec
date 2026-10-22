@@ -65,7 +65,11 @@ datas += [(f, os.path.join('tools', os.path.basename(f)))
 collect_data = ['jieba']
 # pymupdf：带 .so/.dll 与字体资源
 # pythonnet：带 runtime/Python.Runtime.dll 等 .NET 程序集（pywebview 的 edgechromium 后端要用）
-collect_all = ['pymupdf', 'pythonnet']
+# pywebview：带 webview/js 下的注入脚本与 webview/lib 下的 WebView2 加载器
+#   —— 漏了它窗口能开，但 js_api 桥（交通灯点击）会静默失效。
+#   注：pywebview 官方自带 PyInstaller hook，会自动收集一部分；
+#   这里显式加上是为了把 webview/lib 里的 DLL 也一并带走。
+collect_all = ['pymupdf', 'pythonnet', 'pywebview']
 
 hiddenimports = [
     # 动态导入的模块：PyInstaller 静态分析扫不到，需手工声明
