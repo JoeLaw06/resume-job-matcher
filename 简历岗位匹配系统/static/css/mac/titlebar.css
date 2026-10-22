@@ -129,7 +129,10 @@ body:not(.desktop-mode) .mac-titlebar {
 }
 
 /* ===============================================
-   侧边栏（P5 骨架阶段启用，P2 先把样式备好）
+   侧边栏
+   ===============================================
+   基础样式在这里；定位与显示逻辑（fixed 定位、
+   「只有迁移到新主题的页面才显示」）在 components.css。
    =============================================== */
 .mac-sidebar {
     width: 220px;
@@ -158,6 +161,9 @@ body:not(.desktop-mode) .mac-titlebar {
     background: linear-gradient(135deg, #0071E3, #8944AB);
     flex: 0 0 32px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .mac-sidebar-name {
@@ -232,21 +238,8 @@ body:not(.desktop-mode) .mac-titlebar {
 }
 
 /* ---------- 窄窗口：侧边栏收成图标条 ---------- */
-@media (max-width: 1040px) {
-    .mac-sidebar {
-        width: 64px;
-        flex-basis: 64px;
-    }
-    .mac-sidebar-name,
-    .mac-nav-item span,
-    .mac-sidebar-foot {
-        display: none;
-    }
-    .mac-nav-item {
-        justify-content: center;
-        padding: 0;
-    }
-}
+/* 窄窗口的侧边栏收窄规则统一放在 components.css 的「页面骨架」一节，
+   那里同时要处理内容区的左边距，分开写容易漏掉一处。 */
 
 /* ===============================================
    窗口模式适配

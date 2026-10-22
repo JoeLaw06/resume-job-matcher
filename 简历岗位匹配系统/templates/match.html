@@ -9,21 +9,18 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/match.css') }}">
 {% from 'nav.html' import nav_bar %}
 </head>
-<body>
+<body class="mac-theme">
     <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
     {{ title_bar('智能匹配诊断') }}
 
-    <header class="header">
-        <div class="header-inner">
-            <h1>智能匹配诊断</h1>
-            <p class="subtitle">双通道评分：TF-IDF 规则算法 + GLM-4-Flash 语义理解</p>
-        </div>
-    </header>
 
     <!-- 全局导航栏 -->
     {{ nav_bar('match') }}
 
+    <div class="mac-page">
     <main class="container">
+            <h1 class="page-title">智能匹配诊断</h1>
+            <p class="page-subtitle">双通道评分：TF-IDF 规则算法 + 大模型语义理解</p>
         {% if error %}
         <div class="alert alert-warning">{{ error }}</div>
         {% endif %}
@@ -159,6 +156,7 @@
     <footer class="footer">
         <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
     </footer>
+    </div>
 
     <!-- 匹配页交互（岗位筛选与选择计数） -->
     <script src="{{ url_for('static', filename='js/match.js') }}"></script>

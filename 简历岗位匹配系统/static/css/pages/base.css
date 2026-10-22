@@ -37,7 +37,9 @@
    【想关掉整套桌面窗口层？】
    删掉下面这一行 @import 即可，其余代码一行都不用动。
    =============================================== */
+@import url('../mac/tokens.css');
 @import url('../mac/titlebar.css');
+@import url('../mac/components.css');
 
 /* 分段标题（岗位详情的「岗位职责/任职要求」、简历页的分段名） */
 .section-name {

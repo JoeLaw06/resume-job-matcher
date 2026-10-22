@@ -9,109 +9,114 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/index.css') }}">
 {% from 'nav.html' import nav_bar %}
 </head>
-<body>
+<body class="mac-theme">
     <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
     {{ title_bar('简历岗位匹配诊断系统') }}
 
-    <header class="header">
-        <div class="header-inner">
-            <h1>简历岗位匹配诊断系统</h1>
-            <p class="subtitle">基于大模型的语义匹配与求职诊断工具</p>
-        </div>
-    </header>
-
-    <!-- 全局导航栏 -->
+    <!-- 全局导航（侧边栏 / 横向导航两套结构，由 CSS 按 mac-theme 切换） -->
     {{ nav_bar('home') }}
 
-    <main class="container">
-        <!-- API 配置状态提示 -->
-        {% if api_configured %}
-        <div class="alert alert-success">
-            大模型 API 已配置（GLM-4-Flash）。结构化抽取将优先使用大模型，失败时自动降级为规则抽取。
-        </div>
-        {% else %}
-        <div class="alert alert-warning">
-            <strong>大模型 API 未配置</strong>，系统当前运行在
-            <strong>规则抽取模式</strong>——所有核心功能（简历解析、匹配计算、诊断报告）均可正常使用。
-            配置方法：在项目根目录新建 <code>config_local.py</code>，写入
-            <code>ZHIPU_API_KEY = "你的API Key"</code>。
-        </div>
-        {% endif %}
+    <div class="mac-page">
+        <main class="container">
+            <!-- 页内大标题（替代旧的深蓝渐变页头） -->
+            <h1 class="page-title">简历岗位匹配诊断系统</h1>
+            <p class="page-subtitle">基于大模型的语义匹配与求职诊断工具</p>
 
-        <!-- ========== 快速开始（最重要的一块）========== -->
-        <!-- 【为什么要放在最上面】
-        原先首页只有模块状态展示，没有任何可点的入口 ——
-        用户进来看到「七个模块都已完成」，却不知道下一步该干什么，
-        只能手动改 URL。这是可用性上的致命缺口。
-        答辩时评委的第一反应也是「怎么用」，所以入口必须在第一屏最显眼处。 -->
-        <section class="card quick-start">
-            <h2 class="card-title">快速开始</h2>
-            <p class="card-desc">三步完成一次完整的岗位匹配诊断。</p>
-
-            <div class="quick-grid">
-                <a class="quick-item" href="{{ url_for('resume_bp.page') }}">
-                    <div class="quick-num">1</div>
-                    <div class="quick-body">
-                        <div class="quick-title">上传简历</div>
-                        <div class="quick-desc">支持 PDF / Word / 粘贴文本<br>自动解析出教育、实习、项目、技能</div>
-                    </div>
-                    <div class="quick-go">上传 →</div>
-                </a>
-
-                <a class="quick-item" href="{{ url_for('match_bp.match_page') }}">
-                    <div class="quick-num">2</div>
-                    <div class="quick-body">
-                        <div class="quick-title">选择目标岗位</div>
-                        <div class="quick-desc">勾选目标岗位<br>刚解析完的简历会自动带入，不用重传</div>
-                    </div>
-                    <div class="quick-go">匹配 →</div>
-                </a>
-
-                <a class="quick-item" href="{{ url_for('job_bp.job_list') }}">
-                    <div class="quick-num">3</div>
-                    <div class="quick-body">
-                        <div class="quick-title">查看诊断报告</div>
-                        <div class="quick-desc">双通道评分 + 雷达图对比<br>命中与缺失技能一目了然</div>
-                    </div>
-                    <div class="quick-go">岗位库 →</div>
-                </a>
+            <!-- API 配置状态提示 -->
+            <!-- 【文案变更说明】
+                 原文案里出现了 config_local.py / ZHIPU_API_KEY 这些
+                 开发者视角的术语，与 D-053「界面不出现开发者视角内容」冲突。
+                 这里改成用户能看懂的说法，配置细节移到「关于」页说明。 -->
+            {% if api_configured %}
+            <div class="alert alert-success">
+                <span class="alert-icon" aria-hidden="true">✓</span>
+                <div>大模型分析已启用。简历结构化抽取会优先使用大模型，失败时自动降级为本地规则抽取。</div>
             </div>
-        </section>
-
-        <!-- 核心流程说明 -->
-        <section class="card">
-            <h2 class="card-title">核心工作流程</h2>
-            <div class="flow">
-                <div class="flow-step">
-                    <div class="flow-num">1</div>
-                    <div class="flow-text">录入简历<br><small>上传 PDF / Word 或粘贴文本</small></div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-step">
-                    <div class="flow-num">2</div>
-                    <div class="flow-text">结构化抽取<br><small>转为技能清单等结构化数据</small></div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-step">
-                    <div class="flow-num">3</div>
-                    <div class="flow-text">选择目标岗位<br><small>从岗位库中检索</small></div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-step">
-                    <div class="flow-num">4</div>
-                    <div class="flow-text">匹配计算<br><small>硬性条件 + TF-IDF 相似度</small></div>
-                </div>
-                <div class="flow-arrow">→</div>
-                <div class="flow-step">
-                    <div class="flow-num">5</div>
-                    <div class="flow-text">诊断报告<br><small>得分、缺失技能与改进建议</small></div>
-                </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <span class="alert-icon" aria-hidden="true">!</span>
+                <div><strong>大模型分析未启用</strong>，系统当前运行在
+                    <strong>本地规则抽取模式</strong>——简历解析、匹配计算、诊断报告
+                    全部核心功能均可正常使用，不影响完整演示。</div>
             </div>
-        </section>
-    </main>
+            {% endif %}
 
-    <footer class="footer">
-        <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
-    </footer>
+            <!-- ========== 快速开始（最重要的一块）========== -->
+            <!-- 【为什么要放在最上面】
+            原先首页只有模块状态展示，没有任何可点的入口 ——
+            用户进来看到「七个模块都已完成」，却不知道下一步该干什么，
+            只能手动改 URL。这是可用性上的致命缺口。
+            答辩时评委的第一反应也是「怎么用」，所以入口必须在第一屏最显眼处。 -->
+            <section class="card quick-start">
+                <h2 class="card-title">快速开始</h2>
+                <p class="card-desc">三步完成一次完整的岗位匹配诊断。</p>
+
+                <div class="quick-grid">
+                    <a class="quick-item" href="{{ url_for('resume_bp.page') }}">
+                        <div class="quick-num">1</div>
+                        <div class="quick-body">
+                            <div class="quick-title">上传简历</div>
+                            <div class="quick-desc">支持 PDF / Word / 粘贴文本<br>自动解析出教育、实习、项目、技能</div>
+                        </div>
+                        <div class="quick-go">上传 →</div>
+                    </a>
+
+                    <a class="quick-item" href="{{ url_for('match_bp.match_page') }}">
+                        <div class="quick-num">2</div>
+                        <div class="quick-body">
+                            <div class="quick-title">选择目标岗位</div>
+                            <div class="quick-desc">勾选目标岗位<br>刚解析完的简历会自动带入，不用重传</div>
+                        </div>
+                        <div class="quick-go">匹配 →</div>
+                    </a>
+
+                    <a class="quick-item" href="{{ url_for('job_bp.job_list') }}">
+                        <div class="quick-num">3</div>
+                        <div class="quick-body">
+                            <div class="quick-title">查看诊断报告</div>
+                            <div class="quick-desc">双通道评分 + 雷达图对比<br>命中与缺失技能一目了然</div>
+                        </div>
+                        <div class="quick-go">岗位库 →</div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 核心流程说明 -->
+            <section class="card">
+                <h2 class="card-title">核心工作流程</h2>
+                <p class="card-desc">从一份简历到一份可执行的求职诊断报告。</p>
+                <div class="flow">
+                    <div class="flow-step">
+                        <div class="flow-num">1</div>
+                        <div class="flow-text">录入简历<br><small>上传 PDF / Word 或粘贴文本</small></div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-num">2</div>
+                        <div class="flow-text">结构化抽取<br><small>转为技能清单等结构化数据</small></div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-num">3</div>
+                        <div class="flow-text">选择目标岗位<br><small>从岗位库中检索</small></div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-num">4</div>
+                        <div class="flow-text">匹配计算<br><small>硬性条件 + TF-IDF 相似度</small></div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-num">5</div>
+                        <div class="flow-text">诊断报告<br><small>得分、缺失技能与改进建议</small></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
+        </footer>
+    </div>
 </body>
 </html>

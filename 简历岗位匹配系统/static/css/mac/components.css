@@ -1,0 +1,745 @@
+/* ===============================================
+   components.css —— macOS 风格组件层（P4）
+   ===============================================
+   【这个文件解决什么】
+   把「看起来像 macOS」这件事落到具体控件上。覆盖七类：
+       按钮 · 表单 · 卡片 · 表格 · 通知横幅 · 标签徽标 · 分段控件
+
+   【与旧样式的关系 —— 重要】
+   本文件采用「**作用域隔离**」策略：
+   所有新规则都挂在 .mac- 前缀或 body.mac-theme 下，
+   **不覆盖** .btn / .card / .form-input 等旧类名。
+   原因：旧类名被 8 个模板、700 多行 CSS 引用，
+   直接改定义会造成意料之外的连锁反应。
+   隔离之后：
+     · 旧页面不受任何影响（安全）
+     · 新旧样式可以同页共存（可对照）
+     · 逐页迁移时，一个页面一个页面切，随时能退
+
+   【迁移约定】
+   页面迁移到新体系时，在 <body> 上加 class="mac-theme"，
+   该页面的旧类名会自动获得新外观，无需改 HTML。
+
+   【铁律】
+   只写外观。不含任何 JS 行为，不改数据与交互逻辑。
+   =============================================== */
+
+/* ===============================================
+   0. 主题作用域
+   =============================================== */
+body.mac-theme {
+    background: var(--mac-window-bg);
+    color: var(--mac-text);
+    font-family: var(--mac-font-sans);
+    font-size: var(--mac-fs-body);
+    line-height: var(--mac-lh-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "tnum";
+}
+
+/* ===============================================
+   0.1 页面骨架：标题栏 → 侧边栏 + 内容
+   ===============================================
+
+   结构（nav.html 的宏输出）：
+       body
+         ├ .mac-titlebar          标题栏（fixed，铺满）
+         ├ .mac-sidebar           侧边栏（fixed，标题栏下方）
+         └ .mac-page              内容区（左边距让给侧边栏）
+
+   为什么用 fixed 而不是 flex 布局：
+   侧边栏要能在**内容滚动时保持不动**，这正是 macOS 侧边栏的行为。
+   用 flex 的话侧边栏会跟着一起滚，除非再套一层 overflow 结构，
+   那会让 8 个模板的 DOM 结构都要改。现在用 fixed，
+   **模板零改动**就能得到正确的滚动行为。
+   =============================================== */
+
+/* 迁移到新主题的页面：隐藏旧横向导航，显示新侧边栏 */
+body.mac-theme .nav {
+    display: none;
+}
+body.mac-theme .mac-sidebar {
+    display: flex;
+}
+body.mac-theme .header {
+    display: none;
+}
+
+/* 未迁移的页面：侧边栏不显示，横向导航照旧 */
+body:not(.mac-theme) .mac-sidebar {
+    display: none;
+}
+
+/* 侧边栏定位：贴在标题栏下方，固定不滚动 */
+body.mac-theme .mac-sidebar {
+    position: fixed;
+    top: var(--mac-titlebar-h);
+    left: 0;
+    bottom: 0;
+    width: var(--mac-sidebar-w);
+    z-index: var(--mac-z-sidebar);
+}
+
+/* 内容区：左边距让给侧边栏 */
+body.mac-theme .mac-page {
+    margin-left: var(--mac-sidebar-w);
+    padding-top: var(--mac-titlebar-h);
+    min-height: 100vh;
+}
+
+/* 版心宽度必须扣掉侧边栏。
+   【为什么不能直接用 max-width: 1080px】
+   .container 的 max-width 是按「父元素宽度」算的，而父元素 .mac-page
+   因为 margin-left 已经变窄了。如果还留 1080px，
+   在 1360px 窗口下就是 220 + 1080 = 1300，再加容器自身的左右 padding，
+   内容会溢出窗口右边被切掉（实测第三张卡片被切）。
+   所以这里把版心改成用 calc 从可用宽度里扣，而不是写死。 */
+body.mac-theme .container {
+    max-width: calc(var(--mac-content-max) - var(--mac-sidebar-w));
+    margin: 0 auto;
+    padding: var(--mac-s-6) var(--mac-s-5) var(--mac-s-10);
+}
+
+/* 窄窗口：侧边栏收成图标条 */
+@media (max-width: 1040px) {
+    body.mac-theme .mac-sidebar {
+        width: var(--mac-sidebar-w-sm);
+    }
+    body.mac-theme .mac-page {
+        margin-left: var(--mac-sidebar-w-sm);
+    }
+    body.mac-theme .container {
+        max-width: calc(var(--mac-content-max) - var(--mac-sidebar-w-sm));
+    }
+    body.mac-theme .mac-sidebar-name,
+    body.mac-theme .mac-nav-item span,
+    body.mac-theme .mac-sidebar-foot {
+        display: none;
+    }
+    body.mac-theme .mac-nav-item {
+        justify-content: center;
+        padding: 0;
+    }
+    body.mac-theme .mac-nav-item.active::before {
+        left: -10px;
+    }
+}
+
+/* ===============================================
+   1. 按钮
+   =============================================== */
+.mac-theme .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 var(--mac-s-4);
+    border: none;
+    border-radius: var(--mac-r-btn);
+    font-family: inherit;
+    font-size: var(--mac-fs-body);
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition:
+        background-color var(--mac-dur-fast) var(--mac-ease),
+        box-shadow var(--mac-dur-fast) var(--mac-ease),
+        transform var(--mac-dur-fast) var(--mac-ease),
+        opacity var(--mac-dur-fast) var(--mac-ease);
+}
+
+/* ---------- Primary：主行动 ---------- */
+.mac-theme .btn-primary {
+    background: var(--mac-blue);
+    color: #fff;
+    box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.10);
+}
+.mac-theme .btn-primary:hover:not(:disabled) {
+    background: var(--mac-blue-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 113, 227, 0.28);
+}
+.mac-theme .btn-primary:active:not(:disabled) {
+    background: var(--mac-blue-active);
+    transform: translateY(0);
+    box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.10);
+}
+
+/* ---------- Secondary：次要行动 ---------- */
+.mac-theme .btn-secondary {
+    background: rgba(0, 0, 0, 0.04);
+    color: var(--mac-text);
+    box-shadow: inset 0 0 0 0.5px var(--mac-hairline);
+}
+.mac-theme .btn-secondary:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.07);
+}
+.mac-theme .btn-secondary:active:not(:disabled) {
+    background: rgba(0, 0, 0, 0.10);
+}
+
+/* ---------- Tinted：轻量强调 ---------- */
+.mac-theme .btn-tinted {
+    background: var(--mac-blue-wash);
+    color: var(--mac-blue);
+}
+.mac-theme .btn-tinted:hover:not(:disabled) {
+    background: rgba(0, 113, 227, 0.16);
+}
+
+/* ---------- Plain：链接型 ---------- */
+.mac-theme .btn-plain {
+    background: transparent;
+    color: var(--mac-blue);
+    padding: 0 var(--mac-s-2);
+}
+.mac-theme .btn-plain:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+/* ---------- 尺寸 ---------- */
+.mac-theme .btn-lg {
+    height: 40px;
+    padding: 0 var(--mac-s-5);
+    font-size: var(--mac-fs-title2);
+    font-weight: 600;
+    border-radius: var(--mac-r-field);
+}
+.mac-theme .btn-sm {
+    height: 26px;
+    padding: 0 var(--mac-s-3);
+    font-size: var(--mac-fs-caption);
+    font-weight: 500;
+}
+
+/* ---------- 状态：聚焦 / 禁用 / 加载 ---------- */
+.mac-theme .btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--mac-focus-ring);
+}
+.mac-theme .btn:disabled,
+.mac-theme .btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* 加载中：左侧半环 spinner，文字保留并变淡。
+   【为什么不用 color:transparent】
+   那样会把文字完全隐藏，只剩一个孤零零的转圈，
+   反而看不出这一步在做什么。macOS 的做法是文字变灰、旁边转圈。 */
+.mac-theme .btn.is-loading {
+    pointer-events: none;
+    position: relative;
+    padding-left: 34px;
+    color: var(--mac-text-3);
+}
+.mac-theme .btn.is-loading::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border: 2px solid var(--mac-gray-wash);
+    border-top-color: var(--mac-blue);
+    border-radius: 50%;
+    animation: mac-spin 700ms linear infinite;
+}
+.mac-theme .btn-primary.is-loading {
+    color: rgba(255, 255, 255, 0.75);
+}
+.mac-theme .btn-primary.is-loading::before {
+    border-color: rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+}
+
+@keyframes mac-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mac-theme .btn,
+    .mac-theme .card,
+    .mac-theme .btn.is-loading::before {
+        transition: none;
+        animation: none;
+    }
+}
+
+/* ===============================================
+   2. 表单
+   =============================================== */
+.mac-theme .form-group {
+    margin-bottom: var(--mac-s-4);
+}
+
+.mac-theme .form-label {
+    display: block;
+    font-size: var(--mac-fs-callout);
+    font-weight: var(--mac-fw-callout);
+    color: var(--mac-text-2);
+    margin-bottom: 6px;
+}
+
+.mac-theme .form-input,
+.mac-theme .form-textarea,
+.mac-theme .form-select {
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 0.5px solid var(--mac-hairline-3);
+    border-radius: var(--mac-r-field);
+    background: var(--mac-surface);
+    color: var(--mac-text);
+    font-family: inherit;
+    font-size: var(--mac-fs-body);
+    line-height: 1.5;
+    transition:
+        border-color var(--mac-dur-fast) var(--mac-ease),
+        box-shadow var(--mac-dur-fast) var(--mac-ease),
+        background-color var(--mac-dur-fast) var(--mac-ease);
+}
+
+.mac-theme .form-textarea {
+    min-height: 300px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+/* 聚焦：蓝色发光框 —— 参考图里最标志性的一处 */
+.mac-theme .form-input:focus,
+.mac-theme .form-textarea:focus,
+.mac-theme .form-select:focus {
+    outline: none;
+    border-color: var(--mac-blue);
+    box-shadow: 0 0 0 3.5px var(--mac-focus-ring);
+}
+
+.mac-theme .form-input::placeholder,
+.mac-theme .form-textarea::placeholder {
+    color: var(--mac-text-4);
+}
+
+/* 文件上传：原生 input 隐藏，用虚线拖拽区代替 */
+.mac-theme input[type="file"] {
+    width: 100%;
+    padding: var(--mac-s-5);
+    border: 2px dashed var(--mac-hairline-3);
+    border-radius: var(--mac-r-field);
+    background: var(--mac-surface-3);
+    color: var(--mac-text-2);
+    font-size: var(--mac-fs-callout);
+    cursor: pointer;
+    transition:
+        border-color var(--mac-dur-fast) var(--mac-ease),
+        background-color var(--mac-dur-fast) var(--mac-ease);
+}
+.mac-theme input[type="file"]:hover {
+    border-color: var(--mac-blue);
+    background: var(--mac-blue-wash);
+}
+.mac-theme input[type="file"]::file-selector-button {
+    margin-right: var(--mac-s-3);
+    padding: 5px 12px;
+    border: none;
+    border-radius: var(--mac-r-btn);
+    background: var(--mac-blue);
+    color: #fff;
+    font-family: inherit;
+    font-size: var(--mac-fs-caption);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.mac-theme .form-desc {
+    font-size: var(--mac-fs-caption);
+    color: var(--mac-text-3);
+    line-height: var(--mac-lh-caption);
+    margin-top: 6px;
+}
+
+/* ===============================================
+   3. 卡片
+   =============================================== */
+.mac-theme .card {
+    background: var(--mac-surface);
+    border: none;
+    border-radius: var(--mac-r-card);
+    box-shadow: var(--mac-shadow-card);
+    padding: var(--mac-s-5);
+    margin-bottom: var(--mac-s-5);
+    transition:
+        box-shadow var(--mac-dur-base) var(--mac-ease),
+        transform var(--mac-dur-base) var(--mac-ease);
+}
+
+/* 可点击的卡片：悬停抬起 */
+.mac-theme a.card,
+.mac-theme .card.is-clickable {
+    cursor: pointer;
+}
+.mac-theme a.card:hover,
+.mac-theme .card.is-clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--mac-shadow-card-hover);
+}
+
+/* 卡片标题：取消旧的 2px 蓝色下边框，改为标题 + 说明 */
+.mac-theme .card-title {
+    font-size: var(--mac-fs-title2);
+    font-weight: var(--mac-fw-title2);
+    letter-spacing: var(--mac-ls-title2);
+    color: var(--mac-text);
+    padding: 0;
+    border: none;
+    margin-bottom: var(--mac-s-1);
+}
+
+.mac-theme .card-desc {
+    font-size: var(--mac-fs-callout);
+    color: var(--mac-text-3);
+    line-height: var(--mac-lh-callout);
+    margin-bottom: var(--mac-s-4);
+}
+
+/* 属性列表：macOS「关于本机」那种标签/值两列 */
+body.mac-theme .info-grid,
+body.mac-theme .detail-grid {
+    display: flex;
+    flex-direction: column;
+    /* 旧样式（job_detail.css / resume.css）把这两个设成了
+       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))，
+       侧边栏占掉 220px 后会挤成多列，文字被压成竖排。
+       这里必须显式重置 grid 相关属性。 */
+    grid-template-columns: none;
+    gap: 0;
+    margin-top: 0;
+    border-radius: var(--mac-r-field);
+    overflow: hidden;
+    background: var(--mac-surface);
+}
+body.mac-theme .info-item,
+body.mac-theme .detail-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--mac-s-4);
+    padding: 10px 14px;
+    background: var(--mac-surface);
+    border: none;
+    border-bottom: 0.5px solid var(--mac-hairline-2);
+    border-radius: 0;
+    margin: 0;
+}
+body.mac-theme .info-item:last-child,
+body.mac-theme .detail-item:last-child {
+    border-bottom: none;
+}
+body.mac-theme .info-label,
+body.mac-theme .detail-label {
+    font-size: var(--mac-fs-caption);
+    color: var(--mac-text-3);
+    flex: 0 0 auto;
+}
+body.mac-theme .info-value,
+body.mac-theme .detail-value {
+    font-size: var(--mac-fs-body);
+    color: var(--mac-text);
+    text-align: right;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ===============================================
+   4. 表格
+   =============================================== */
+.mac-theme .cmp-table,
+.mac-theme .job-table,
+.mac-theme .about-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--mac-surface);
+    border-radius: var(--mac-r-card);
+    overflow: hidden;
+    box-shadow: var(--mac-shadow-card);
+    font-size: var(--mac-fs-body);
+}
+
+.mac-theme .cmp-table th,
+.mac-theme .job-table th,
+.mac-theme .about-table th {
+    background: var(--mac-surface-2);
+    color: var(--mac-text-3);
+    font-size: var(--mac-fs-caption);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border: none;
+    border-bottom: 0.5px solid var(--mac-hairline);
+    white-space: nowrap;
+}
+
+.mac-theme .cmp-table td,
+.mac-theme .job-table td,
+.mac-theme .about-table td {
+    padding: 11px 14px;
+    border: none;
+    border-bottom: 0.5px solid var(--mac-hairline-2);
+    color: var(--mac-text-2);
+    vertical-align: middle;
+}
+
+/* 单元格内容不折行。
+   【为什么需要】
+   旧 jobs.css 只给 th 设了 white-space:nowrap，td 没设。
+   侧边栏占掉 220px 后表格可用宽度变窄，「不限」「1年以内」这种
+   短词会被折成两行（「不」/「限」），非常难看。
+   表格横向放不下时应该整体出现滚动条，而不是把词折断。 */
+.mac-theme .cmp-table td,
+.mac-theme .job-table td,
+.mac-theme .about-table td {
+    white-space: nowrap;
+}
+
+/* 技能要求列例外 —— 标签多，必须允许换行 */
+.mac-theme .job-table td.skill-cell {
+    white-space: normal;
+    min-width: 240px;
+}
+
+.mac-theme .cmp-table tr:last-child td,
+.mac-theme .job-table tr:last-child td,
+.mac-theme .about-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* 行悬停：整行淡淡一层，不画斑马纹 */
+.mac-theme .job-table tbody tr,
+.mac-theme .cmp-table tbody tr {
+    transition: background-color var(--mac-dur-fast) var(--mac-ease);
+}
+.mac-theme .job-table tbody tr:hover,
+.mac-theme .cmp-table tbody tr:hover {
+    background: rgba(0, 0, 0, 0.025);
+}
+
+/* ===============================================
+   5. 通知横幅（替代旧的 alert 左边框）
+   =============================================== */
+.mac-theme .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mac-s-3);
+    padding: var(--mac-s-3) var(--mac-s-4);
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: var(--mac-r-card);
+    background: var(--mac-surface);
+    box-shadow: var(--mac-shadow-pop);
+    color: var(--mac-text-2);
+    font-size: var(--mac-fs-callout);
+    line-height: var(--mac-lh-callout);
+    margin-bottom: var(--mac-s-5);
+}
+
+.mac-theme .alert-success {
+    background: var(--mac-surface);
+    border-left-color: var(--mac-green);
+    color: var(--mac-text-2);
+}
+.mac-theme .alert-warning {
+    background: var(--mac-surface);
+    border-left-color: var(--mac-orange);
+    color: var(--mac-text-2);
+}
+.mac-theme .alert code {
+    background: var(--mac-gray-wash);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: var(--mac-fs-caption);
+    font-family: var(--mac-font-mono);
+    color: var(--mac-text);
+}
+
+/* ===============================================
+   6. 标签 / 徽标
+   =============================================== */
+.mac-theme .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border: none;
+    border-radius: var(--mac-r-chip);
+    font-size: var(--mac-fs-caption);
+    line-height: 1.4;
+    margin: 0 5px 5px 0;
+    font-weight: 400;
+}
+.mac-theme .tag-hit {
+    background: var(--mac-green-wash);
+    color: var(--mac-green);
+}
+.mac-theme .tag-miss {
+    background: var(--mac-red-wash);
+    color: var(--mac-red);
+}
+.mac-theme .cat-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: var(--mac-r-pill);
+    background: var(--mac-blue-wash);
+    color: var(--mac-blue);
+    font-size: var(--mac-fs-caption);
+    font-weight: 500;
+}
+
+/* ===============================================
+   7. 分段控件（macOS 标志性控件）
+   =============================================== */
+.mac-theme .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--mac-r-field);
+    background: var(--mac-gray-wash);
+}
+
+.mac-theme .segmented-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 var(--mac-s-3);
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--mac-text-2);
+    font-family: inherit;
+    font-size: var(--mac-fs-caption);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color var(--mac-dur-fast) var(--mac-ease),
+        box-shadow var(--mac-dur-fast) var(--mac-ease),
+        color var(--mac-dur-fast) var(--mac-ease);
+}
+.mac-theme .segmented-item:hover:not(.active) {
+    color: var(--mac-text);
+}
+.mac-theme .segmented-item.active {
+    background: var(--mac-surface);
+    color: var(--mac-text);
+    box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.14);
+}
+
+/* ===============================================
+   8. 结果面板 / 空态
+   =============================================== */
+.mac-theme .result-panel {
+    background: var(--mac-surface-2);
+    border: 0.5px solid var(--mac-hairline);
+    border-radius: var(--mac-r-card);
+    padding: var(--mac-s-5);
+    margin-top: var(--mac-s-5);
+}
+
+.mac-theme .empty-hint {
+    padding: var(--mac-s-8) var(--mac-s-5);
+    text-align: center;
+    color: var(--mac-text-3);
+    font-size: var(--mac-fs-callout);
+    background: var(--mac-surface-2);
+    border-radius: var(--mac-r-card);
+}
+
+/* ===============================================
+   10. 关于页的能力构成卡
+   =============================================== */
+body.mac-theme .module-grid {
+    display: grid;
+    /* 旧样式是 repeat(auto-fill, minmax(300px, 1fr))，
+       侧边栏占掉 220px 后三列会挤。这里放宽下限让布局更从容。 */
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--mac-s-3);
+}
+
+body.mac-theme .module-card {
+    border: none;
+    border-radius: var(--mac-r-card);
+    background: var(--mac-surface-2);
+    padding: var(--mac-s-4);
+    transition: background-color var(--mac-dur-fast) var(--mac-ease);
+}
+body.mac-theme .module-card:hover {
+    background: var(--mac-surface);
+    box-shadow: var(--mac-shadow-card);
+}
+
+/* 模块编号 M0/M1… 改成中性底色，不再是抢眼的蓝色 */
+body.mac-theme .module-code {
+    font-family: var(--mac-font-mono);
+    font-weight: 600;
+    color: var(--mac-text-3);
+    background: var(--mac-gray-wash);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: var(--mac-fs-micro);
+}
+body.mac-theme .module-name {
+    font-size: var(--mac-fs-body);
+    font-weight: 600;
+    color: var(--mac-text);
+    margin-bottom: 4px;
+}
+body.mac-theme .module-desc {
+    font-size: var(--mac-fs-caption);
+    color: var(--mac-text-3);
+    line-height: var(--mac-lh-caption);
+}
+
+/* ===============================================
+   9. 页面骨架：页脚 / 分段标题
+   ===============================================
+   .container 的版心宽度在「页面骨架」一节里定义
+   （那里要同时扣掉侧边栏占掉的宽度，单独写容易漏）。
+   =============================================== */
+.mac-theme .footer {
+    text-align: center;
+    padding: var(--mac-s-5);
+    color: var(--mac-text-4);
+    font-size: var(--mac-fs-caption);
+    border-top: 0.5px solid var(--mac-hairline);
+}
+
+.mac-theme .section-name {
+    font-size: var(--mac-fs-callout);
+    font-weight: 600;
+    color: var(--mac-text-2);
+    margin-bottom: 6px;
+}
+
+/* 页内大标题（替代旧的深蓝 .header） */
+.mac-theme .page-title {
+    font-size: var(--mac-fs-title1);
+    font-weight: var(--mac-fw-title1);
+    letter-spacing: var(--mac-ls-title1);
+    color: var(--mac-text);
+    margin-bottom: 4px;
+}
+.mac-theme .page-subtitle {
+    font-size: var(--mac-fs-callout);
+    color: var(--mac-text-3);
+    margin-bottom: var(--mac-s-6);
+}

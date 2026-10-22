@@ -173,3 +173,22 @@ def health():
     比直接访问首页更可靠——首页依赖模板渲染，出错时可能 500。
     """
     return {'status': 'ok', 'message': '简历岗位匹配诊断系统运行正常'}
+
+
+@bp.route('/dev/components')
+def component_sample():
+    """
+    组件样张页（开发辅助，不属于业务功能）。
+
+    【用途】
+    把 components.css 里定义的全部组件与状态集中渲染到一页，
+    便于：
+      · 验收时一次性核对所有组件的观感
+      · 改完 tokens.css 后立刻看到全局影响
+      · 答辩前确认各状态（悬停/选中/禁用/加载）都正常
+
+    【为什么放在 /dev/ 前缀下】
+    它是开发期的辅助页面，不是产品功能。用路径前缀隔开，
+    答辩演示时不会被误当成正式功能展示。
+    """
+    return render_template('sample.html')

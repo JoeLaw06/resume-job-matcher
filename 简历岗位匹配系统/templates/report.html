@@ -11,21 +11,18 @@
     <script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
 {% from 'nav.html' import nav_bar %}
 </head>
-<body>
+<body class="mac-theme">
     <!-- 桌面窗口标题栏（macOS 风格交通灯，路线 B） -->
     {{ title_bar('匹配诊断报告') }}
 
-    <header class="header">
-        <div class="header-inner">
-            <h1>匹配诊断报告</h1>
-            <p class="subtitle">双通道评分结果与可解释性分析</p>
-        </div>
-    </header>
 
     <!-- 全局导航栏 -->
     {{ nav_bar('match') }}
 
+    <div class="mac-page">
     <main class="container">
+            <h1 class="page-title">匹配诊断报告</h1>
+            <p class="page-subtitle">双通道评分结果与可解释性分析</p>
         {% if not data %}
         <div class="card">
             <div class="alert alert-warning">{{ message or '暂无匹配结果' }}</div>
@@ -450,6 +447,7 @@
     <footer class="footer">
         <p>广州工程技术职业学院 · 软件技术专业毕业设计</p>
     </footer>
+    </div>
 
     <!-- 报告页交互（岗位切换 + 图表重绘） -->
     <script src="{{ url_for('static', filename='js/report.js') }}"></script>

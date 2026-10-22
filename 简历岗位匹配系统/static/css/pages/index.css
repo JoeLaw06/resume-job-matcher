@@ -1,8 +1,16 @@
 /* ===============================================
    index.css —— index.html 的页面专属样式
+   ===============================================
+
+   【新旧两套并存】
+   下面第一段是旧样式（未迁移页面仍在用），
+   第二段起是 macOS 主题下的新样式（.mac-theme 作用域）。
+   逐页迁移完成后可以删掉旧的第一段。
    =============================================== */
 
-/* ---------- 快速开始（首页最重要的入口区）---------- */
+/* ===============================================
+   旧样式（保留）
+   =============================================== */
 .quick-start { margin-bottom: 20px; }
 
 .quick-grid {
@@ -58,4 +66,182 @@
     font-weight: 600;
     color: var(--color-primary);
     white-space: nowrap;
+}
+
+/* ===============================================
+   macOS 主题：首页专属
+   =============================================== */
+
+/* ---------- 快速开始：三张竖排玻璃卡 ----------
+   参考图里下方是三张并排的白卡，每张上面一个大图标。
+   这里保留三列并排（横向信息密度更高，首页第一屏能看全三步），
+   但改成「图标 + 标题 + 说明 + 箭头」四层结构，去掉边框用阴影分层。 */
+body.mac-theme .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--mac-s-3);
+    margin-top: var(--mac-s-5);
+}
+
+body.mac-theme .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mac-s-3);
+    padding: var(--mac-s-5);
+    border: none;
+    border-radius: var(--mac-r-card);
+    background: var(--mac-surface);
+    box-shadow: var(--mac-shadow-card);
+    text-decoration: none;
+    transition:
+        box-shadow var(--mac-dur-base) var(--mac-ease),
+        transform var(--mac-dur-base) var(--mac-ease),
+        background-color var(--mac-dur-fast) var(--mac-ease);
+}
+
+body.mac-theme .quick-item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--mac-shadow-card-hover);
+}
+
+/* 序号圆钮：macOS 风格的淡蓝底 + 蓝字，不再是实心深蓝 */
+body.mac-theme .quick-num {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 50%;
+    background: var(--mac-blue-wash);
+    color: var(--mac-blue);
+    font-size: var(--mac-fs-callout);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0;
+}
+
+body.mac-theme .quick-body {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+body.mac-theme .quick-title {
+    font-size: var(--mac-fs-title2);
+    font-weight: var(--mac-fw-title2);
+    letter-spacing: var(--mac-ls-title2);
+    color: var(--mac-text);
+    margin-bottom: 5px;
+}
+
+body.mac-theme .quick-desc {
+    font-size: var(--mac-fs-caption);
+    color: var(--mac-text-3);
+    line-height: var(--mac-lh-caption);
+}
+
+/* 箭头：默认在标题右侧，悬停时右移 —— 一点点动效就有「可点」的感觉 */
+body.mac-theme .quick-go {
+    align-self: flex-start;
+    margin-top: auto;
+    font-size: var(--mac-fs-callout);
+    font-weight: 600;
+    color: var(--mac-blue);
+    white-space: nowrap;
+    transition: transform var(--mac-dur-base) var(--mac-ease);
+}
+body.mac-theme .quick-item:hover .quick-go {
+    transform: translateX(4px);
+}
+
+/* ---------- 核心流程：竖向时间线 ----------
+   原来是横向五步 + 箭头，在窄窗口里会挤成一团。
+   改成竖向时间线：左侧圆点 + 竖线连接，读起来更清楚。 */
+body.mac-theme .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-top: var(--mac-s-2);
+}
+
+body.mac-theme .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mac-s-3);
+    flex: 0 0 auto;
+    min-width: 0;
+    position: relative;
+    padding-bottom: var(--mac-s-4);
+}
+
+/* 竖线：最后一个不画 */
+body.mac-theme .flow-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 30px;
+    bottom: 0;
+    width: 1px;
+    background: var(--mac-hairline);
+}
+
+body.mac-theme .flow-num {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--mac-blue-wash);
+    color: var(--mac-blue);
+    font-size: var(--mac-fs-caption);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0;
+    position: relative;
+    z-index: 1;
+}
+
+body.mac-theme .flow-text {
+    font-size: var(--mac-fs-body);
+    font-weight: 500;
+    color: var(--mac-text);
+    padding-top: 3px;
+}
+
+body.mac-theme .flow-text small {
+    display: block;
+    font-weight: 400;
+    color: var(--mac-text-3);
+    font-size: var(--mac-fs-caption);
+    line-height: var(--mac-lh-caption);
+    margin-top: 2px;
+}
+
+/* 箭头在竖排下不需要了 */
+body.mac-theme .flow-arrow {
+    display: none;
+}
+
+/* ---------- 通知横幅的图标 ---------- */
+body.mac-theme .alert-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+}
+body.mac-theme .alert-success .alert-icon {
+    background: var(--mac-green);
+}
+body.mac-theme .alert-warning .alert-icon {
+    background: var(--mac-orange);
 }

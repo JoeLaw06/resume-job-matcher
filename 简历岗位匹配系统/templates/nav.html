@@ -22,6 +22,20 @@
 
     title_bar(page_title) 参数：
         页面标题，显示在标题栏中央。传空则显示应用名。
+
+    【P4 骨架改造：nav_bar 同时输出两套导航】
+    顶部横向导航 → 左侧边栏，是本次改造影响面最大的一处
+    （这个宏一改，8 个页面同时生效）。
+
+    为了做到「逐页迁移、随时可退」，这里**同时输出两套结构**：
+      · .mac-sidebar  —— 新的左侧边栏（macOS 毛玻璃风格）
+      · .nav          —— 旧的顶部横向导航，原样保留
+    由 CSS 按 body 上的 .mac-theme 类决定显示哪一套：
+      · body.mac-theme      → 显示侧边栏，隐藏横向导航
+      · body（未迁移的页）  → 显示横向导航，侧边栏隐藏
+
+    这样迁移是**逐页**的：任何一页出问题，把它的 body class 去掉就立刻回到旧版，
+    不需要回滚整个改动。
 #}
 
 {% macro title_bar(page_title='') -%}
@@ -40,7 +54,81 @@
 {%- endmacro %}
 
 
+{#
+    图标用内联 SVG（Lucide 风格，stroke-width 1.75）。
+    为什么内联而不是引图标字体/图标库：
+      · 零外部依赖、零构建链，符合本项目"原生 HTML/CSS/JS"的定位
+      · 8 个图标约 2KB，直接写在模板里
+      · 打包时不用改 build.spec 的资源清单
+#}
+{% macro _icon_home() -%}
+<svg class="mac-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+</svg>
+{%- endmacro %}
+
+{% macro _icon_resume() -%}
+<svg class="mac-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+  <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+  <path d="M10 9H8"/><path d="M16 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+</svg>
+{%- endmacro %}
+
+{% macro _icon_match() -%}
+<svg class="mac-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+</svg>
+{%- endmacro %}
+
+{% macro _icon_jobs() -%}
+<svg class="mac-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+  <rect width="20" height="14" x="2" y="6" rx="2"/>
+</svg>
+{%- endmacro %}
+
+{% macro _icon_about() -%}
+<svg class="mac-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+  <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+</svg>
+{%- endmacro %}
+
+
 {% macro nav_bar(current) -%}
+{# ---------- 新版：左侧边栏（macOS 风格）---------- #}
+<aside class="mac-sidebar">
+    <div class="mac-sidebar-brand">
+        <div class="mac-sidebar-logo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                 stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+        </div>
+        <div class="mac-sidebar-name">简历岗位匹配诊断</div>
+    </div>
+
+    <nav class="mac-sidebar-nav">
+        <a class="mac-nav-item {{ 'active' if current == 'home' }}"
+           href="{{ url_for('main_bp.index') }}">{{ _icon_home() }}<span>首页</span></a>
+        <a class="mac-nav-item {{ 'active' if current == 'resume' }}"
+           href="{{ url_for('resume_bp.page') }}">{{ _icon_resume() }}<span>简历录入</span></a>
+        <a class="mac-nav-item {{ 'active' if current == 'match' }}"
+           href="{{ url_for('match_bp.match_page') }}">{{ _icon_match() }}<span>岗位匹配</span></a>
+        <a class="mac-nav-item {{ 'active' if current == 'jobs' }}"
+           href="{{ url_for('job_bp.job_list') }}">{{ _icon_jobs() }}<span>岗位库</span></a>
+        <a class="mac-nav-item {{ 'active' if current == 'about' }}"
+           href="{{ url_for('main_bp.about') }}">{{ _icon_about() }}<span>关于</span></a>
+    </nav>
+
+    <div class="mac-sidebar-foot">
+        广州工程技术职业学院<br>软件技术专业毕业设计
+    </div>
+</aside>
+
+{# ---------- 旧版：顶部横向导航（保留，未迁移的页面继续用）---------- #}
 <nav class="nav">
     <div class="nav-inner">
         <a class="nav-brand" href="{{ url_for('main_bp.index') }}">
