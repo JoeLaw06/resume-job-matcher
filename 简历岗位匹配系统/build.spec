@@ -19,20 +19,51 @@ jieba 的分词词典是**数据文件**（不是 .py），PyInstaller 不会自
 PyMuPDF 2.x 带了一堆 .so/.dll 与字体资源，需要整体收集。
 
 用法：
-    venv\\Scripts\\python.exe -m PyInstaller build.spec --noconfirm
+    # 答辩包（带 14 个演示岗位）
+    set SEED_VARIANT=defense && venv\\Scripts\\python.exe -m PyInstaller build.spec --noconfirm
+    # 用户包（岗位库为空）
+    set SEED_VARIANT=user && venv\\Scripts\\python.exe -m PyInstaller build.spec --noconfirm
+
+【D-066：两种交付形态】
+用户包的岗位库应当是空的 —— 岗位是用户自己上传 JD 加进来的。
+但答辩现场需要现成岗位，否则演示时要现场上传 14 份 JD。
+所以由环境变量 SEED_VARIANT 决定收哪一份种子库
+（两者都由 tools/build_seed_db.py --variant 生成）：
+    defense → data_seed/       带 jobs 行
+    user    → data_seed_user/  jobs 为空
 """
 
 import os
 
 BASE = os.path.abspath(SPECPATH)
 
+# ---------- 交付形态（D-066） ----------
+SEED_VARIANT = os.environ.get('SEED_VARIANT', 'defense').strip().lower()
+if SEED_VARIANT not in ('defense', 'user'):
+    print(f'[FATAL] SEED_VARIANT 只能是 defense 或 user，收到：{SEED_VARIANT}')
+    raise SystemExit(2)
+
+SEED_DIRS = {'defense': 'data_seed', 'user': 'data_seed_user'}
+SEED_DIR = SEED_DIRS[SEED_VARIANT]
+if not os.path.isdir(os.path.join(BASE, SEED_DIR)):
+    print(f'[FATAL] 种子库目录不存在：{SEED_DIR}')
+    print(f'        先跑：venv\\Scripts\\python.exe tools\\build_seed_db.py --variant {SEED_VARIANT}')
+    raise SystemExit(2)
+print(f'[变体] {SEED_VARIANT}  →  种子库 {SEED_DIR}')
+
 # ---------- 随包携带的数据目录 ----------
 # 这些是**只读**资源，运行时从 _internal 下读取
 datas = [
     ('templates', 'templates'),      # Jinja2 页面模板
     ('static', 'static'),            # CSS / JS / 离线 ECharts
-    ('jobs', 'jobs'),                # 15 份真实岗位 JD（D-051：演示只用预置 txt）
-    ('resumes', 'resumes'),          # 29 份演示简历
+    # 随包携带的 JD 素材目录。
+    # 【D-066 注意】用户包也带 jobs/ 素材 —— 不是为了让用户看到预置岗位
+    # （用户包种子库 jobs 表是空的，岗位库页仍然是空的），
+    # 而是为了让「载入演示岗位」这个按钮在两个包里行为一致，
+    # 同时 jobs/ 是 validate_jd_ocr.py 保真度回归集的生成源。
+    # 用户包的 UI 上不会出现预置岗位，只有他自己添加的。
+    ('jobs', 'jobs'),                # 15 份真实岗位 JD 素材
+    ('resumes', 'resumes'),          # 29 份演示简历（UI 不可见，仅供回归脚本）
     ('demo_data', 'demo_data'),      # 初始快照与技能词典
     # 【种子库 —— 用 data_seed 而不是 data】
     # 开发态的 data/resume_match.db 攒了 247 条历史匹配记录和 123 条历史简历，
@@ -42,7 +73,9 @@ datas = [
     # 所以用 tools/build_seed_db.py 生成一份干净种子库：
     # 保留 jobs + skill_dict 的数据，其余表只留空结构（运行时 init_all() 自动建）。
     # 详见 D-063。
-    ('data_seed', 'data'),           # 种子数据库（首次运行复制到可写位置）
+    #
+    # 【D-066】SEED_DIR 由上方 SEED_VARIANT 决定：答辩包带岗位，用户包为空。
+    (SEED_DIR, 'data'),             # 种子数据库（首次运行复制到可写位置）
     ('config_local.py', '.'),        # API Key（用户要求打进包）
 ]
 
@@ -62,13 +95,27 @@ VALIDATE_SCRIPTS = [
     'tools/validate_scoring.py',
     'tools/validate_m3.py',
     'tools/validate_fixes.py',
-    # AI 通道业务规则回归（D-061 新增）——
+    # 【D-066 取代 D-051】D-051 曾判定「系统不需要 JD 图片识别能力」，
+    # 理由是交付物里不该有误导性入口。现在用户要自己加岗位，
+    # 图片识别成了**主流程第一步**（粘贴文本是它的零模型兜底），
+    # 所以收进包里的 validate 脚本要加上它的保真度回归集 ——
+    # 答辩现场被问「识别准确率多少」时可以直接跑出数字。
+    # tools/jd_image_to_txt.py 仍**不收**：那是数据准备阶段的批处理工具，
+    # 与产品的单张识别入口不是一回事，收了只会让评委多问一句「这俩什么关系」。
+    'tools/validate_jd_ocr.py',
+    # AI 通道业务规则回归（D-061）——
     # 答辩现场若被问到「AI 通道怎么保证不返回无效结果」，可以直接跑它，
     # 它会打印 19 项判据的真实通过情况，包括真实历史样本的联动校验。
     'tools/validate_llm_rules.py',
 ]
 datas += [(f, os.path.join('tools', os.path.basename(f)))
           for f in VALIDATE_SCRIPTS]
+
+# validate_jd_ocr.py 的输入是 tools/fixtures/jd_images/ 下的 15 张 PNG。
+# 不带的话脚本在现场会因找不到样本直接退出 —— 「跑不出来」比「跑不过」更糟，
+# 评委会以为功能坏了。所以这两项必须收。
+datas.append((os.path.join('tools', 'fixtures', 'jd_images'),
+              os.path.join('tools', 'fixtures', 'jd_images')))
 
 # ---------- 随包携带的第三方数据文件 ----------
 # jieba 的分词词典是**数据文件**（dict.txt / idf.txt），不是 .py，
@@ -113,6 +160,7 @@ hiddenimports = [
     'core.fusion',
     'core.job_analyzer',
     'core.job_data',
+    'core.jd_ocr',          # D-066：JD 图片识别 / 粘贴解析 + 校验层
     'core.match_progress',
     'core.cloud_sync',
 

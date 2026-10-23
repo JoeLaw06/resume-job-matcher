@@ -31,10 +31,13 @@
                     下一份简历该先改哪一条。全程本地运行，断网也能用。
                 </p>
 
-                <!-- 主行动：白色胶囊 + 蓝色描边 + 焦点环 + 彩虹辉光 -->
+                <!-- 主行动：白色胶囊 + 蓝色描边 + 焦点环 + 彩虹辉光
+                     D-066：岗位现在由用户自己添加（岗位库初始为空），
+                     所以主 CTA 从「上传简历」改成流程真正的第一步「添加岗位」，
+                     简历入口降级到下面的次级链接。 -->
                 <div class="sd-cta-wrap">
-                    <a class="sd-cta" href="{{ url_for('resume_bp.page') }}">
-                        <span>上传简历开始诊断</span>
+                    <a class="sd-cta" href="{{ url_for('job_bp.job_add') }}">
+                        <span>添加目标岗位 · 上传 JD 截图</span>
                         <span class="arrow">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>
@@ -42,13 +45,18 @@
                         </span>
                     </a>
                 </div>
+                <p style="text-align:center; margin:14px 0 0; font-size:13px; color:var(--color-text-muted);">
+                    已经有简历了？直接去
+                    <a href="{{ url_for('resume_bp.page') }}" style="color:var(--color-primary);">简历录入</a>
+                    开始解析。
+                </p>
 
                 <!-- 三张能力卡 -->
                 <div class="sd-cards">
-                    <a class="sd-card" href="{{ url_for('resume_bp.page') }}">
+                    <a class="sd-card" href="{{ url_for('job_bp.job_add') }}">
                         <div class="ico"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-doc"/></svg></div>
-                        <h3>简历解析 <span>结构化字段</span></h3>
-                        <p>PDF 自动解析<br>教育、实习、项目、技能</p>
+                        <h3>岗位添加 <span>JD 识别</span></h3>
+                        <p>上传 JD 截图自动识别<br>或直接粘贴 JD 文本</p>
                     </a>
                     <a class="sd-card" href="{{ url_for('match_bp.match_page') }}">
                         <div class="ico"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-target"/></svg></div>

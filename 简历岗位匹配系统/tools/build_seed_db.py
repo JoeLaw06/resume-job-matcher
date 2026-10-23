@@ -40,7 +40,19 @@ tools/build_seed_db.py —— 生成「干净的种子数据库」供打包携�
 种子库是**给目标机首次运行用的初始状态**，本来就该是干净的。
 
 【用法】
-    venv\\Scripts\\python.exe tools\\build_seed_db.py
+    # 答辩包种子库（带 14 个演示岗位）
+    venv\\Scripts\\python.exe tools\\build_seed_db.py --variant defense
+    # 用户包种子库（岗位库为空，用户自己添加）
+    venv\\Scripts\\python.exe tools\\build_seed_db.py --variant user
+
+【D-066：为什么要两份种子库】
+用户拿到手的系统，岗位库应当是空的 —— 岗位是用户自己上传 JD 加进来的，
+预置一堆岗位会让用户以为「这些岗位是系统自己找来的」。
+但答辩现场又需要现成岗位，否则演示时要现场上传 14 份 JD。
+两个诉求只能靠两份不同的初始库满足：
+    data_seed/       答辩包：带 jobs 行，评委打开就有东西看
+    data_seed_user/  用户包：jobs 为空，第一步引导用户自己添加岗位
+build.spec 用 SEED_DIR 环境变量决定收哪一份。
 """
 
 import os
@@ -52,8 +64,12 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE_DIR)
 
 SRC_DB = os.path.join(BASE_DIR, 'data', 'resume_match.db')
-OUT_DIR = os.path.join(BASE_DIR, 'data_seed')
-OUT_DB = os.path.join(OUT_DIR, 'resume_match.db')
+
+# D-066：两种交付形态对应两份种子库
+VARIANTS = {
+    'defense': {'dir': 'data_seed', 'keep_jobs': True},
+    'user':    {'dir': 'data_seed_user', 'keep_jobs': False},
+}
 
 # 要保留数据的表（演示必需）
 KEEP_DATA_TABLES = ['jobs', 'skill_dict']
@@ -62,11 +78,20 @@ KEEP_DATA_TABLES = ['jobs', 'skill_dict']
 EMPTY_STRUCTURE_TABLES = ['resumes', 'match_records']
 
 
-def main():
+def main(variant='defense'):
+    cfg = VARIANTS[variant]
+    # 用户包不带岗位行 —— jobs 表留空结构，由用户自己添加
+    keep_data_tables = ['skill_dict'] if not cfg['keep_jobs'] else ['jobs', 'skill_dict']
+    out_dir = os.path.join(BASE_DIR, cfg['dir'])
+    out_db = os.path.join(out_dir, 'resume_match.db')
+
     if not os.path.exists(SRC_DB):
         print(f'[FAIL] 源数据库不存在：{SRC_DB}')
         print('       提示：先跑一次应用让 init_all() 建库')
         return 1
+
+    print(f'[变体] {variant}  →  输出目录 {cfg["dir"]}  '
+          f'（jobs 行{"保留" if cfg["keep_jobs"] else "清空"}）')
 
     print(f'[源] {SRC_DB}')
     src = sqlite3.connect(SRC_DB)
@@ -74,24 +99,22 @@ def main():
 
     # 统计源库内容（用于报告）
     stats = {}
-    for t in KEEP_DATA_TABLES + EMPTY_STRUCTURE_TABLES:
+    for t in keep_data_tables + EMPTY_STRUCTURE_TABLES:
         try:
             stats[t] = src.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]
         except sqlite3.Error:
             stats[t] = 0
     print('[源库内容]')
     for t, n in stats.items():
-        tag = '保留' if t in KEEP_DATA_TABLES else '清空'
+        tag = '保留' if t in keep_data_tables else '清空'
         print(f'  {t:16} {n:>5} 行   → {tag}')
 
     # 建目标库
-    if os.path.exists(OUT_DIR):
-        shutil.rmtree(OUT_DIR)
-    os.makedirs(OUT_DIR, exist_ok=True)
-    if os.path.exists(OUT_DB):
-        os.remove(OUT_DB)
+    if os.path.exists(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
 
-    dst = sqlite3.connect(OUT_DB)
+    dst = sqlite3.connect(out_db)
     dst.row_factory = sqlite3.Row
 
     # 1. 复制表结构（不复制数据）
@@ -112,9 +135,10 @@ def main():
             pass   # 个别索引可能因表数据为空而建不了，不影响功能
 
     # 3. 保留数据的表：逐行拷贝
-    for t in KEEP_DATA_TABLES:
+    for t in keep_data_tables:
         rows = src.execute(f'SELECT * FROM {t}').fetchall()
         if not rows:
+            print(f'[拷贝] {t}: 0 行')
             continue
         cols = rows[0].keys()
         ph = ','.join('?' * len(cols))
@@ -124,7 +148,7 @@ def main():
         print(f'[拷贝] {t}: {len(rows)} 行')
 
     # 4. 确认空表确实为空
-    for t in EMPTY_STRUCTURE_TABLES:
+    for t in EMPTY_STRUCTURE_TABLES + (['jobs'] if not cfg['keep_jobs'] else []):
         n = dst.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]
         print(f'[清空] {t}: {n} 行')
 
@@ -133,8 +157,8 @@ def main():
     dst.close()
     src.close()
 
-    size = os.path.getsize(OUT_DB)
-    print(f'\n[完成] {OUT_DB}  {size/1024:.0f} KB')
+    size = os.path.getsize(out_db)
+    print(f'\n[完成] {out_db}  {size/1024:.0f} KB')
     print(f'       （开发态库 {os.path.getsize(SRC_DB)/1024:.0f} KB → 种子库 {size/1024:.0f} KB）')
 
     # 5. 自检：种子库能否独立建出完整结构
@@ -143,16 +167,26 @@ def main():
     # 指向种子库做一次初始化演练（不污染开发态库）
     original = config.DATABASE_PATH
     try:
-        config.DATABASE_PATH = OUT_DB
+        config.DATABASE_PATH = out_db
         import importlib
         import core.database as dbmod
         importlib.reload(dbmod)
-        dbmod.DATABASE_PATH = OUT_DB
+        dbmod.DATABASE_PATH = out_db
         conn = dbmod.get_connection()
+        expect_jobs = '非 0' if cfg['keep_jobs'] else '必须为 0'
+        ok = True
         for t in ('jobs', 'skill_dict', 'resumes', 'match_records'):
             n = conn.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]
             print(f'  {t:16} {n:>5} 行')
+            if t == 'jobs':
+                if cfg['keep_jobs'] and n == 0:
+                    ok = False
+                if not cfg['keep_jobs'] and n != 0:
+                    ok = False
         conn.close()
+        if not ok:
+            print(f'  [FAIL] jobs 行数不符合 {variant} 变体的要求（{expect_jobs}）')
+            return 1
     except Exception as e:
         print(f'  [FAIL] {type(e).__name__}: {e}')
         return 1
@@ -163,4 +197,10 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    import argparse
+    ap = argparse.ArgumentParser(description='生成打包用种子数据库')
+    ap.add_argument('--variant', choices=sorted(VARIANTS.keys()),
+                    default='defense',
+                    help='defense=答辩包（带演示岗位）；user=用户包（岗位库为空）')
+    args = ap.parse_args()
+    sys.exit(main(args.variant))

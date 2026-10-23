@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加岗位 - 简历岗位匹配诊断系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/jobs.css') }}">
+</head>
+<body class="sd-theme">
+    {{ title_bar('简历岗位匹配诊断系统') }}
+    {{ nav_bar('jobs') }}
+
+    <div class="sd-page sd-page--content">
+    <div class="sd-topbar">
+        <h1>添加岗位 <span>· 上传招聘平台的 JD 截图，或直接粘贴 JD 文本</span></h1>
+        <p class="sub">识别结果不会自动入库。请核对下方字段后再确认 —— 系统接下来就按这些字段算匹配分。</p>
+        <div class="sd-pillrow">
+            <span class="sd-chip on"><b>第一步</b> 先添加目标岗位</span>
+            <span class="sd-chip">识别结果需人工确认</span>
+            {% if ocr_enabled %}
+            <span class="sd-chip">AI 图片识别可用</span>
+            {% else %}
+            <span class="sd-chip">图片识别不可用（未配置 API Key）</span>
+            {% endif %}
+            <span class="sd-chip">粘贴文本零依赖、始终可用</span>
+        </div>
+    </div>
+
+    <main class="container">
+
+        {# ============ 状态 1：输入（上传图/ 粘贴文本 两个 tab） ============ #}
+        <section class="card" id="panelInput">
+            <div class="sd-chead">
+                <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-doc"/></svg></div>
+                <div class="tx">
+                    <h2>提供岗位 JD</h2>
+                    <p>两种方式任选其一，产出结果与后续流程完全一致。</p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
+
+            <div class="sd-tabs" role="tablist">
+                <button type="button" class="sd-tab active" data-tab="image" role="tab">上传 JD 截图</button>
+                <button type="button" class="sd-tab" data-tab="text" role="tab">粘贴 JD 文本</button>
+            </div>
+
+            {# ---- 图片 tab ---- #}
+            <div class="sd-tabpane active" data-pane="image">
+                <div class="sd-drop" id="drop">
+                    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
+                    <div class="sd-drop-ico"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-doc"/></svg></div>
+                    <div class="sd-drop-tx">
+                        <strong>把招聘平台的 JD 截图拖到这里</strong>
+                        <span>或 <button type="button" class="sd-link" id="pickBtn">选择图片</button></span>
+                        <small>支持 PNG / JPG / WEBP，单张不超过 10MB。建议只截岗位详情区域。</small>
+                    </div>
+                </div>
+                <div class="sd-file" id="fileInfo" hidden></div>
+            </div>
+
+            {# ---- 粘贴 tab ---- #}
+            <div class="sd-tabpane" data-pane="text">
+                <label class="form-label" for="jdText">把 JD 原文粘贴到这里（整段，含标题区的学历/经验/薪资）</label>
+                <textarea id="jdText" class="form-textarea" rows="14"
+                          placeholder="岗位名称：RPA开发工程师&#10;薪资：14-20K&#10;城市：广州&#10;经验：3-5年&#10;学历：大专&#10;&#10;岗位职责：&#10;1. ...&#10;&#10;任职要求：&#10;1. ..."></textarea>
+                <p class="sd-hint">粘贴路径不调用大模型，因此不消耗额度、没有识别误差，字段直接从原文切分。</p>
+            </div>
+
+            <div class="sd-actions">
+                <button type="button" class="btn btn-primary" id="recognizeBtn">开始识别</button>
+                <a href="{{ url_for('job_bp.job_list') }}" class="btn btn-secondary">取消</a>
+            </div>
+            {% if not ocr_enabled %}
+            <div class="info-box warn">
+                未检测到可用的 API Key，<b>图片识别不可用</b>（识别功能需要调用视觉模型）。
+                请改用「粘贴 JD 文本」——功能完全一致，且不需要联网。
+            </div>
+            {% endif %}
+        </section>
+
+        {# ============ 状态 2：识别中 ============ #}
+        <section class="card" id="panelBusy" hidden>
+            <div class="sd-chead">
+                <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-clock"/></svg></div>
+                <div class="tx">
+                    <h2>正在识别</h2>
+                    <p>视觉模型逐条转录 JD 原文，通常需要 7~14 秒。</p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
+            <div class="sd-pbar-wrap">
+                <div class="sd-pbar">
+                    <div class="txt">
+                        <span id="busyText">正在识别…</span>
+                        <small>请不要关闭或刷新本页</small>
+                    </div>
+                    <div class="pct" id="busyPct">0%</div>
+                </div>
+            </div>
+        </section>
+
+        {# ============ 状态 3：识别失败 ============ #}
+        <section class="card" id="panelError" hidden>
+            <div class="sd-chead">
+                <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-bulb"/></svg></div>
+                <div class="tx">
+                    <h2>识别没成功</h2>
+                    <p id="errTitle"></p>
+                </div>
+            </div>
+            <div class="sd-chead-rule"></div>
+            <div class="info-box warn" id="errBox"></div>
+            <div class="sd-actions">
+                <button type="button" class="btn btn-primary" id="retryBtn">重新识别</button>
+                <button type="button" class="btn btn-secondary" id="toPasteBtn">改用粘贴 JD 文本</button>
+                <a href="{{ url_for('job_bp.job_list') }}" class="btn btn-secondary">返回岗位库</a>
+            </div>
+        </section>
+
+        {# ============ 状态 4：识别结果确认（左右对照） ============ #}
+        <section id="panelResult" hidden>
+            <div class="info-box" id="banner"></div>
+
+            <div class="sd-confirm">
+                {# ---- 左：字段表 ---- #}
+                <section class="card">
+                    <div class="sd-chead">
+                        <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-tune"/></svg></div>
+                        <div class="tx">
+                            <h2>核对并修改字段</h2>
+                            <p>这几项直接决定匹配打分。学历与经验用下拉选择，不接受自由填写。</p>
+                        </div>
+                    </div>
+                    <div class="sd-chead-rule"></div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="fPosition">岗位名称 <span class="req">*</span></label>
+                            <input type="text" id="fPosition" class="form-input">
+                            <div class="f-msg" data-msg-for="position"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="fCity">城市</label>
+                            <input type="text" id="fCity" class="form-input" placeholder="如 广州">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="fSalary">薪资</label>
+                            <input type="text" id="fSalary" class="form-input" placeholder="如 14-20K">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="fEducation">学历要求 <span class="req">*</span></label>
+                            <select id="fEducation" class="form-select"></select>
+                            <div class="f-msg" data-msg-for="education"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="fExperience">经验要求</label>
+                            <select id="fExperience" class="form-select"></select>
+                            <div class="f-msg" data-msg-for="experience"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="fDuty">岗位职责 <span class="req">*</span><span class="f-tip">一行一条</span></label>
+                        <textarea id="fDuty" class="form-textarea" rows="6"></textarea>
+                        <div class="f-msg" data-msg-for="duty"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="fReq">任职要求 <span class="req">*</span><span class="f-tip">一行一条</span></label>
+                        <textarea id="fReq" class="form-textarea" rows="6"></textarea>
+                        <div class="f-msg" data-msg-for="requirement"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="fBonus">加分项<span class="f-tip">一行一条，可留空</span></label>
+                        <textarea id="fBonus" class="form-textarea" rows="3"></textarea>
+                    </div>
+                </section>
+
+                {# ---- 右：原文预览 ---- #}
+                <section class="card">
+                    <div class="sd-chead">
+                        <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-book"/></svg></div>
+                        <div class="tx">
+                            <h2>将要入库的 JD 原文</h2>
+                            <p>随左侧改动实时刷新，这就是写进岗位库的文本。</p>
+                        </div>
+                    </div>
+                    <div class="sd-chead-rule"></div>
+                    <pre class="sd-preview" id="preview"></pre>
+                </section>
+            </div>
+
+            <div class="sd-actions sd-actions--sticky">
+                <span class="sd-actions-note" id="saveNote"></span>
+                <a href="{{ url_for('job_bp.job_list') }}" class="btn btn-secondary">取消</a>
+                <button type="button" class="btn btn-primary" id="saveBtn">确认入库</button>
+            </div>
+        </section>
+
+    </main>
+    </div>
+
+    <script>
+        window.JD_ADD_CONFIG = {
+            ocrEnabled: {{ 'true' if ocr_enabled else 'false' }},
+            hasDemoJobs: {{ 'true' if has_demo_jobs else 'false' }},
+            recognizeUrl: "{{ url_for('job_bp.job_recognize') }}",
+            saveUrl: "{{ url_for('job_bp.job_save') }}",
+            jobsUrl: "{{ url_for('job_bp.job_list') }}"
+        };
+    </script>
+    <script src="{{ url_for('static', filename='js/job_add.js') }}"></script>
+</body>
+</html>

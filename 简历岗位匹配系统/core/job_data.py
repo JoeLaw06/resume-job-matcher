@@ -624,6 +624,68 @@ def get_job(job_id):
     return None
 
 
+def delete_job(job_id, remove_file=False):
+    """
+    删除一个岗位（D-066）。
+
+    返回 (是否成功, 说明文字)。
+
+    【为什么要先删 match_records 而不是直接 DELETE FROM jobs】
+    match_records 有外键指向 jobs(id)，但 SQLite 默认**不开外键强制**
+    （PRAGMA foreign_keys 默认 OFF，本项目也没显式打开）。
+    所以直接 DELETE FROM jobs 不会报错，只会留下一批指向已删除岗位的
+    孤儿记录 —— 而这些记录在报告页是会被读出来展示的
+    （match_records 是「演示可追溯」的数据源），届时会显示岗位名缺失。
+    所以这里显式先删关联记录，再删岗位本体。
+
+    【remove_file】
+    True 时连带删除该岗位的源 JD 文本。用户自己通过识别添加的岗位
+    源文件在 %LOCALAPPDATA%\\ResumeJobMatcher\\user_jobs\\，
+    删库不删文件会留下垃圾文件；但 jobs/ 下随包的答辩素材不能删，
+    所以由调用方决定（UI 上用户删的只可能是自己添加的）。
+    """
+    job = get_job(job_id)
+    if not job:
+        return False, '岗位不存在或已被删除'
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    # 先清关联的匹配记录
+    cursor.execute('DELETE FROM match_records WHERE job_id = ?', (job_id,))
+    removed_records = cursor.rowcount
+    cursor.execute('DELETE FROM jobs WHERE id = ?', (job_id,))
+    conn.commit()
+    conn.close()
+
+    file_msg = ''
+    if remove_file:
+        import config as _config
+        # 只允许删 user_jobs/ 下的文件，防止误删随包的答辩素材
+        user_dir = get_user_jobs_dir()
+        jd_file = job.get('jd_file') or ''
+        if jd_file:
+            safe = os.path.basename(jd_file)
+            path = os.path.join(user_dir, safe)
+            try:
+                if os.path.abspath(os.path.dirname(path)) == \
+                        os.path.abspath(user_dir) and os.path.exists(path):
+                    os.remove(path)
+                    file_msg = f'，源文件 {safe} 已删除'
+            except OSError:
+                file_msg = '，源文件删除失败（可手动清理）'
+
+    return True, f'已删除岗位「{job["position"]}」' \
+                 f'（同时清理 {removed_records} 条关联匹配记录{file_msg}）'
+
+
+def get_user_jobs_dir():
+    """用户自建岗位的源文件目录（%LOCALAPPDATA%\\ResumeJobMatcher\\user_jobs）。"""
+    import config as _config
+    path = os.path.join(_config.WRITABLE_DIR, 'user_jobs')
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
 def get_job_categories():
     """获取所有岗位类别及数量，用于筛选下拉框。"""
     conn = get_connection()

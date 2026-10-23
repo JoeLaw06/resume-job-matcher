@@ -19,8 +19,8 @@
 
     <div class="sd-page sd-page--content">
     <div class="sd-topbar">
-        <h1>岗位库 <span>· 真实招聘岗位，可按类别与关键词检索</span></h1>
-        <p class="sub">岗位按类别与关键词检索。学历与经验取自 JD 标题区的企业硬性标注，技能已做同义词归一化。</p>
+        <h1>岗位库 <span>· 自己添加的目标岗位，用于简历匹配诊断</span></h1>
+        <p class="sub">上传招聘平台的 JD 截图即可添加。学历与经验取自 JD 标题区的企业硬性标注，技能已做同义词归一化。</p>
         <div class="sd-pillrow">
             <span class="sd-chip on"><b>{{ jobs|length }}</b> 个岗位</span>
             <span class="sd-chip"><b>{{ categories|length }}</b> 个岗位类别</span>
@@ -29,6 +29,31 @@
         </div>
     </div>
     <main class="container">
+
+        {# flash：删除结果 / 载入演示岗位结果（D-066） #}
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% if msgs %}
+        <div class="info-box ok" style="margin-bottom:16px;">
+            {% for cat, m in msgs %}
+            <div>{{ m }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="sd-actions" style="margin-bottom:18px;">
+            <a href="{{ url_for('job_bp.job_add') }}" class="btn btn-primary">添加岗位</a>
+            {% if has_demo_jobs %}
+            <form method="post" action="{{ url_for('job_bp.job_demo_load') }}"
+                  onsubmit="return confirm('将把随包的演示岗位导入岗位库，确定继续？');">
+                <button type="submit" class="btn btn-secondary">载入演示岗位</button>
+            </form>
+            {% endif %}
+            {% if added %}
+            <span class="sd-actions-note">已添加「{{ added }}」，可以直接去匹配诊断。</span>
+            {% endif %}
+        </div>
+
         <section class="card">
             <div class="sd-chead">
                 <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-search"/></svg></div>
@@ -93,11 +118,12 @@
                         <th>学历要求</th>
                         <th>经验要求</th>
                         <th>技能要求</th>
+                        <th class="act-col">操作</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for j in jobs %}
-                    <tr>
+                    <tr {% if added and j.position == added %}class="row-new"{% endif %}>
                         <td>
                             <a class="job-link" href="{{ url_for('job_bp.job_detail', job_id=j.id) }}">{{ j.position }}</a>
                         </td>
@@ -117,6 +143,12 @@
                             <span style="color:var(--color-text-muted)">未识别</span>
                             {% endfor %}
                         </td>
+                        <td class="act-col">
+                            <form method="post" action="{{ url_for('job_bp.job_delete', job_id=j.id) }}"
+                                  onsubmit="return confirm('确定删除岗位「{{ j.position }}」？&#10;该岗位的历史匹配记录会一并清除，且无法恢复。');">
+                                <button type="submit" class="btn btn-danger btn-mini">删除</button>
+                            </form>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -124,8 +156,14 @@
             </div>
             {% else %}
             <div class="empty-hint">
+                {% if total == 0 %}
+                岗位库还是空的。<br>
+                点上方「<b>添加岗位</b>」，上传招聘平台的 JD 截图，系统会识别出岗位名、
+                学历、经验与技能清单，你核对后就能拿它做匹配诊断。
+                {% else %}
                 没有符合条件的岗位。<br>
                 试试清空关键词，或换一个类别。
+                {% endif %}
             </div>
             {% endif %}
         </section>

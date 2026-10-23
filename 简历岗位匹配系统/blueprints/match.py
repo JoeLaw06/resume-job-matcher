@@ -97,36 +97,54 @@ def _resolve_jd_file(job_position, jd_file=None):
 
     优先用入库时记录的 jd_file；没有记录时回退到按岗位名拼路径
     （兼容旧数据与手工构造的岗位）。
+
+    【D-066：必须同时找两个目录】
+    · config.BASE_DIR/jobs/ —— 随包的答辩素材（答辩包）
+    · %LOCALAPPDATA%\\ResumeJobMatcher\\user_jobs/ —— 用户通过 JD 识别自己添加的岗位
+    以前只有第一个。用户添加的岗位入库时 jd_file 只记了文件名，
+    在 jobs/ 里找不到 → get_profile 返回 None → 匹配页报「岗位画像解析失败」。
+    这是「能添加、不能用」的功能断裂，交付前必须修。
     """
-    jobs_dir = os.path.join(config.BASE_DIR, 'jobs')
+    from core.job_data import get_user_jobs_dir
 
-    if jd_file:
-        path = os.path.join(jobs_dir, jd_file)
-        if os.path.exists(path):
-            return path
+    search_dirs = [os.path.join(config.BASE_DIR, 'jobs')]
+    try:
+        # 用户目录不存在时 get_user_jobs_dir 会创建，这里只取路径不建目录也行，
+        # 但用户从没添加过岗位时没必要凭空建一个空目录
+        user_dir = os.path.join(config.WRITABLE_DIR, 'user_jobs')
+        if os.path.isdir(user_dir):
+            search_dirs.append(user_dir)
+    except Exception:
+        pass
 
-    # 回退：按 `JD-{岗位名}.txt` 拼路径
-    fallback = os.path.join(jobs_dir, f'JD-{job_position}.txt')
-    if os.path.exists(fallback):
-        return fallback
+    for d in search_dirs:
+        if jd_file:
+            path = os.path.join(d, jd_file)
+            if os.path.exists(path):
+                return path
+        # 回退：`JD-{岗位名}.txt`
+        fallback = os.path.join(d, f'JD-{job_position}.txt')
+        if os.path.exists(fallback):
+            return fallback
 
     # 再回退：在目录里按岗位名扫描一次（岗位名与文件名不完全一致时兜底）
-    try:
-        for name in sorted(os.listdir(jobs_dir)):
-            if not name.endswith('.txt'):
-                continue
-            path = os.path.join(jobs_dir, name)
-            try:
-                with open(path, 'r', encoding='utf-8') as f:
-                    first = f.readline().strip()
-            except OSError:
-                continue
-            if first.startswith('岗位名称'):
-                pos = first.split('：', 1)[-1].split(':', 1)[-1].strip()
-                if pos == job_position:
-                    return path
-    except OSError:
-        pass
+    for d in search_dirs:
+        try:
+            for name in sorted(os.listdir(d)):
+                if not name.endswith('.txt'):
+                    continue
+                path = os.path.join(d, name)
+                try:
+                    with open(path, 'r', encoding='utf-8') as f:
+                        first = f.readline().strip()
+                except OSError:
+                    continue
+                if first.startswith('岗位名称'):
+                    pos = first.split('：', 1)[-1].split(':', 1)[-1].strip()
+                    if pos == job_position:
+                        return path
+        except OSError:
+            pass
 
     return None
 

@@ -146,6 +146,16 @@
                         <button type="button" class="filter-btn" id="selNone">清空</button>
                     </div>
 
+                    {# 空库引导（D-066）—— 岗位库是空的时，整页流程的第一步没做，
+                       直接给「先去添加岗位」的出口，而不是给一个空列表让人自己找。 #}
+                    {% if not jobs %}
+                    <div class="empty-hint" style="margin:16px 0;">
+                        岗位库里还没有任何岗位，无法开始匹配。<br>
+                        先去<a href="{{ url_for('job_bp.job_add') }}" style="color:var(--color-primary);">添加岗位</a>
+                        —— 上传一张招聘平台的 JD 截图即可。
+                    </div>
+                    {% endif %}
+
                     <div class="job-list" id="jobList">
                         {% for j in jobs %}
                         <label class="job-item" data-cat="{{ j.category or '其他' }}">
