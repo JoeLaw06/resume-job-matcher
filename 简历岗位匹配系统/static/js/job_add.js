@@ -50,6 +50,11 @@
     var hasResult = false;
     var resultDirty = false;
 
+    // 校验节流：字段改动时不能每次按键都打后端，
+    // 但也不能等到用户点按钮才发现改完了还有 error。
+    var validateTimer = null;
+    var validateSeq = 0;      // 请求序号，丢弃过期响应
+
     // ---------- 通用：面板切换 ----------
     function show(which) {
         ['panelInput', 'panelBusy', 'panelError', 'panelResult'].forEach(function (k) {
@@ -128,8 +133,47 @@
     function refreshPreview() {
         els.preview.textContent = buildPreview() || '（还没有内容）';
         if (hasResult && resultDirty) {
-            els.saveNote.textContent = '字段已修改，入库前会重新校验';
+            els.saveNote.textContent = '字段已修改，正在重新校验…';
         }
+    }
+
+    // ---------- 实时重校验 ----------
+    // 【为什么必须有这一步 —— 用户实测踩出来的 bug】
+    // 原来「确认入库」的置灰状态是识别响应里带来的**快照**：
+    // 用户把经验下拉框从「在校/应届」改成「应届」（完全合法），
+    // 按钮却一直灰着、红字一直挂着 —— 用户改对了却不让提交。
+    // 服务端 /jobs/save 本来会重新校验、能通过，是前端把入口堵死了。
+    // 现在改成字段一变就问一次服务端，页面状态跟着字段走。
+    function scheduleValidate() {
+        if (!hasResult) { return; }
+        clearTimeout(validateTimer);
+        els.saveBtn.disabled = true;
+        validateTimer = setTimeout(doValidate, 400);
+    }
+
+    function doValidate() {
+        var seq = ++validateSeq;
+        fetch(CFG.validateUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields: collectFields() })
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                // 过期响应直接丢弃：用户连续改动时后发先至会让按钮状态乱跳
+                if (seq !== validateSeq) { return; }
+                renderIssues(d.issues);
+                renderBanner(d);
+                resultDirty = false;
+            })
+            .catch(function () {
+                // 校验接口失败**不阻断提交** ——
+                // 入库时 /jobs/save 会再校验一次，服务端是最终裁判。
+                // 这里失败就放开按钮，让用户去点提交，由服务端给结论。
+                if (seq !== validateSeq) { return; }
+                els.saveBtn.disabled = false;
+                els.saveNote.textContent = '校验未完成，提交时将重新校验';
+            });
     }
 
     // ---------- 校验提示渲染 ----------
@@ -166,22 +210,42 @@
     }
 
     function renderBanner(data) {
+        var issues = data.issues || [];
         var e = data.error_count || 0, w = data.warn_count || 0;
+        var cls, head;
         if (e > 0) {
-            els.banner.className = 'info-box err';
-            els.banner.innerHTML = '<b>识别完成，但有 ' + e + ' 项存疑，无法入库。</b>' +
+            cls = 'err';
+            head = '<b>识别完成，但有 ' + e + ' 项存疑，无法入库。</b>' +
                 '请修正下方标红的字段（原因写在字段下方）后再确认。';
         } else if (w > 0) {
-            els.banner.className = 'info-box warn';
-            els.banner.innerHTML = '<b>识别完成，有 ' + w + ' 项请重点核对（已用黄字标在字段下方）。</b>' +
+            cls = 'warn';
+            head = '<b>识别完成，有 ' + w + ' 项请重点核对（已用黄字标在字段下方）。</b>' +
                 '确认无误后可直接入库。';
         } else {
-            els.banner.className = 'info-box ok';
-            els.banner.innerHTML = '<b>识别完成。</b>请通读一遍下方字段，确认后入库。';
+            cls = 'ok';
+            head = '<b>识别完成。</b>请通读一遍下方字段，确认后入库。';
         }
+
+        // 【为什么要单独渲染「无字段归属」的问题】
+        // 截断、内容过短、零技能命中这三条的 field 是空的，
+        // 页面上没有对应的输入框锚点，若只写进字段下方就等于没显示 ——
+        // 用户只看到横幅说「有问题」却不知道问题在哪。
+        // 所以这里把它们列在横幅里。
+        var orphan = issues.filter(function (it) { return !it.field; });
+        var orphanHtml = orphan.length
+            ? '<ul class="sd-banner-list">' + orphan.map(function (it) {
+                return '<li>' + (it.level === 'error' ? '✕ ' : '! ') +
+                    escapeHtml(it.message) +
+                    (it.hint ? '<em>' + escapeHtml(it.hint) + '</em>' : '') + '</li>';
+            }).join('') + '</ul>'
+            : '';
+
+        els.banner.className = 'info-box ' + cls;
+        els.banner.innerHTML = head + orphanHtml;
         els.saveBtn.disabled = (e > 0);
         els.saveNote.textContent = (e > 0) ? '存在 ' + e + ' 项必须修正的问题'
-            : '全部校验通过，可入库';
+            : (w > 0) ? '校验通过（有 ' + w + ' 项提示），可入库'
+                : '全部校验通过，可入库';
     }
 
     // ---------- 进度动画（识别期间） ----------
@@ -356,16 +420,18 @@
             show('panelInput');
         });
 
-        // 字段任一改动 → 重算预览 + 标记已改
+        // 字段任一改动 → 重算预览 + 触发重校验
         ['fPosition', 'fCity', 'fSalary', 'fEducation', 'fExperience',
             'fDuty', 'fReq', 'fBonus'].forEach(function (k) {
                 els[k].addEventListener('input', function () {
                     resultDirty = true;
                     refreshPreview();
+                    scheduleValidate();
                 });
                 els[k].addEventListener('change', function () {
                     resultDirty = true;
                     refreshPreview();
+                    scheduleValidate();
                 });
             });
 

@@ -657,7 +657,20 @@ def validate_jd(fields, txt, truncated=False, raw_text=''):
 
     # --- 3. 学历合法性 ---
     edu_raw = (f.get('education') or '').strip()
-    if edu_raw:
+    if edu_raw == '不限':
+        # 【D-066 补漏：实测回归集里唯一的一例漏报】
+        # 模型把「大专 / 3-5年」读成了「不限」。这类失败最危险 ——
+        # 「不限」在下游处处合法（硬性条件检查直接跳过、不提示任何问题），
+        # 所以前面所有规则都拦不住它，用户也看不出哪里不对。
+        # 定 warn 不定 error：原文确实可能写「不限」，
+        # 拦死会误杀（这正是本次修掉的那类 bug）。
+        # 但必须提醒 —— 用户在确认页看到「不限」要去核对一眼。
+        issues.append(_issue(
+            'warn', 'education',
+            '学历识别为「不限」，请核对原文',
+            '若原文明确写了学历要求（大专/本科等），请在下拉框里改成正确值 —— '
+            '「不限」会让学历硬性条件检查被跳过。'))
+    elif edu_raw:
         edu_norm = _detect_education(edu_raw)
         if edu_norm == '不限' and edu_raw not in ('不限',):
             # 【实测的真实故障】原文"大专及以上学历"被识别成"大学及以上学历" →
@@ -667,9 +680,15 @@ def validate_jd(fields, txt, truncated=False, raw_text=''):
                 f'学历「{edu_raw}」无法识别为有效学历',
                 '可能是识别有误（例如"大专"被读成"大学"），请手动选择正确学历。'))
         elif any(v in edu_raw for v in _EDU_VAGUE):
+            # 【D-066 修正：这条是 warn 不是 error】
+            # 「本科及以上学历」归一为「本科」是**设计上的正确行为**（D-014 定的口径），
+            # 不是识别错误。原先定成 error 会造成真实阻塞：
+            # 用户在确认页的学历下拉框里选「本科」（合法值），
+            # 按钮却因为这条 error 一直是灰的 —— 用户改对了却不让提交。
+            # 只有「原值非空却归一为不限」才是真识别错误（大专被读成大学），那条仍拦。
             issues.append(_issue(
-                'error', 'education',
-                f'学历「{edu_raw}」是模糊表述，系统会按「{edu_norm}」处理',
+                'warn', 'education',
+                f'学历「{edu_raw}」是模糊表述，系统按「{edu_norm}」处理',
                 '请确认是否接受这个取值。',
                 suggestion=edu_norm if edu_norm != '不限' else '不限'))
         elif edu_norm not in _EDU_LEGAL:
@@ -680,34 +699,56 @@ def validate_jd(fields, txt, truncated=False, raw_text=''):
 
     # --- 4. 经验合法性 ---
     exp_raw = (f.get('experience') or '').strip()
-    if exp_raw:
+    if exp_raw == '不限':
+        # 同上：经验读成「不限」也会让硬性条件检查失效。
+        # 但要放过一种合法情况 —— 原文标题区真的写「经验：不限」。
+        # 判据：正文里若出现任何年限表述，说明原文其实有要求，
+        # 此时「不限」就是识别丢了信息。
+        if re.search(r'\d+\s*年', txt or '') and '经验：不限' in (txt or ''):
+            issues.append(_issue(
+                'warn', 'experience',
+                '经验识别为「不限」，但正文里出现了年限表述，请核对',
+                '若原文确实有年限要求，请在下拉框里改成正确值。'))
+    elif exp_raw:
         exp_norm = normalize_experience(exp_raw)
         if len(exp_raw) > 12:
             # 【实测的真实故障】经验被抽成整句"一年以上IAA小游戏游戏行业相关经验，最好是做三消类"
+            # 这条是识别错误（字段被污染），必须拦。
             issues.append(_issue(
                 'error', 'experience',
                 '经验字段识别成了整句话，请手动选择',
                 '请从下拉框里选一个标准表述。'))
         elif exp_norm != exp_raw:
+            # 【D-066 修正：这条是 warn 不是 error】
+            # 「在校/应届」→「应届」、「3年以上经验」→「3年以上」这类归一，
+            # 是 normalize_experience 在**正确工作**，不是识别出错。
+            # 原先定成 error 造成真实阻塞：用户在下拉框里选了「应届」这个合法值，
+            # 按钮却因为这条 error 一直灰着，改对了也不让提交。
+            # 真正该拦的是上面那条「被抽成整句话」。
             issues.append(_issue(
-                'error', 'experience',
+                'warn', 'experience',
                 f'经验表述「{exp_raw}」已归一为「{exp_norm}」',
                 '请确认是否接受这个取值。', suggestion=exp_norm))
         elif not _EXP_PATTERN.match(exp_norm):
             issues.append(_issue(
                 'error', 'experience',
                 f'经验表述「{exp_raw}」无法识别为标准区间',
-                '请手动选择。'))
+                '请手动选择。', suggestion=exp_norm))
 
     # --- 5. 技能命中数 ---
     # 【注意】_extract_skills 依赖模块级词典缓存，未初始化会静默返回空列表
     skill_hits = _extract_skills(txt or '')
     if len(skill_hits) == 0 and len(txt or '') > 80:
+        # 【D-066 修正：这条是 warn 不是 error】
+        # 设计文档原定 warn。定成 error 会造成死锁 ——
+        # 确认页没有「补技能」的控件，用户看到红字也无处可改，
+        # 按钮永远灰着，岗位永远进不了库。
+        # 而且确实存在合法的零技能岗位（行政、销售岗的 JD 里没有技术词）。
         issues.append(_issue(
-            'error', '',
+            'warn', '',
             '没有识别到任何技能词典内的技能',
-            'JD 通常会写明技术栈；若岗位确实不涉及技术栈可忽略此提示，'
-            '但请先确认图片是否完整。'))
+            '若这是技术岗，请确认截图是否完整；'
+            '若是非技术岗（行政/销售等），忽略此提示即可。'))
 
     # --- 6. 标题区 vs 正文交叉校验 ---
     # 【为什么是 warn 不是 error】

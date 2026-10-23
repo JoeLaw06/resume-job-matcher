@@ -1004,6 +1004,24 @@ body.sd-theme .sd-page--content .info-box.err {
     background: #fdf3f2;
 }
 
+/* 横幅里列出「没有字段归属」的问题（截断 / 内容过短 / 零技能命中）——
+   它们没有对应的输入框，只写进字段下方等于没显示。 */
+body.sd-theme .sd-page--content .sd-banner-list {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+body.sd-theme .sd-page--content .sd-banner-list li {
+    margin-bottom: 4px;
+}
+
+body.sd-theme .sd-page--content .sd-banner-list em {
+    display: block;
+    padding-left: 16px;
+    color: var(--color-text-muted);
+    font-style: normal;
+}
+
 /* ---- 10.7 岗位库页：操作列与新增行高亮 ---- */
 /* 删除按钮刻意做成「描边红」而不是实心红 —— 删除是不可撤销操作，
    视觉权重不该盖过「添加岗位」这个主操作。 */

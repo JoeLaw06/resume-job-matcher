@@ -206,6 +206,7 @@
             ocrEnabled: {{ 'true' if ocr_enabled else 'false' }},
             hasDemoJobs: {{ 'true' if has_demo_jobs else 'false' }},
             recognizeUrl: "{{ url_for('job_bp.job_recognize') }}",
+            validateUrl: "{{ url_for('job_bp.job_validate') }}",
             saveUrl: "{{ url_for('job_bp.job_save') }}",
             jobsUrl: "{{ url_for('job_bp.job_list') }}"
         };

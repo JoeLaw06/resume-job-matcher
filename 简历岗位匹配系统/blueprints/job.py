@@ -157,6 +157,33 @@ def job_recognize():
     return jsonify(_result_payload(result))
 
 
+@bp.route('/jobs/validate', methods=['POST'])
+def job_validate():
+    """
+    只校验，不入库 —— 供确认页在用户改字段时实时重算。
+
+    【为什么必须有这个接口（这是实测踩出来的 bug）】
+    原来「确认入库」的置灰状态是识别响应里带来的**快照**：
+    前端拿到识别结果算一次 error/warn 就把按钮置死，之后用户改字段
+    也不重算。实测后果是 —— 用户明明已经把经验从「在校/应届」改成
+    下拉框里的「应届」（完全合法），按钮仍然是灰的、红字仍然挂着，
+    用户只能干瞪眼。服务端 /jobs/save 本来会重新校验、能通过，
+    是前端把入口堵死了。
+
+    所以校验必须是**可重复调用**的纯函数，页面状态跟着字段走。
+    """
+    payload = request.get_json(silent=True) or {}
+    fields = _sanitize_fields(payload.get('fields') or {})
+    txt = jd_ocr.build_txt(fields)
+    v = jd_ocr.validate_jd(fields, txt, truncated=False)
+    return jsonify({
+        'ok': v.ok,
+        'issues': v.issues,
+        'error_count': v.error_count,
+        'warn_count': v.warn_count,
+    })
+
+
 @bp.route('/jobs/save', methods=['POST'])
 def job_save():
     """
