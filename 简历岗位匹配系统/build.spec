@@ -128,13 +128,20 @@ hiddenimports = [
     'scipy.special',
     'scipy.linalg',
     'pymupdf',
-    'fitz',
     'pdfplumber',
     'pypdf',
     'docx',
     'openai',
     'reportlab.pdfgen.canvas',
-    'engineio.async_drivers.threading',
+    # 【D-064 打包清理】原来这里有 'engineio.async_drivers.threading'，
+    # 那是 Flask-SocketIO 的东西 —— 本项目**完全没用 websocket**
+    # （等待页用的是 800ms 轮询，见 waiting.html 的注释）。
+    # 它在打包日志里留下一条 ERROR 级提示（Hidden import not found），
+    # 属于自己制造噪音、还让人误以为打包出过问题 —— 已删。
+    # 同样删掉的还有 'fitz'：PyMuPDF 1.24+ 起 fitz 只是兼容旧名的壳，
+    # 官方已标注弃用（打包时会打 deprecation 警告），
+    # 而项目代码用的是 import pymupdf（core/parser.py:156），
+    # 全项目扫描确认没有任何地方 import fitz。
 ]
 
 # 排除用不到的大块头，减少体积

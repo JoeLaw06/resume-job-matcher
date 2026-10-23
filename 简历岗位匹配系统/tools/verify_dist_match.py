@@ -30,7 +30,11 @@ import urllib.error
 import urllib.request
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIST_DIR = os.path.join(BASE_DIR, 'dist', '简历岗位匹配诊断系统')
+# 【D-064】同 verify_dist.py：支持命令行参数指定产物目录，
+# 便于在「解压后的交付目录」上复验
+#   venv\Scripts\python.exe tools\verify_dist_match.py [产物目录]
+DIST_DIR = (sys.argv[1] if len(sys.argv) > 1
+            else os.path.join(BASE_DIR, 'dist', '简历岗位匹配诊断系统'))
 EXE = os.path.join(DIST_DIR, '简历岗位匹配诊断系统.exe')
 PORT = 13993
 BASE = f'http://127.0.0.1:{PORT}'
@@ -147,9 +151,19 @@ def main():
 
         print('\n[2] 轮询等待（AI 通道要 25~45 秒）')
         token = None
-        for i in range(90):
+        # 【D-064 打包收尾：把等待预算从 180 秒放宽到 300 秒】
+        # 预算不够会**误判**成失败：AI 通道遇到模型返回不合格输出时，
+        # 防线 4 会拦下并重试，单次调用超时 60s × 最多 3 次 ≈ 180s，
+        # 再加上规则通道与落库，一次匹配最坏能到 3 分钟。
+        # 实测踩过：解压副本上模型返回「2 个维度满分但诊断为空」，
+        # 防线按设计拦下 → 整次匹配耗时 2 分 43 秒，
+        # 而脚本只等 180 秒 → 误报「超时未完成」。
+        # 同时把单次请求超时从 20s 降到 10s：
+        # 服务端万一卡住，10s 就放弃重试下一轮，不至于把整份预算耗光。
+        last_stage = None
+        for i in range(150):
             time.sleep(2)
-            code, body = get(f'/api/match/progress?task_id={task_id}')
+            code, body = get(f'/api/match/progress?task_id={task_id}', timeout=10)
             if code != 200:
                 continue
             # 【为什么用 JSON 解析而不是字符串匹配】
@@ -161,6 +175,12 @@ def main():
             except Exception:
                 continue
             st = prog.get('status')
+            # 阶段变化时打一行，方便事后判断卡在哪一步
+            cur = (st, prog.get('stage'), prog.get('progress'))
+            if cur != last_stage:
+                print('  轮询: status=%s stage=%s progress=%s'
+                      % (cur[0], cur[1], cur[2]))
+                last_stage = cur
             if st in ('done', 'error'):
                 token = prog.get('report_token')
                 print(f'  状态: {st}  （耗时约 {(i+1)*2} 秒）')

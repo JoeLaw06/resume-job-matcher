@@ -32,7 +32,11 @@ import time
 import urllib.request
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIST_DIR = os.path.join(BASE_DIR, 'dist', '简历岗位匹配诊断系统')
+# 【D-064】产物目录可以用命令行参数指定 —— 交付前要在「解压后的目录」上复验，
+# 那份目录不在项目里，不支持传参就没法复验。
+#   venv\Scripts\python.exe tools\verify_dist.py [产物目录]
+DIST_DIR = (sys.argv[1] if len(sys.argv) > 1
+            else os.path.join(BASE_DIR, 'dist', '简历岗位匹配诊断系统'))
 INTERNAL = os.path.join(DIST_DIR, '_internal')
 EXE = os.path.join(DIST_DIR, '简历岗位匹配诊断系统.exe')
 PORT = 13994
@@ -128,10 +132,37 @@ def main():
         for f in ('css/style.css', 'css/pages/base.css', 'css/sd/content.css',
                   'css/sd/tokens.css', 'css/sd/components.css',
                   'css/sd/pages.css', 'css/sd/window.css',
+                  # D-064 新增：字体声明 + SVG 图标 sprite
+                  'css/sd/fonts.css', 'icons.svg',
                   'js/charts.js', 'js/report.js', 'js/match.js', 'js/desktop.js',
                   'vendor/echarts.min.js'):
             code, _ = get('/static/' + f)
             check(f'/static/{f} → 200', code == 200, f'实际 {code}')
+
+        # ---------- 5b. D-064 新资产（静默失效类，必须查）----------
+        # 字体与图标 sprite 缺了**都不会报错**：字体静默落回微软雅黑，
+        # 图标变成空方块 —— 看起来「还是能跑」，但已经不是设计稿的样子。
+        print('\n[5b] D-064 新资产（字体 / 图标）')
+        font_rel = os.path.join(INTERNAL, 'static', 'fonts', 'InterVariable.ttf')
+        check('InterVariable.ttf 在包内', os.path.exists(font_rel),
+              '缺了会静默落回微软雅黑，与效果图字宽不一致')
+        if os.path.exists(font_rel):
+            fsize = os.path.getsize(font_rel)
+            check('字体文件大小正常（>800KB）', fsize > 800 * 1024,
+                  f'实际 {fsize/1024:.0f} KB')
+        lic = os.path.join(INTERNAL, 'static', 'fonts', 'Inter-LICENSE.txt')
+        check('Inter 许可证随包（OFL 要求）', os.path.exists(lic),
+              'OFL-1.1 要求分发字体时附带许可证')
+        _, home_body = get('/')
+        check('首页已引用图标 sprite（icons.svg#i-doc）',
+              'icons.svg#i-doc' in home_body,
+              '模板没引用图标 → 图标方块会是空的')
+        check('首页无 emoji 实体残留（D-064）',
+              '&#128196;' not in home_body and '&#127919;' not in home_body,
+              '仍有 emoji 实体')
+        _, base_css = get('/static/css/pages/base.css')
+        check('base.css 已引入 fonts.css', 'sd/fonts.css' in base_css,
+              '字体声明没被引入 → 字体不生效')
 
         # ---------- 6. jieba 词典（D-045）----------
         print('\n[6] jieba 分词词典（D-045：漏了会静默失效）')
