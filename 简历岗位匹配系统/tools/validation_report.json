@@ -7,19 +7,19 @@
   },
   "spearman": {
     "rule": 0.8451,
-    "llm": 0.9206,
+    "llm": 0.9252,
     "final": 0.9101
   },
   "level_accuracy": {
     "rule_level": 0.4643,
-    "final_level": 0.8214,
-    "llm": 0.8148
+    "final_level": 0.8571,
+    "llm": 0.8214
   },
   "level_means": {
     "高": {
       "rule": 64.36,
-      "llm": 81.43,
-      "final": 74.05,
+      "llm": 80,
+      "final": 74.76,
       "count": 8
     },
     "中": {
@@ -641,12 +641,12 @@
       "human_level": "高",
       "job": "RPA开发工程师",
       "rule_score": 74.84,
-      "llm_score": null,
-      "final_score": 60.5,
+      "llm_score": 70,
+      "final_score": 66.2,
       "rule_level": "高",
-      "llm_level": null,
-      "final_level": "中",
-      "consistency": "AI不可用",
+      "llm_level": "高",
+      "final_level": "高",
+      "consistency": "略有差异",
       "matched_skills": 4,
       "missing_skills": 0,
       "_rule_dims": {
@@ -655,7 +655,12 @@
         "education_score": 15.0,
         "understanding_score": 0.0
       },
-      "_llm_dims": {},
+      "_llm_dims": {
+        "skill_score": 30,
+        "experience_score": 20,
+        "education_score": 15,
+        "understanding_score": 5
+      },
       "rule_tfidf_pct": 16.12,
       "rule_skill_pct": 100.0,
       "rule_edu_pct": 1.0,

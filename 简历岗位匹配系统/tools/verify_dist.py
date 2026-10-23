@@ -180,25 +180,49 @@ def main():
         seed = os.path.join(local, 'ResumeJobMatcher', 'data', 'resume_match.db')
         check('已复制到 %LOCALAPPDATA%\\ResumeJobMatcher\\data\\',
               os.path.exists(seed), seed)
+
+        # 【D-064 打包收尾：把「交付物是否干净」与「运行期数据」分开查】
+        # 原来这里查的是运行期库（%LOCALAPPDATA% 下的那份）里
+        # llm_status='failed' 的记录数，当成「开发期残留」判据。
+        # 问题：运行期库里本来就会有匹配记录 —— 包括 AI 通道因模型输出
+        # 不合格而被防线拦下的失败记录（那是防线在正常工作）。
+        # 于是在本机跑过几轮测试之后，这条检查会误报失败，
+        # 而它跟「交付物干不干净」毫无关系。
+        #
+        # 正确的判据分两层：
+        #   · 交付物（包内的种子库）必须**一条匹配记录都没有** —— 这才是
+        #     「不把开发残留带给用户」
+        #   · 运行期库只查数据正确性（岗位数、技能词典条数）
+        packed_seed = os.path.join(INTERNAL, 'data', 'resume_match.db')
+        check('包内种子库存在', os.path.exists(packed_seed), packed_seed)
+        if os.path.exists(packed_seed):
+            import sqlite3
+            pc = sqlite3.connect(packed_seed)
+            pnj = pc.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]
+            pns = pc.execute('SELECT COUNT(*) FROM skill_dict').fetchone()[0]
+            pnm = pc.execute('SELECT COUNT(*) FROM match_records').fetchone()[0]
+            prm = pc.execute('SELECT COUNT(*) FROM resumes').fetchone()[0]
+            pc.close()
+            check(f'包内种子库 jobs 表有 {pnj} 个岗位', pnj == 14, f'实际 {pnj}')
+            check(f'包内种子库 skill_dict 有 {pns} 条', pns == 104, f'实际 {pns}')
+            check('包内种子库不含任何历史匹配记录（交付物干净）', pnm == 0,
+                  f'实际 {pnm} 条')
+            check('包内种子库不含任何历史简历（含手机号等）', prm == 0,
+                  f'实际 {prm} 条')
+
         if os.path.exists(seed):
             import sqlite3
             conn = sqlite3.connect(seed)
             nj = conn.execute('SELECT COUNT(*) FROM jobs').fetchone()[0]
             ns = conn.execute('SELECT COUNT(*) FROM skill_dict').fetchone()[0]
             nm = conn.execute('SELECT COUNT(*) FROM match_records').fetchone()[0]
-            # 开发期残留的判据：含 llm_status='failed' 的历史失败记录
-            # （D-061 修复前防线4 误判留下的一批）
-            nfail = conn.execute(
-                "SELECT COUNT(*) FROM match_records "
-                "WHERE llm_status='failed'").fetchone()[0]
             conn.close()
-            check(f'种子库 jobs 表有 {nj} 个岗位', nj == 14, f'实际 {nj}')
-            check(f'种子库 skill_dict 有 {ns} 条', ns == 104, f'实际 {ns}')
-            # 注意：match_records 允许有记录 —— 演示机跑过匹配后自然会有。
-            # 真正要保证的是「不带开发期的历史残留」，判据是历史失败记录为 0。
-            check('种子库不含开发期历史失败记录', nfail == 0,
-                  f'有 {nfail} 条 llm_status=failed 的开发残留')
-            print(f'    （match_records 现 {nm} 条 —— 演示机跑过匹配会有，属正常）')
+            check(f'运行期库 jobs 表有 {nj} 个岗位', nj == 14, f'实际 {nj}')
+            check(f'运行期库 skill_dict 有 {ns} 条', ns == 104, f'实际 {ns}')
+            # 运行期库允许有匹配记录 —— 演示机跑过匹配后自然会有，
+            # 失败记录也可能是防线正常拦截的结果，不作为「残留」判据。
+            print(f'  （运行期库 match_records {nm} 条 —— 正常，'
+                  f'演示机跑过匹配也会有）')
 
         # ---------- 8. API Key ----------
         print('\n[8] API Key 读取（D-044）')

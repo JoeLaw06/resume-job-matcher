@@ -2404,5 +2404,55 @@
     "elapsed_ms": 23891,
     "attempts": 1,
     "prompt_version": "v2.0"
+  },
+  "高-刘子轩-RPA开发工程师.pdf|RPA开发工程师|v2.0": {
+    "ok": true,
+    "status": "ok",
+    "score": 70,
+    "dimensions": {
+      "skill_score": 30,
+      "experience_score": 20,
+      "education_score": 15,
+      "understanding_score": 5
+    },
+    "matched_skills": [
+      "Python",
+      "影刀RPA",
+      "uibot",
+      "MySQL",
+      "SQL",
+      "Excel",
+      "Flask",
+      "requests"
+    ],
+    "missing_skills": [
+      "艺赛旗"
+    ],
+    "highlights": [
+      "熟练使用Python完成自动化办公、接口对接与爬虫开发",
+      "使用影刀RPA完成报销流程自动化，处理时间从15分钟降至3分钟",
+      "使用Python + requests编写爬虫采集竞品价格，清洗后写入MySQL",
+      "使用pandas自动对账并标记差异项"
+    ],
+    "gaps": [
+      "岗位要求有艺赛旗，但简历只有影刀RPA",
+      "岗位要求有良好的沟通协作能力、抗压能力，简历中未明确提及",
+      "岗位要求有工作热情，简历中未明确提及"
+    ],
+    "advice": "整体符合岗位要求，但存在一些技能和软实力的差距。建议补充艺赛旗的使用经验，并在简历中强调沟通协作能力和工作热情。可以尝试联系公司了解是否有培训机会，以提高自身竞争力。投递时可以突出项目经验和技能，同时表达对岗位的热情和愿意学习新技能的态度。",
+    "match_detail": {
+      "skill_score": "命中8项/要求8项，无缺失",
+      "experience_score": "项目贴合度高，实际应用经验丰富",
+      "education_score": "满足大专以上学历要求",
+      "understanding_score": "理解岗位需求，但软实力描述不足"
+    },
+    "raw": "{\"total\":70,\"skill_score\":30,\"experience_score\":20,\"education_score\":15,\"understanding_score\":5,\"matched_skills\":[\"Python\",\"影刀RPA\",\"uibot\",\"MySQL\",\"SQL\",\"Excel\",\"Flask\",\"requests\"],\"missing_skills\":[\"艺赛旗\"],\"highlights\":[\"熟练使用Python完成自动化办公、接口对接与爬虫开发\",\"使用影刀RPA完成报销流程自动化，处理时间从15分钟降至3分钟\",\"使用Python + requests编写爬虫采集竞品价格，清洗后写入MySQL\",\"使用pandas自动对账并标记差异项\"],\"gaps\":[\"岗位要求有艺赛旗，但简历只有影刀RPA\",\"岗位要求有良好的沟通协作能力、抗压能力，简历中未明确提及\",\"岗位要求有工作热情，简历中未明确提及\"],\"advice\":\"整体符合岗位要求，但存在一些技能和软实力的差距。建议补充艺赛旗的使用经验，并在简历中强调沟通协作能力和工作热情。可以尝试联系公司了解是否有培训机会，以提高自身竞争力。投递时可以突出项目经验和技能，同时表达对岗位的热情和愿意学习新技能的态度。\",\"match_detail\":{\"skill_score\":\"命中8项/要求8项，无缺失\",\"experience_score\":\"项目贴合度高，实际应用经验丰富\",\"education_score\":\"满足大专以上学历要求\",\"understanding_score\":\"理解岗位需求，但软实力描述不足\"}}",
+    "warnings": [
+      "疑似未真正评估：2 个维度给满分，但差距与缺失技能均为空"
+    ],
+    "error": "",
+    "elapsed_ms": 49531,
+    "attempts": 2,
+    "prompt_version": "v2.0"
   }
 }

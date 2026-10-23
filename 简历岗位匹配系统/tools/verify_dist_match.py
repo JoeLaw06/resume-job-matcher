@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -61,6 +62,21 @@ def get(path, timeout=20):
         return e.code, e.read().decode('utf-8', 'ignore')
     except Exception as e:
         return 0, str(e)
+
+
+def _dump_exe_log(tail=15):
+    """失败时把 exe 的控制台输出尾部打出来 —— 定位「卡在哪」的��一手段。"""
+    path = os.path.join(tempfile.gettempdir(), 'verify_dist_match_exe.log')
+    if not os.path.exists(path):
+        return
+    try:
+        with open(path, encoding='utf-8', errors='replace') as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return
+    print('  --- exe 控制台输出尾部 %d 行 ---' % len(lines[-tail:]))
+    for ln in lines[-tail:]:
+        print('   ', ln[:150])
 
 
 def post_multipart(path, fields, files):
@@ -121,10 +137,17 @@ def main():
     with open(resume_path, 'rb') as f:
         resume_bytes = f.read()
 
+    # 【D-064 打包收尾：exe 的 stdout 改写文件而不是管道】
+    # 原来用 stdout=PIPE 且**从不读取** —— Windows 的管道缓冲区是 64KB，
+    # 一旦 exe 的输出（werkzeug 的每条请求日志 + AI 通道的诊断输出）把它写满，
+    # exe 会**阻塞在 write 上**整个进程冻住 —— 表现就是「匹配卡在某一阶段不动」。
+    # 写文件没有这个上限，失败时还能把控制台尾部打出来定位问题。
+    _log_path = os.path.join(tempfile.gettempdir(),
+                             'verify_dist_match_exe.log')
+    _log = open(_log_path, 'w', encoding='utf-8', errors='replace')
     proc = subprocess.Popen(
         [EXE, '--no-window', '--port', str(PORT)],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        encoding='utf-8', errors='replace', cwd=DIST_DIR)
+        stdout=_log, stderr=subprocess.STDOUT, cwd=DIST_DIR)
 
     try:
         ready = False
@@ -151,20 +174,34 @@ def main():
 
         print('\n[2] 轮询等待（AI 通道要 25~45 秒）')
         token = None
-        # 【D-064 打包收尾：把等待预算从 180 秒放宽到 300 秒】
-        # 预算不够会**误判**成失败：AI 通道遇到模型返回不合格输出时，
-        # 防线 4 会拦下并重试，单次调用超时 60s × 最多 3 次 ≈ 180s，
-        # 再加上规则通道与落库，一次匹配最坏能到 3 分钟。
-        # 实测踩过：解压副本上模型返回「2 个维度满分但诊断为空」，
-        # 防线按设计拦下 → 整次匹配耗时 2 分 43 秒，
-        # 而脚本只等 180 秒 → 误报「超时未完成」。
-        # 同时把单次请求超时从 20s 降到 10s：
-        # 服务端万一卡住，10s 就放弃重试下一轮，不至于把整份预算耗光。
+        # 【D-064 打包收尾：等待预算改成「墙钟」而不是「次数」】
+        # 原来写的是 for i in range(90) + 每次 sleep(2) —— 名义上 180 秒，
+        # 但每次 get() 最长还要 10s，最坏能拖到 30 分钟。
+        # 现在用真实墙钟截止时间：WAIT_DEADLINE 秒内拿不到终态就明确失败。
+        #
+        # 预算为什么给到 300 秒：AI 通道遇到模型返回不合格输出时，
+        # 防线 4 会拦下并重试（单次调用超时 60s × 最多 3 次 ≈ 180s），
+        # 加上规则通道与落库，一次匹配最坏 3 分钟。
+        # 实测踩过：模型返回「2 个维度满分但诊断为空」→ 防线按设计拦下
+        # → 整次匹配 2 分 43 秒，而原脚本只等 180 秒 → 误报「超时未完成」。
+        WAIT_DEADLINE = 300.0
+        t_wait = time.time()
         last_stage = None
-        for i in range(150):
+        while time.time() - t_wait < WAIT_DEADLINE:
             time.sleep(2)
+            # exe 进程死掉就立刻停，别再空转
+            if proc.poll() is not None:
+                print('  !! exe 进程已退出（退出码 %s）' % proc.returncode)
+                _dump_exe_log()
+                check('匹配任务完成', False, 'exe 进程中途退出')
+                return 1
             code, body = get(f'/api/match/progress?task_id={task_id}', timeout=10)
             if code != 200:
+                # 【关键】以前这里是 continue —— 静默跳过，
+                # 于是「服务端没响应」和「还在跑」长得一模一样，
+                # 脚本会一直空转到预算耗尽，报告里看不出任何原因。
+                # 现在把失败原样打出来：HTTP 码 + 响应片段。
+                print('  轮询异常: HTTP %s  %s' % (code, (body or '')[:120]))
                 continue
             # 【为什么用 JSON 解析而不是字符串匹配】
             # 之前用 '"done"' in body 判定，body 里的 stage_text 等字段
@@ -173,6 +210,7 @@ def main():
             try:
                 prog = _json.loads(body)
             except Exception:
+                print('  轮询异常: 响应不是 JSON  %s' % (body or '')[:120])
                 continue
             st = prog.get('status')
             # 阶段变化时打一行，方便事后判断卡在哪一步
@@ -183,13 +221,15 @@ def main():
                 last_stage = cur
             if st in ('done', 'error'):
                 token = prog.get('report_token')
-                print(f'  状态: {st}  （耗时约 {(i+1)*2} 秒）')
+                print(f'  状态: {st}  （耗时约 {int(time.time()-t_wait)} 秒）')
                 if st == 'error':
                     print(f'  错误详情: {prog.get("error")}')
                     check('匹配任务完成', False, str(prog.get('error'))[:200])
                     return 1
                 break
-        if not check('匹配任务完成', bool(token), '超时未完成'):
+        if not check('匹配任务完成', bool(token),
+                     '超过 %d 秒仍未拿到终态' % WAIT_DEADLINE):
+            _dump_exe_log()
             return 1
 
         print('\n[3] 报告页渲染')
@@ -273,6 +313,11 @@ def main():
                 proc.kill()
             except Exception:
                 pass
+        # 关掉日志文件句柄（stdout 现在写的是文件，不是管道）
+        try:
+            _log.close()
+        except Exception:
+            pass
 
     print('\n' + '=' * 68)
     print(f'  通过 {len(passed)} 项，失败 {len(failed)} 项')
