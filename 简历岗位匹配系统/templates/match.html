@@ -168,7 +168,7 @@
                                 <div class="job-name">{{ j.position }}</div>
                                 <div class="job-meta">
                                     {% if j.city %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-pin"/></svg> {{ j.city }}</span>{% endif %}
-                                    {% if j.salary_min %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-coin"/></svg> {{ j.salary_min }}-{{ j.salary_max }}K</span>{% endif %}
+                                    {% if j.salary_min %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-coin"/></svg> {{ j.salary_min // 1000 }}-{{ j.salary_max // 1000 }}K</span>{% endif %}
                                     <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-cap"/></svg> {{ j.education or '不限' }}</span>
                                     <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-case"/></svg> {{ j.experience or '不限' }}</span>
                                     <span class="job-cat">{{ j.category or '其他' }}</span>

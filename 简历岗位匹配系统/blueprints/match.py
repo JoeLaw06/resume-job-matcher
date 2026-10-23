@@ -293,6 +293,12 @@ def match_page():
     表示「我要用刚才那份简历换个岗位再试一次」。
     此时从报告数据里恢复一份新的简历暂存（报告数据独立存服务端，
     不受简历暂存被清除的影响）。
+
+    【job_ids 参数】岗位详情页的「用此岗位去匹配」按钮带过来，
+    表示「我就要用这个岗位比」。自动勾选它，省得用户在一列表格里再找一遍。
+    与 session 里的 preselect_job_ids 是**并集**关系 ——
+    URL 参数是用户明确点的，session 是系统刚添加岗位时记的，
+        两者都要生效，不能互相覆盖。
     """
     from_report = request.args.get('from_report')
     if from_report:
@@ -303,7 +309,28 @@ def match_page():
             session.modified = True
             if old and old != new_token:
                 resume_cache.drop(old)
-    return render_template('match.html', **_page_context())
+
+    ctx = _page_context()
+
+    # URL 参数指定的岗位：转成整数，忽略非法值
+    extra = []
+    for part in (request.args.get('job_ids') or '').split(','):
+        part = part.strip()
+        if not part:
+            continue
+        try:
+            extra.append(int(part))
+        except (TypeError, ValueError):
+            continue
+    if extra:
+        real_ids = {j['id'] for j in ctx['jobs']}
+        merged = list(ctx.get('preselect_job_ids') or [])
+        for jid in extra:
+            if jid in real_ids and jid not in merged:
+                merged.append(jid)
+        ctx['preselect_job_ids'] = merged
+
+    return render_template('match.html', **ctx)
 
 
 @bp.route('/match/run', methods=['POST'])

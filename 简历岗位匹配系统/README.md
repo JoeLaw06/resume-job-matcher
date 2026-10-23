@@ -1,6 +1,7 @@
 # 简历岗位匹配诊断系统
 
-> 广州工程技术职业学院 · 软件技术专业毕业设计>   
+> 广州工程技术职业学院 · 软件技术专业毕业设计
+>
 > 基于大模型语义理解的简历解析与岗位匹配诊断系统
 
 ---
@@ -11,7 +12,8 @@
 
 双击 **`run.bat`**
 
-脚本会自动完成：创建虚拟环境 → 安装依赖 → 启动服务  
+脚本会自动完成：创建虚拟环境 → 安装依赖 → 启动服务
+
 首次运行约需 2-3 分钟（下载依赖包），之后启动只需几秒。
 
 ### 2. 访问系统
@@ -26,7 +28,8 @@
 
 ## 二、配置 API Key（可选，但建议配置）
 
-**不配置也能运行**——系统会自动降级为「规则抽取模式」，所有核心功能均可用。  
+**不配置也能运行**——系统会自动降级为「规则抽取模式」，所有核心功能均可用。
+
 配置后 M2 模块的抽取精度会明显提升。
 
 ### 配置步骤
@@ -34,7 +37,8 @@
 1. 打开 <https://open.bigmodel.cn/usercenter/apikeys>
 2. 用手机号注册并登录
 3. 在 API Keys 页面点击创建，复制生成的 Key（以 `sk-` 开头）
-4. 把项目根目录下的 `config_local_example.py` **复制一份并重命名为 `config_local.py`**     
+4. 把项目根目录下的 `config_local_example.py` **复制一份并重命名为 `config_local.py`**
+
    （在资源管理器里右键 → 复制 → 粘贴 → 重命名为 `config_local.py`）
 5. 打开 `config_local.py`，把占位符替换成你的真实 Key：
 
@@ -100,8 +104,10 @@ ZHIPU_API_KEY = "sk-你的真实Key"
 
 ### Q1：双击 run.bat 闪退 / 提示找不到 python？
 
-**解决**：确认系统已安装 Python 并勾选了「Add to PATH」。  
-打开命令行输入 `python --version` 验证。  
+**解决**：确认系统已安装 Python 并勾选了「Add to PATH」。
+
+打开命令行输入 `python --version` 验证。
+
 如果没装，去 <https://www.python.org/downloads/> 下载安装，安装时务必勾选 **Add Python to PATH**。
 
 ### Q2：提示端口被占用（Address already in use）？
@@ -128,8 +134,10 @@ venv\Scripts\python.exe -m pip install -r requirements.txt -i https://pypi.tuna.
 venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-> **实测记录**：清华源 `pypi.tuna.tsinghua.edu.cn` 在部分网络下会报>   
-> `No matching distribution found`，阿里云源 `mirrors.aliyun.com` 正常。>   
+> **实测记录**：清华源 `pypi.tuna.tsinghua.edu.cn` 在部分网络下会报
+>
+> `No matching distribution found`，阿里云源 `mirrors.aliyun.com` 正常。
+>
 > `run.bat` 已实现自动降级：阿里云 → 清华 → 官方，逐个尝试直到成功。
 
 ### Q4：双击 run.bat 出现乱码，或每行都报"不是内部或外部命令"？
@@ -161,7 +169,8 @@ set PYTHONUTF8=1
 
 ### Q6：上传 Word 文件解析出来是空的？
 
-`.docx` 解析对**表格型简历**和**文本框型简历**会失效（内容存在表格单元格里，python-docx 的 `paragraphs` 读不到）。  
+`.docx` 解析对**表格型简历**和**文本框型简历**会失效（内容存在表格单元格里，python-docx 的 `paragraphs` 读不到）。
+
 **解决**：用页面上的「粘贴文本」入口，Word 里 Ctrl+A 全选、Ctrl+C 复制，直接粘贴即可。两条路径并行提供，保证任何情况下都能用。
 
 ### Q7：调用大模型报 401 / 4012 错误？
@@ -171,7 +180,8 @@ set PYTHONUTF8=1
 
 ### Q8：调用大模型很慢或卡住？
 
-config.py 里 `API_TIMEOUT = 30` 是超时秒数。若网络不稳定，可调小到 15。  
+config.py 里 `API_TIMEOUT = 30` 是超时秒数。若网络不稳定，可调小到 15。
+
 超时会自动降级为规则抽取，不会卡死页面。
 
 ---

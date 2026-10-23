@@ -72,7 +72,7 @@
                                     line-height:1.4;margin-bottom:6px;">{{ r.job.name }}</div>
                         <div class="sd-job-meta">
                             {% if r.job.city %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-pin"/></svg> {{ r.job.city }}</span>{% endif %}
-                            {% if r.job.salary_min %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-coin"/></svg> {{ r.job.salary_min }}-{{ r.job.salary_max }}K</span>{% endif %}
+                            {% if r.job.salary_min %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-coin"/></svg> {{ r.job.salary_min // 1000 }}-{{ r.job.salary_max // 1000 }}K</span>{% endif %}
                             <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-cap"/></svg> {{ r.job.education }}</span>
                             <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-case"/></svg> {{ r.job.experience }}</span>
                         </div>
