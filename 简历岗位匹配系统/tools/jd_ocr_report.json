@@ -1,0 +1,15 @@
+{
+  "model": "glm-4v-flash",
+  "total": 15,
+  "failed_calls": 0,
+  "truncated": 0,
+  "fidelity": {
+    "position": "15/15",
+    "education": "15/15",
+    "experience": "15/15",
+    "skills": "14/15"
+  },
+  "avg_ms": 7287,
+  "validation_missed": [],
+  "validation_false_blocked": []
+}

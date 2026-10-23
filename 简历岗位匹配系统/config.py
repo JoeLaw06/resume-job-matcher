@@ -307,6 +307,31 @@ EDU_LEVELS = {
     '博士': 5, '博士后': 5,
 }
 
+# ============ JD 图片识别（D-066）============
+#
+# 【模型选型的实测依据 —— 2026-10-23，15 个 JD 全量】
+#   glm-4v-flash            平均 6.9 秒、0 截断、输出干净、免费可用   ← 用这个
+#   glm-4.1v-thinking-flash 思维链吃掉 960/970 token → 长 JD 100% 截断  ← 不要用
+#   glm-4.5v                余额不足（429/1113）
+#   glm-4.6v-flash          可用但慢一倍，且思维链单独占 token
+JD_OCR_MODEL = 'glm-4v-flash'
+
+# 总开关：设为 False 可整体关掉 JD 识别，
+# 产品形态退回「演示岗位 + 手动上传简历」，不影响主流程（回退预案）
+JD_OCR_ENABLED = True
+
+# 单次识别超时（秒）。实测 4.5~14 秒，90 秒留足余量
+JD_OCR_TIMEOUT = 90
+
+# 视觉模型的 max_tokens 上限（超过会报 400「参数非法：限制数值范围[1,1024]」）
+JD_OCR_MAX_TOKENS = 1024
+
+# 图像长边压缩到多少像素（手机截图常是 1080×2400，压完视觉 token 约减半）
+JD_OCR_MAX_IMAGE_EDGE = 1500
+
+# 单张图片上传上限（字节）
+JD_OCR_MAX_UPLOAD = 10 * 1024 * 1024
+
 # ============ Flask 配置 ============
 SECRET_KEY = 'resume-match-system-2026'   # 会话密钥，演示项目用固定值即可
 MAX_CONTENT_LENGTH = 16 * 1024 * 1024        # 单文件上传上限 16MB

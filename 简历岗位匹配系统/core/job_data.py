@@ -453,6 +453,23 @@ def _salary_from_header(header, content):
 
 # ============ 二、导入数据库 ============
 
+def ensure_skill_dict():
+    """
+    确保技能词典缓存已加载，返回 {规范名: [同义词]}。
+
+    【为什么要有这个函数】
+    _extract_skills 依赖模块级缓存 _SKILL_DICT，
+    缓存没初始化时它会**静默返回空列表**（不是报错）。
+    实测踩过这个坑：做 JD 识别保真度测试时忘了初始化，
+    「技能一致率 15/15」看起来完美，其实两边都是空数组 —— 结论完全无效。
+    凡是会用 _extract_skills 的地方，都先调这个函数。
+    """
+    global _SKILL_DICT
+    if not _SKILL_DICT:
+        _SKILL_DICT = get_skill_dict()
+    return _SKILL_DICT
+
+
 def import_jobs_from_dir(jobs_dir, verbose=True, update_existing=True):
     """
     从目录批量导入 JD 文件到数据库。
@@ -470,9 +487,7 @@ def import_jobs_from_dir(jobs_dir, verbose=True, update_existing=True):
 
     返回 (新增条数, 更新条数)。
     """
-    global _SKILL_DICT
-    if not _SKILL_DICT:
-        _SKILL_DICT = get_skill_dict()
+    ensure_skill_dict()
 
     files = sorted(glob.glob(os.path.join(jobs_dir, '*.txt')))
     if not files:
