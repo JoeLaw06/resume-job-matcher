@@ -35,6 +35,28 @@
         </div>
         {% endif %}
 
+        <!-- ========== 目标岗位提示（D-066） ==========
+             【为什么必须在这里提示】
+             流程是「添加岗位 → 录入简历 → 匹配诊断」。用户刚加完岗位，
+             对下一步「这份简历要跟谁比」心里是有明确预期的。
+             页面只字不提，用户传完简历到匹配页还要自己在列表里找那个岗位 ——
+             多余动作，且传多了简历的情况下降到了也不知道匹配谁。 -->
+        {% if target_jobs %}
+        <div class="info-box ok" style="margin-bottom:18px;">
+            <b>目标岗位已就绪：</b>
+            {% for j in target_jobs %}
+            <a href="{{ url_for('job_bp.job_detail', job_id=j.id) }}"
+               style="color:var(--color-primary); font-weight:600;">{{ j.position }}</a>
+            {%- if j.education and j.education != '不限' %}（{{ j.education }}）{% endif -%}
+            {%- if j.city %} · {{ j.city }}{% endif -%}
+            {% if not loop.last %}、{% endif %}
+            {% endfor %}
+            <div style="margin-top:6px;">
+                上传解析完成后会直接进入匹配诊断，并自动勾选该岗位。
+            </div>
+        </div>
+        {% endif %}
+
         <!-- ========== 第一步：录入 ==========
              【为什么解析成功后整块隐藏】
              用户上传完简历就是要看结果，此时「第一步」已执行完毕，
@@ -282,9 +304,17 @@
             </div>
 
             <div class="btn-group" style="margin-top: 20px;">
+                {% if target_jobs %}
+                <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">
+                    用这份简历匹配
+                    {%- for j in target_jobs %}「{{ j.position }}」{% endfor -%}
+                    →
+                </a>
+                {% else %}
                 <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">
                     用这份简历去做岗位匹配 →
                 </a>
+                {% endif %}
                 <a href="{{ url_for('resume_bp.page') }}" class="btn btn-secondary">再解析一份</a>
                 <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
             </div>

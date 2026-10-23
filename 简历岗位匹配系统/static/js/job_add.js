@@ -346,7 +346,11 @@
                     return;
                 }
                 hasResult = false;
-                window.location.href = CFG.jobsUrl + '?added=' + encodeURIComponent(b.position);
+                // 【D-066】跳简历录入页，而不是回岗位库 ——
+                // 岗位已经加好了，用户接下来要做的是上传简历。
+                // 回到岗位库等于让用户在一个「已经完成了的步骤」上发呆。
+                // 新岗位的 ID 已经写进 session，匹配页会自动勾选它。
+                window.location.href = CFG.resumeUrl;
             })
             .catch(function (e) {
                 els.banner.className = 'info-box err';

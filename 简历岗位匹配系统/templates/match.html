@@ -130,8 +130,11 @@
                         <div class="tx">
                             <h2>第二步 · 选择目标岗位</h2>
                             <p>
-                                已选 <span class="selected-count" id="selCount">0</span> 个岗位。
+                                已选 <span class="selected-count" id="selCount">{{ preselect_job_ids|length }}</span> 个岗位。
                                 多选时 AI 通道并发评分，6 个岗位约 17 秒完成。
+                                {% if preselect_job_ids %}
+                                <br><b>已自动勾选你刚添加的岗位</b>，可直接开始，也可以自行调整。
+                                {% endif %}
                             </p>
                         </div>
                     </div>
@@ -158,8 +161,9 @@
 
                     <div class="job-list" id="jobList">
                         {% for j in jobs %}
-                        <label class="job-item" data-cat="{{ j.category or '其他' }}">
-                            <input type="checkbox" name="job_ids" value="{{ j.id }}">
+                        <label class="job-item{% if j.id in preselect_job_ids %} preselected{% endif %}" data-cat="{{ j.category or '其他' }}">
+                            <input type="checkbox" name="job_ids" value="{{ j.id }}"
+                                   {% if j.id in preselect_job_ids %}checked{% endif %}>
                             <div class="job-info">
                                 <div class="job-name">{{ j.position }}</div>
                                 <div class="job-meta">

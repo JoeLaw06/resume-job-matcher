@@ -31,6 +31,7 @@ import config
 from core import resume_cache
 from core.parser import (parse_resume, clean_text, split_sections,
                          safe_upload_name, ALLOWED_EXT)
+from core.job_data import get_job
 
 bp = Blueprint('resume_bp', __name__)
 
@@ -117,10 +118,35 @@ def _build_result_from_file(save_path, safe_name, display_name=None):
     return parsed
 
 
+def _target_jobs():
+    """
+    取「刚添加的目标岗位」，供简历页展示并带到匹配页。
+
+    【为什么要带这个】
+    D-066 的正确流程是：添加岗位 → 录入简历 → 匹配诊断。
+    用户刚添加的岗位就是他此刻的目标，简历页应该明确告诉他
+    「这份简历将拿去和 X 岗位做匹配」，而不是让他到匹配页再从
+    一列表格里自己找、���自己勾。
+
+    数据来自 core/job_data 而不是 session 里的岗位名 ——
+    session 只存 ID（几十字节），岗位名与学历等展示字段现查，
+    避免岗位被改/删后 session 里留着过期快照。
+    """
+    ids = session.get('preselect_job_ids') or []
+    if not ids:
+        return []
+    out = []
+    for jid in ids:
+        j = get_job(jid)
+        if j:
+            out.append(j)
+    return out
+
+
 @bp.route('/resume/', methods=['GET'])
 def page():
     """显示简历上传页面。"""
-    return render_template('resume.html')
+    return render_template('resume.html', target_jobs=_target_jobs())
 
 
 @bp.route('/resume/upload', methods=['POST'])
@@ -244,4 +270,6 @@ def upload():
             # 暂存失败不阻断解析结果展示，用户仍可复制内容去匹配页手动粘贴
             print(f'[WARN] 简历暂存失败：{e}')
 
+    # D-066：把目标岗位带到结果页，让「下一步做什么」是明确的
+    context['target_jobs'] = _target_jobs()
     return render_template('resume.html', **context)

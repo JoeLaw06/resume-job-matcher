@@ -21,7 +21,7 @@ JD 文件名与文件内的岗位名不一定一致（如 JD-数据分析师（�
 """
 
 from flask import (Blueprint, render_template, request, abort, jsonify,
-                   redirect, url_for, flash)
+                   redirect, url_for, flash, session)
 
 import config
 from core.job_data import (list_jobs, get_job, get_job_categories,
@@ -240,6 +240,24 @@ def job_save():
             'error_msg': '文件已写入，但入库解析失败，请检查岗位名称是否有效',
             'issues': v.issues,
         }), 500
+
+    # 【D-066：记下「刚添加的岗位」，让后续流程自动带上它】
+    # 正确的产品流程是：
+    #     添加岗位 → 录入简历 → 匹配诊断
+    # 用户刚添加的岗位就是他此刻的目标岗位，不该让他在匹配页
+    # 从一列表格里再手动勾一次 —— 那是纯粹的多余动作。
+    #
+    # 【为什么放 session 而不是 URL 参数】
+    # 匹配页的预选勾选要在「简历解析完 → 跳匹配页」之后仍然有效，
+    # 中间隔着一次页面跳转。用 URL 参数（?preselect=8）得一路手工透传，
+    # 任何一处漏传就失效，而且用户会看到一串莫名其妙的数字。
+    # session 只有几十字节，不触碰 4KB 上限（D-043 的教训）。
+    try:
+        session['preselect_job_ids'] = [job['id']]
+        session.modified = True
+    except Exception:
+        # session 写不进去也不该阻断入库 —— 只是预选功能失效而已
+        pass
 
     return jsonify({
         'ok': True,

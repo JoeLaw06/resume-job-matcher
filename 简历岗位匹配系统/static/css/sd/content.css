@@ -430,6 +430,18 @@ body.sd-theme .sd-page--content .job-item:hover {
     background: var(--sd-surface);
 }
 
+/* D-066：刚添加、由系统自动勾选的岗位。
+   给一个视觉锚点，让用户一眼看出「这是系统替我勾上的，
+   不是我误勾了要取消」—— 否则他很可能主动把它取消掉。 */
+body.sd-theme .sd-page--content .job-item.preselected {
+    background: rgba(43, 127, 255, .07);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+body.sd-theme .sd-page--content .job-item.preselected:hover {
+    background: rgba(43, 127, 255, .1);
+}
+
 body.sd-theme .sd-page--content .job-item input[type=checkbox] {
     margin-top: 3px;
     width: 15px;

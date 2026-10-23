@@ -188,7 +188,8 @@ def _load_jobs_for_match(job_ids):
 
 
 def _page_context():
-    """构造匹配页所需的公共上下文。
+    """
+    构造匹配页所需的公共上下文。
 
     【为什么要抽成函数】
     早期版本在每个错误分支里手写 render_template('match.html', jobs=..., error=...)，
@@ -196,21 +197,41 @@ def _page_context():
     所有错误提示都变成 500 错误页而不是友好提示。
     抽出这个函数后，所有返回路径的上下文完全一致，不会再漏。
 
-    【resume_info 从哪来 —— 修复 M1→M4 断链】
-    之前这里读 session.get('resume_info')，但**全项目没有任何代码写过这个键**
-    （resume.py 完全不碰 session），所以模板里那段「已载入简历」的判断
-    永远为假 —— 写了 UI 没连数据。现在改为读服务端暂存的简历
-    （core/resume_cache），由 M1 上传/粘贴成功后写入。
+    【preselect_job_ids —— D-066：自动勾选刚添加的岗位】
+    用户刚上传完 JD 添加了岗位，接下来传简历就是为了跟这个岗位比。
+    让他在匹配页从一列表格里自己找、自己勾，是纯多余动作 ——
+    岗位多起来时还容易挑错。
+    预选状态存在 session（见 blueprints/job.py 的 job_save），
+    这里只取 ID 渲染成 checked。
+
+    【为什么不在这里清掉预选】
+    用户可能刷新匹配页、或从报告页「重新匹配」回来。
+    立刻清掉会让预选在第二次打开时消失。
+    真正的清空时机是「开始匹配」之后 —— 跑到 run_match() 里清，
+    因为那一刻岗位选择已经提交出去了，预选使命完成。
     """
     jobs = list_jobs()
     categories = {}
     for j in jobs:
         cat = j['category'] or '其他'
         categories[cat] = categories.get(cat, 0) + 1
+
+    preselect = []
+    for jid in (session.get('preselect_job_ids') or []):
+        try:
+            preselect.append(int(jid))
+        except (TypeError, ValueError):
+            continue
+    # 只保留页面上真实存在的岗位 id ——
+    # 岗位可能已经被用户删掉了，还预选一个不存在的勾选框只会让页面显示错乱
+    real_ids = {j['id'] for j in jobs}
+    preselect = [i for i in preselect if i in real_ids]
+
     return {
         'jobs': jobs,
         'categories': categories,
         'resume_info': _load_cached_resume(),
+        'preselect_job_ids': preselect,
     }
 
 
@@ -411,6 +432,11 @@ def run_match():
         job_ids = [int(x) for x in job_ids]
     except ValueError:
         return _render_error('岗位参数格式错误')
+
+    # D-066：预选使命到此结束 —— 岗位选择已经随表单提交出去了。
+    # 不清的话用户下次打开匹配页还会看到上次的岗位被勾着。
+    if session.pop('preselect_job_ids', None) is not None:
+        session.modified = True
 
     jobs, errors = _load_jobs_for_match(job_ids)
     if not jobs:
