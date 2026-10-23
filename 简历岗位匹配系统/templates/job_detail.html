@@ -36,7 +36,7 @@
     <main class="container">
         <section class="card">
             <div class="sd-chead">
-                <div class="ico">&#128188;</div>
+                <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-case"/></svg></div>
                 <div class="tx">
                     <h2>岗位基本信息</h2>
                 </div>
@@ -81,7 +81,7 @@
 
         <section class="card">
             <div class="sd-chead">
-                <div class="ico">&#128203;</div>
+                <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-list"/></svg></div>
                 <div class="tx">
                     <h2>技能要求</h2>
                     <p>以下技能已通过技能词典做同义词归一化，是技能覆盖率计算的分母。</p>
@@ -99,7 +99,7 @@
 
         <section class="card">
             <div class="sd-chead">
-                <div class="ico">&#128214;</div>
+                <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-book"/></svg></div>
                 <div class="tx">
                     <h2>完整 JD 原文</h2>
                 </div>
@@ -114,8 +114,6 @@
             <a href="{{ url_for('match_bp.match_page') }}" class="btn btn-primary">用此岗位去匹配</a>
         </div>
     </main>
-
-    <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 </body>
 </html>

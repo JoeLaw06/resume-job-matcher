@@ -344,7 +344,7 @@ body.sd-theme {
     transform: translateY(-2px);
 }
 
-/* 图标方块 —— 46px 白底圆角方块，彩色 emoji 放里面 */
+/* 图标方块 —— 46px 白底圆角方块，SVG 线性图标放里面（D-064） */
 .sd-card .ico {
     width: 46px;
     height: 46px;
@@ -358,6 +358,31 @@ body.sd-theme {
     background: #fff;
     border: 1px solid var(--sd-line);
     box-shadow: var(--sd-shadow-icon);
+}
+
+/* ---------- D-064：SVG 线性图标 ---------- */
+/* 方块里的大图标（首页能力卡 22px / 内容页区块头 18px）。
+   尺寸由模板里的 width/height 属性给，这里只管颜色与对齐。 */
+.ic {
+    display: block;
+    color: var(--sd-body);
+    stroke: currentColor;
+    flex: 0 0 auto;
+}
+
+/* 卡片可点时，图标随文字一起变蓝 —— 一个动作，不多一个颜色 */
+a:hover .ic,
+a:hover .sd-chead .ic {
+    color: var(--sd-accent);
+}
+
+/* 属性行小图标（城市 / 薪资 / 学历 / 经验，12px） */
+.meta-ic {
+    display: inline-block;
+    vertical-align: -1px;
+    color: var(--sd-muted);
+    stroke: currentColor;
+    margin-right: 2px;
 }
 
 /* 标题：主标题 + 灰色副标题同行混排 */
@@ -1018,15 +1043,11 @@ body.sd-theme {
 
 /* ===============================================
    16. 页脚条
-   =============================================== */
-.sd-win-foot {
-    height: 44px;
-    border-top: 1px solid var(--sd-line-2);
-    background: var(--sd-foot);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11.5px;
-    color: #a6a6b0;
-    letter-spacing: .02em;
-}
+   ===============================================
+   【D-064 已删除】
+   原样式服务于 8 个模板底部的
+   「广州工程技术职业学院 · 软件技术专业毕业设计」页脚条。
+   用户要求删除该字样 —— 答辩场景不需要院系信息，
+   页面底部也应保持干净。规则与模板里的 <footer> 已一并删除。
+   （--sd-foot 令牌保留未删：删掉会影响 components.css 其他处的引用解析，
+     留着无害，未来若要做页脚可直接复用。） */

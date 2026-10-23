@@ -123,4 +123,70 @@ def elapsed(task_id):
     if not t:
         return 0
     end = t.get('finished_at') or time.time()
-    return int(end - t['started_at'])
+    return int(end - t.get('started_at', end))
+
+
+# ============================================================
+# 进度百分比换算（D-064 修复：等待页进度条全程停在 0%）
+# ============================================================
+#
+# 【现象】等待页的进度条与百分比数字从头到尾都是 0%，直到页面直接跳走。
+#
+# 【根因】前后端契约不一致：
+#   · 前端 waiting.html 的轮询回调一直在读 `d.progress`
+#   · 而 /api/match/progress 从来**没有返回过** progress 这个字段，
+#     它返回的是 completed（已完成岗位数）与 total（岗位总数）
+#   · 于是 `var pct = d.progress != null ? d.progress : 0`
+#     里的 d.progress 恒为 undefined → pct 恒为 0
+#   → 进度条宽度恒为 0%，圆形百分比数字恒显示 0%
+# 进度数据其实一直在正常更新（completed 每完成一个岗位就 +1），
+# 只是前端从来没把它换算成百分比显示出来。
+#
+# 【为什么把换算放在服务端而不是改前端】
+# 「阶段 → 百分比」是业务口径，不是表现层的细节。放在服务端有唯一真相源：
+# 等待页、自检脚本、将来任何新的消费方拿到的都是同一个数，
+# 不会出现「前端一套算法、后端另一套」的情况。
+#
+# 【区间怎么定的】
+# 四个阶段的耗时差了两个数量级（规则通道 1~3 秒，AI 通道 36~46 秒/岗位），
+# 按阶段数平均分会让进度条长时间不动再突然跳满。
+# 所以按**预估耗时占比**分配区间：
+#     准备   1~4      几乎一瞬
+#     规则   4~22     快，早点走完给人信心
+#     AI    22~92     慢，占大头；按已完成岗位数连续插值 —— 唯一真正在动的段
+#     融合  94~98     落库 + 生成报告
+#     完成  100
+_STAGE_SPAN = {
+    'starting': (1, 4),
+    'rule': (4, 22),
+    'llm': (22, 92),
+    'fusing': (94, 98),
+    'done': (100, 100),
+}
+
+
+def progress(task_id):
+    """把当前阶段换算成 0~100 的整数百分比，供前端直接显示。"""
+    t = get(task_id)
+    if not t:
+        return 0
+    stage = t.get('stage') or 'starting'
+
+    # 出错时不把进度跳回 0 —— 按最后已知状态落在哪个阶段算，
+    # 免得等待页刚要跳走又倒退成 0%，看着像坏了。
+    if stage == 'error':
+        stage = 'llm' if t.get('completed') else 'rule'
+
+    span = _STAGE_SPAN.get(stage)
+    if not span:
+        return 0
+    lo, hi = span
+
+    if stage == 'llm':
+        total = t.get('total') or 0
+        done = t.get('completed') or 0
+        ratio = (done / total) if total else 0.0
+        ratio = min(max(ratio, 0.0), 1.0)
+        return int(round(lo + (hi - lo) * ratio))
+
+    return int(lo)

@@ -94,29 +94,6 @@
     flex: 0 0 40px;
 }
 
-/* 进度条填充 —— 压在胶囊内部底部的一条细蓝条。
-   保留原有 .wait-bar / .wait-bar-fill 钩子供 JS 写宽度。 */
-.sd-pbar-wrap .wait-bar {
-    position: absolute;
-    left: 24px;
-    right: 58px;
-    bottom: 10px;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--sd-surface-3);
-    overflow: hidden;
-    z-index: 2;
-}
-
-.sd-pbar-wrap .wait-bar-fill {
-    display: block;
-    height: 100%;
-    width: 0;
-    border-radius: 2px;
-    background: var(--sd-accent);
-    transition: width var(--sd-dur-slow) var(--sd-ease);
-}
-
 /* 已用时 —— 放在胶囊下方留出间距，不与辉光打架 */
 .sd-pbar-wrap .wait-elapsed {
     margin-top: 22px;
@@ -124,6 +101,13 @@
     color: var(--sd-muted);
     font-variant-numeric: tabular-nums;
 }
+
+/* 【D-064 补记】这里原来还有一组 .wait-bar / .wait-bar-fill 规则
+   （3px 细条，绝对定位在 wrap 底部 10px）。
+   它的定位参照物错了 —— wrap 底部在胶囊下方（因为还有「已用时」一行），
+   于是那条线横穿「已用时」文字。
+   元素与规则已一并删除（原始效果图 explore/a-waiting.html 里也没有这条线），
+   进度百分比由胶囊右侧的圆形 #waitPct 实时显示。 */
 
 /* ---------- 横向四联阶段卡 ---------- */
 .sd-steps {
@@ -409,20 +393,12 @@
     margin-top: 6px;
 }
 
-.sd-legend {
-    display: flex;
-    gap: 16px;
-    font-size: 11.5px;
-    color: var(--sd-body);
-    justify-content: center;
-    padding-bottom: 8px;
-}
-
-.sd-legend i {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-right: 6px;
-    vertical-align: middle;
-}
+/* 【D-064 补记】.sd-legend 规则已随模板里那行重复的 HTML 图例一并删除
+   —— 雷达图下方曾同时出现「ECharts 画布图例 + HTML 图例」两行同样的内容，
+   柱状图却只有一行。现在两个图统一用 ECharts 内置图例（画布内排版）。
+   若将来要改回 HTML 图例，这段样式可以按下面的样子恢复：
+       .sd-legend { display:flex; gap:16px; font-size:11.5px;
+                    color:var(--sd-body); justify-content:center; padding-bottom:8px; }
+       .sd-legend i { display:inline-block; width:8px; height:8px;
+                      border-radius:50%; margin-right:6px; vertical-align:middle; }
+*/

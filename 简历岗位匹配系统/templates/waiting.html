@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/waiting.css') }}">
 </head>
 <body class="sd-theme">
-    <!-- 窗口标题栏（38px + 居中 url-pill） -->
+    <!-- 窗口标题栏（38px + 交通灯；D-064 起不再有居中标题胶囊） -->
     {{ title_bar('简历岗位匹配诊断系统') }}
 
     <div class="sd-page sd-page--wide">
@@ -36,7 +36,7 @@
               · 进度条从「细进度条」改为「52px 胶囊 + 圆形百分比钮 + 彩虹辉光」
               · 阶段列表从「竖向时间线」改为「横向四联卡」（done/active/pending 三态）
               · 说明块改为描边卡 + 关键词强调色高亮
-            **JS 逻辑与 DOM 钩子（wait-step / active / done / waitBarFill 等）
+            **JS 逻辑与 DOM 钩子（wait-step / active / done / waitPct / waitElapsed 等）
             一律保留**，只改视觉不改行为。
         -->
         <main class="sd-stage sd-stage--waiting">
@@ -58,11 +58,17 @@
                         </div>
                         <div class="pct" id="waitPct">0%</div>
                     </div>
-                    <!-- 进度条填充：压在胶囊底部的一条细蓝条，
-                         保留原有 waitBarFill 钩子供 JS 写宽度 -->
-                    <div class="wait-bar">
-                        <div class="wait-bar-fill" id="waitBarFill"></div>
-                    </div>
+                    <!-- 【D-064 补记】原来这里还有一条细蓝填充条（wait-bar / waitBarFill）。
+                         它的来历是 P6 改版**之前**的老设计：8px 进度条跟在胶囊下方。
+                         P6 换成 superdesign 版式时把它作为 JS 钩子留下了，
+                         但新层给它写的是「绝对定位在 wrap 底部 10px」——
+                         而 wrap 底部在胶囊**下方**（因为还有「已用时」一行），
+                         于是这条线正好横穿「已用时 0 秒」文字，是用户截图里的那条多余横线。
+
+                         原始效果图（explore/a-waiting.html）里**根本没有这条填充条**：
+                         进度只由胶囊里的文字与右侧圆形百分比钮表达。
+                         按原版处理 —— 元素与样式一并删除，
+                         进度百分比仍由 #waitPct 实时显示（下方 JS 已加空值保护）。 -->
                     <div class="wait-elapsed" id="waitElapsed">已用时 0 秒</div>
                 </div>
 
@@ -108,8 +114,6 @@
                 </div>
             </div>
         </main>
-
-        <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 
     <script>
@@ -131,12 +135,22 @@
         var elStage = document.getElementById('waitStage');
         var elProgressText = document.getElementById('waitProgressText');
         var elElapsed = document.getElementById('waitElapsed');
+        /* 【D-064 补记】waitBarFill 元素已随那条多余的填充条一并删除
+           （原始效果图里就没有它）。这里保留一个可空引用，
+           下面的写入加了空值保护 —— 万一以后有人把进度条加回来，
+           代码不会因为 null 直接崩掉整个轮询。 */
         var elBarFill = document.getElementById('waitBarFill');
         var elPct = document.getElementById('waitPct');
         var elError = document.getElementById('waitError');
         var elErrorText = document.getElementById('waitErrorText');
         var steps = Array.prototype.slice.call(
             document.querySelectorAll('.wait-step'));
+
+        /** 写进度条填充宽度（元素可能已不存在，做空值保护） */
+        function setBarFill(pct) {
+            if (!elBarFill) { return; }
+            elBarFill.style.width = pct + '%';
+        }
 
         /** 把阶段列表刷成「已完成 / 进行中 / 未开始」三种状态 */
         function renderSteps(currentStage) {
@@ -184,7 +198,7 @@
                     if (d.status === 'done') {
                         elStage.textContent = '分析完成，正在打开报告…';
                         elProgressText.textContent = '完成';
-                        elBarFill.style.width = '100%';
+                        setBarFill(100);
                         syncPct(100);
                         renderSteps('done');
                         syncStepMarks('done');
@@ -203,9 +217,22 @@
                     }
 
                     // 进行中
-                    var pct = d.progress != null ? d.progress : 0;
                     elProgressText.textContent = d.message || '正在分析…';
-                    elBarFill.style.width = pct + '%';
+
+                    /* D-064：进度百分比
+                       原来写的是 `var pct = d.progress != null ? d.progress : 0`，
+                       但 /api/match/progress 从来没返回过 progress 字段
+                       （只有 completed / total），d.progress 恒为 undefined
+                       → pct 恒为 0 → 进度条与百分比数字全程停在 0%。
+                       现在服务端补上了 progress（D-064 已在 core/match_progress.py
+                       实现阶段→百分比的换算），这里保留 completed/total 兜底，
+                       万一将来接口退化也不会又变成死 0。 */
+                    var pct = d.progress;
+                    if (pct == null) {
+                        var total = d.total || 0;
+                        pct = total ? Math.round((d.completed || 0) / total * 100) : 0;
+                    }
+                    setBarFill(pct);
                     syncPct(pct);
                     renderSteps(d.stage);
                     syncStepMarks(d.stage);

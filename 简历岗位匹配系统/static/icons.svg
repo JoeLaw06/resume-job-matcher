@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+  static/icons.svg —— 全站线性图标 sprite（D-064）
+  ============================================================
+  【为什么用它取代彩色 emoji】
+  emoji 在 Windows 下由 Segoe UI Emoji 渲染：扁平、饱和、与这套
+  「电光蓝 + 1px 极细描边 + 大留白」的语言冲突，观感偏模板化；
+  且不同系统字体不同，跨平台观感不一致。
+  SVG 是图形不是字体 —— 任何机器上像素一致。
+
+  【规格】
+  · viewBox 0 0 24 24，线性描边，fill:none / stroke:currentColor
+  · stroke-width 1.5，round cap + round join
+  · 图标取色随文字（currentColor），不引入第二种颜色
+
+  【用法】
+    <div class="ico"><svg class="ic" width="22" height="22"
+         aria-hidden="true"><use href="/static/icons.svg#i-doc"/></svg></div>
+  尺寸约定：首页能力卡 22px / 内容页区块头 18px / 岗位属性行 12px。
+
+  【打包】build.spec 按目录收 static/，本文件自动进产物，无需改配置。
+  ============================================================
+-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+
+  <!-- 文档：简历解析 / 录入 / 分段结果 -->
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+    <path d="M14 3v5h5"/>
+    <path d="M9 13h6"/>
+    <path d="M9 17h4"/>
+  </symbol>
+
+  <!-- 放大镜：解析结果 / 筛选条件 -->
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="7"/>
+    <path d="m20.5 20.5-4.2-4.2"/>
+  </symbol>
+
+  <!-- 靶心：岗位匹配 / 系统定位 -->
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8"/>
+    <circle cx="12" cy="12" r="3.4"/>
+    <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <!-- 柱状图：诊断报告 / 效果验证 -->
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 20.5h18"/>
+    <path d="M6.5 20.5V11"/>
+    <path d="M12 20.5V4.5"/>
+    <path d="M17.5 20.5v-6"/>
+  </symbol>
+
+  <!-- 趋势线：效果验证 -->
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 16.5 6-6 4 4 8-8"/>
+    <path d="M15 6.5h6v6"/>
+  </symbol>
+
+  <!-- 学位帽：教育四字段 / 学历 -->
+  <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m2.5 8.5 9.5-4.5 9.5 4.5-9.5 4.5z"/>
+    <path d="M6.5 10.8V16c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-5.2"/>
+    <path d="M21.5 8.5v5"/>
+  </symbol>
+
+  <!-- 公文包：实习经历 / 岗位信息 -->
+  <symbol id="i-case" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="7.5" width="18" height="12.5" rx="2"/>
+    <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/>
+    <path d="M3 12.5h18"/>
+  </symbol>
+
+  <!-- 清单：技能清单 / 岗位要求 -->
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 6.5h11"/>
+    <path d="M9 12h11"/>
+    <path d="M9 17.5h11"/>
+    <path d="M4.6 6.5h.02"/>
+    <path d="M4.6 12h.02"/>
+    <path d="M4.6 17.5h.02"/>
+  </symbol>
+
+  <!-- 书：完整 JD 原文 -->
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H20v15H6.5A1.5 1.5 0 0 0 5 19.5z"/>
+    <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H20v-3"/>
+  </symbol>
+
+  <!-- 灯泡：数据说明 -->
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 18.5h5"/>
+    <path d="M10.5 21.5h3"/>
+    <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.2h5.2c0-.9.4-1.7 1-2.2A6 6 0 0 0 12 3z"/>
+  </symbol>
+
+  <!-- 定位：城市 -->
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21.2s7-6.3 7-11.1a7 7 0 1 0-14 0c0 4.8 7 11.1 7 11.1z"/>
+    <circle cx="12" cy="10" r="2.6"/>
+  </symbol>
+
+  <!-- 人民币符号：薪资 -->
+  <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="m8.8 7.8 3.2 4.7 3.2-4.7"/>
+    <path d="M12 12.5v4.2"/>
+    <path d="M9.6 13.6h4.8"/>
+    <path d="M9.6 16h4.8"/>
+  </symbol>
+
+  <!-- 时钟：工作经验 -->
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 7.2V12l3.2 2"/>
+  </symbol>
+
+  <!-- 调节滑块：技术选型与关键取舍 -->
+  <symbol id="i-tune" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7.5h8"/>
+    <path d="M16.5 7.5H20"/>
+    <circle cx="14.2" cy="7.5" r="2.3"/>
+    <path d="M4 16.5h3.5"/>
+    <path d="M12 16.5H20"/>
+    <circle cx="9.8" cy="16.5" r="2.3"/>
+  </symbol>
+
+</svg>

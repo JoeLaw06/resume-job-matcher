@@ -1,0 +1,38 @@
+/* ===============================================
+   sd/fonts.css —— 自带字体声明（D-064 / P8 收尾）
+   ===============================================
+   【为什么把字体打进包里】
+   效果图的字体是 Inter。没有它时页面会落回
+   HarmonyOS Sans SC / 微软雅黑，**拉丁字母与数字的字宽和字形都不同** ——
+   与效果图的差异肉眼可见（STATE「未解决问题」第 1 条挂了半个月）。
+
+   【为什么用可变字体而不是一堆静态字重】
+   InterVariable.ttf 一个文件覆盖 100~900 全部字重（859 KB），
+   而项目用到了 400/500/600/650/700/750/800 七档字重 ——
+   拆成静态 TTF 要带 7 个文件、约 3.5 MB。
+   Chromium 对可变字体支持完善，@font-face 里写 `font-weight: 100 900` 即可。
+
+   【为什么要随包带而不是装到系统里】
+   · 答辩机是别人的机器，装系统字体需要管理员权限，且改的是别人的系统
+   · 装到系统会导致「我机器上是 Inter，演示机不是」—— 开发与演示不一致
+   随包带 + @font-face 引用，开发态与打包态**像素级一致**。
+
+   【许可】
+   Inter 是 SIL Open Font License 1.1，允许自由使用与再分发（含随软件分发）。
+   许可证原文随字体一起放在 static/fonts/Inter-LICENSE.txt，
+   随包分发（OFL 要求分发字体时附带许可证）。
+
+   【打包】
+   build.spec 的 datas 有 ('static', 'static') —— 按目录整体收集，
+   本目录下的 ttf 会自动进 _internal/static/fonts/，**无需改 build.spec**。
+   =============================================== */
+
+@font-face {
+    font-family: 'Inter';
+    /* 可变字体：一个文件覆盖 100~900 */
+    src: url('../../fonts/InterVariable.ttf') format('truetype-variations'),
+         url('../../fonts/InterVariable.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}

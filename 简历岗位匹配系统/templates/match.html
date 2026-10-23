@@ -48,7 +48,7 @@
                     {% if resume_info %}
                     <!-- ========== 已载入简历（M1 暂存复用）========== -->
                     <div class="sd-chead">
-                        <div class="ico">&#128196;</div>
+                        <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-doc"/></svg></div>
                         <div class="tx">
                             <h2>第一步 · 简历已就绪</h2>
                         </div>
@@ -97,7 +97,7 @@
                     {% else %}
                     <!-- ========== 首次进入：正常上传 ========== -->
                     <div class="sd-chead">
-                        <div class="ico">&#128196;</div>
+                        <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-doc"/></svg></div>
                         <div class="tx">
                             <h2>第一步 · 录入简历</h2>
                             <p>支持 PDF / Word / 纯文本粘贴。PDF 采用三级降级解析，表格型简历请用粘贴方式。</p>
@@ -126,7 +126,7 @@
                 <!-- 右：岗位选择 -->
                 <section class="card">
                     <div class="sd-chead">
-                        <div class="ico">&#127919;</div>
+                        <div class="ico"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-target"/></svg></div>
                         <div class="tx">
                             <h2>第二步 · 选择目标岗位</h2>
                             <p>
@@ -153,10 +153,10 @@
                             <div class="job-info">
                                 <div class="job-name">{{ j.position }}</div>
                                 <div class="job-meta">
-                                    {% if j.city %}<span>📍 {{ j.city }}</span>{% endif %}
-                                    {% if j.salary_min %}<span>💰 {{ j.salary_min }}-{{ j.salary_max }}K</span>{% endif %}
-                                    <span>🎓 {{ j.education or '不限' }}</span>
-                                    <span>💼 {{ j.experience or '不限' }}</span>
+                                    {% if j.city %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-pin"/></svg> {{ j.city }}</span>{% endif %}
+                                    {% if j.salary_min %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-coin"/></svg> {{ j.salary_min }}-{{ j.salary_max }}K</span>{% endif %}
+                                    <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-cap"/></svg> {{ j.education or '不限' }}</span>
+                                    <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-case"/></svg> {{ j.experience or '不限' }}</span>
                                     <span class="job-cat">{{ j.category or '其他' }}</span>
                                 </div>
                             </div>
@@ -178,8 +178,6 @@
             </p>
         </form>
     </main>
-
-    <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 
     <!-- 匹配页交互（岗位筛选与选择计数） -->

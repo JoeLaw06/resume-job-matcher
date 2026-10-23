@@ -107,8 +107,12 @@
        ========================================== */
 
     /* Inter 优先 —— 效果图用的就是它。
-       注意：Inter 是 OFL 开源许可，可随包分发（见 P8 阶段）。
-       在 Inter 装上之前会落回 HarmonyOS Sans SC / 微软雅黑。 */
+       【D-064 补记】Inter 已随包分发（static/fonts/InterVariable.ttf，
+       OFL-1.1 许可可再分发，许可证原文同目录）：
+       @font-face 声明在 sd/fonts.css，由 base.css 第一个 @import 引入。
+       开发态与打包态用同一份字体文件 —— 像素级一致，不依赖目标机装没装字体。
+       注意：Inter 不含中文字形，中文仍会落回 HarmonyOS Sans SC / 微软雅黑，
+       这与效果图的呈现方式相同。 */
     --sd-font:
         "Inter", "InterVariable", "HarmonyOS Sans SC",
         "Microsoft YaHei", -apple-system, BlinkMacSystemFont,
@@ -206,8 +210,7 @@
        七、尺寸
        ========================================== */
     --sd-winbar-h:    38px;    /* 窗口标题栏高度 */
-    --sd-urlpill-w:   280px;   /* 居中标题胶囊宽 */
-    --sd-urlpill-h:   22px;
+    /* 【D-064】--sd-urlpill-w / --sd-urlpill-h 随标题栏居中 url-pill 一并删除 */
     --sd-content-max: 1080px;  /* 首页版心 */
     --sd-report-max:  1180px;  /* 报告/等待页版心 */
     --sd-side-w:      290px;   /* 报告页左结论栏 */

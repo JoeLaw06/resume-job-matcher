@@ -691,6 +691,7 @@ def match_progress_api():
         'status': 'running' | 'done' | 'error',
         'stage': 阶段标识,
         'stage_text': 阶段说明,
+        'progress': 0~100 的整数百分比（服务端换算，见 core/match_progress.py），
         'completed': 已完成岗位数,
         'total': 岗位总数,
         'current_job': 正在评估的岗位名,
@@ -707,6 +708,9 @@ def match_progress_api():
         'status': task['status'],
         'stage': task['stage'],
         'stage_text': task['stage_text'],
+        # D-064：等待页的进度条一直读这个字段，之前接口没返回它，
+        # 导致百分比恒为 0。补上后前端不用改逻辑即可正常推进。
+        'progress': match_progress.progress(task_id),
         'completed': task['completed'],
         'total': task['total'],
         'current_job': task['current_job'],

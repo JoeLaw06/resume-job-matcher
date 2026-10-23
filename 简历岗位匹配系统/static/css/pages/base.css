@@ -40,6 +40,7 @@
    旋转锥形渐变边框。
 
    【sd/ 各文件职责】
+     fonts.css     —— 自带 Inter 可变字体（@font-face，P8 收尾）
      tokens.css    —— 设计令牌（配色 / 字阶 / 圆角 / 阴影 / 渐变 / 间距）
      window.css    —— 窗口壳（38px 标题栏 + 顶部胶囊 chip 导航）
      components.css—— 通用组件（卡片 / 按钮 / 表单 / 表格 / 标签 / chip …）
@@ -49,11 +50,12 @@
 
    【旧层 mac/ 保留】
    上一版的 Apple HIG 风格层。**不删** —— 保留是为了随时可退回。
-   想回退：把下面 5 行 sd/ 的 @import 注释掉，
+   想回退：把下面 6 行 sd/ 的 @import 注释掉，
    换回下面注释里的 mac/ 那 3 行即可，其余代码一行都不用动。
    （content.css 的规则全部挂在 body.sd-theme 下，
      回退后 body 换成 mac-theme，这些规则自然不生效，无需额外处理。）
    =============================================== */
+@import url('../sd/fonts.css');
 @import url('../sd/tokens.css');
 @import url('../sd/window.css');
 @import url('../sd/components.css');

@@ -11,7 +11,7 @@
     <script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
 </head>
 <body class="sd-theme">
-    <!-- 窗口标题栏（38px + 居中 url-pill） -->
+    <!-- 窗口标题栏（38px + 交通灯；D-064 起不再有居中标题胶囊） -->
     {{ title_bar('简历岗位匹配诊断系统') }}
 
     <div class="sd-page sd-page--wide">
@@ -71,10 +71,10 @@
                         <div style="font-size:15px;font-weight:700;color:var(--sd-ink);
                                     line-height:1.4;margin-bottom:6px;">{{ r.job.name }}</div>
                         <div class="sd-job-meta">
-                            {% if r.job.city %}<span>📍 {{ r.job.city }}</span>{% endif %}
-                            {% if r.job.salary_min %}<span>💰 {{ r.job.salary_min }}-{{ r.job.salary_max }}K</span>{% endif %}
-                            <span>🎓 {{ r.job.education }}</span>
-                            <span>💼 {{ r.job.experience }}</span>
+                            {% if r.job.city %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-pin"/></svg> {{ r.job.city }}</span>{% endif %}
+                            {% if r.job.salary_min %}<span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-coin"/></svg> {{ r.job.salary_min }}-{{ r.job.salary_max }}K</span>{% endif %}
+                            <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-cap"/></svg> {{ r.job.education }}</span>
+                            <span><svg class="meta-ic" width="12" height="12" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-case"/></svg> {{ r.job.experience }}</span>
                         </div>
                     </div>
 
@@ -137,19 +137,13 @@
                     </div>
                     {% endif %}
 
-                    <!-- 双通道一致性 -->
-                    <div>
-                        <div class="sd-section-h">双通道一致性</div>
-                        <div class="sd-statline">
-                            <span>评分差</span><b>{{ r.fused.diff }} 分</b>
-                        </div>
-                        <div class="sd-statline">
-                            <span>判定</span>
-                            <b style="color:{{ '#12a150' if r.fused.consistency == '一致' else '#c93400' }}">
-                                {{ r.fused.consistency }}
-                            </b>
-                        </div>
-                    </div>
+                    <!-- 【D-064】原「双通道一致性」区块已删除
+                         （评分差 / 判定 两行）。
+                         用户要求：答辩场景观众无需了解通道间的一致性细节，
+                         展示「分差 39.6 分 / 略有差异」反而把注意力从
+                         「差在哪、怎么改」这类对求职有用的信息上引开。
+                         后端 core/fusion.py 的 diff / consistency 计算保持不变，
+                         只是不展示 —— 数据与验收脚本均不受影响。 -->
                 </aside>
 
                 <!-- ---------- 右：内容区 ---------- -->
@@ -215,11 +209,12 @@
                             <div class="s">各维度按「占该维度满分的比例」归一化，便于横向比较</div>
                             <div id="radar-{{ loop.index0 }}" class="sd-chart chart chart-radar"
                                  data-chart="radar" data-source="radar-data-{{ loop.index0 }}"></div>
-                            <div class="sd-legend">
-                                <span><i style="background:#2b7fff"></i>规则算法</span>
-                                <span><i style="background:#7c5cf0"></i>AI 语义评估</span>
-                                <span><i style="background:#12a150"></i>融合结果</span>
-                            </div>
+                            <!-- 【D-064 补记】原来这里还有一行 HTML 图例（.sd-legend），
+                                 与 ECharts 画布内置的图例**内容完全一样** ——
+                                 雷达图下方会出现两行「规则算法 / AI 语义评估 / 融合结果」，
+                                 柱状图却只有一行，两个图不一致。
+                                 已删掉这行 HTML 图例：两个图统一用 ECharts 内置图例，
+                                 画布内排版、位置与配色都统一，也不用改任何图表几何参数。 -->
                         </div>
                         <div class="sd-vizbox">
                             <h4>维度得分对比</h4>
@@ -283,14 +278,9 @@
                         </table>
                     </div>
 
-                    <!-- 一致性说明 -->
-                    <div class="info-box {{ 'warn' if r.fused.consistency != '一致' }}" style="margin-top:20px;">
-                        <strong>双通道一致性：{{ r.fused.consistency }}</strong>（分差 {{ r.fused.diff }} 分）<br>
-                        {{ r.fused.note }}
-                        {% for n in r.fused.notes %}
-                        <br>· {{ n }}
-                        {% endfor %}
-                    </div>
+                    <!-- 【D-064】原「一致性说明」提示框已删除
+                         （双通道一致性 + 分差 + r.fused.note / notes 长文）。
+                         同上：只删展示，不动后端计算。 -->
 
                     {% if not r.fused.llm_available %}
                     <div class="info-box danger" style="margin-top:12px;">
@@ -497,8 +487,6 @@
             <a href="{{ url_for('main_bp.index') }}" class="btn btn-secondary">返回首页</a>
         </div>
         {% endif %}
-
-        <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 
     <!-- 报告页交互（岗位切换 + 图表重绘） -->

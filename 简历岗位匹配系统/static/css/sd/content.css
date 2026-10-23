@@ -77,19 +77,35 @@ body.sd-theme .sd-page--content .sd-topbar {
 }
 
 body.sd-theme .sd-page--content .container {
+    width: 100%;
     max-width: 1080px;
+    margin: 0 auto;
 }
+
+/* 【D-064 补记：上面顶栏的同一个 flexbox 陷阱，container 也中招了】
+   D-060 修顶栏时给 .sd-topbar 补了 width:100%，却漏了 .container ——
+   它在 style.css:111 同样带 margin:0 auto，于是收缩成 fit-content 宽度。
+   实测（CDP + getBoundingClientRect，桌面模式 1346px 视口）：
+       简历录入   topbar x=126/1080px   container x=201/930px   → 错位 75px
+       岗位库     topbar x=126/1080px   container x=154/1022px  → 错位 28px
+       岗位详情   topbar x=126/1080px   container x=174/983px   → 错位 48px
+       岗位匹配 / 关于  两者都恰好 1080px → 看着正常，属巧合不是修好
+   补上 width:100% 后五页版心统一为 x=126 / 1080px，严格对齐。 */
 
 /* ===============================================
    2. 区块头：图标方块 + 标题
    ===============================================
    照抄首页能力卡的图标方块：46×46 白底 + 13px 圆角 + 1px 极细描边 +
-   极轻投影，emoji 居中 22px。内容页用小一号（38×38 / 11px 圆角 / 18px emoji），
+   极轻投影，图标居中 22px。内容页用小一号（38×38 / 11px 圆角 / 18px 图标），
    因为内容页区块密度高，图标不该抢标题的视觉重量。
 
-   色彩 emoji 是 D-055 明确选定的方向（效果图原文就是 📄🎯📊），
-   不引入 SVG 图标库 —— 零依赖、系统原生渲染、跨平台一致。
-   */
+   【D-064：图标从彩色 emoji 换成 SVG 线性图标】
+   原来这里放的是彩色 emoji（D-055 当时照抄效果图的选法：文档 / 靶心 / 柱状图）。
+   用户审核后要求全站去 emoji —— Windows 的 Segoe UI Emoji 扁平、饱和，
+   与「电光蓝 + 1px 极细描边」的语言冲突，观感偏模板化。
+   现在统一走 static/icons.svg 的单色线性图标（stroke:currentColor），
+   方块尺寸与圆角完全不变，**只有里面的图形换了**。
+   =============================================== */
 .sd-chead {
     display: flex;
     align-items: flex-start;
@@ -368,6 +384,31 @@ body.sd-theme .sd-page--content .job-list {
     border: 1px solid var(--sd-line);
     border-radius: var(--sd-r-card);
     background: var(--sd-panel);
+}
+
+/* 【D-064】滚动条隐藏后的「下方还有内容」提示。
+   渐隐条用 position:sticky 贴在滚动区可视底部：
+   它是容器的最后一个伪元素（伪元素不参与 :last-child 选择器，
+   不会影响 .job-item:last-child 的 border-bottom 规则），
+   内容滚到末尾时随内容一起走，不遮挡任何一行岗位。 */
+body.sd-theme .sd-page--content .job-list::after,
+body.sd-theme .sd-page--content .jd-body::after {
+    content: '';
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 26px;
+    margin-top: -26px;
+    pointer-events: none;
+    border-radius: 0 0 var(--sd-r-card) var(--sd-r-card);
+}
+
+body.sd-theme .sd-page--content .job-list::after {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--sd-panel) 78%);
+}
+
+body.sd-theme .sd-page--content .jd-body::after {
+    background: linear-gradient(180deg, rgba(247, 247, 249, 0), var(--sd-surface) 78%);
 }
 
 body.sd-theme .sd-page--content .job-item {

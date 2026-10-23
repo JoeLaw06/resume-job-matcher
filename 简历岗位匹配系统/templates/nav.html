@@ -21,8 +21,12 @@
 
     【窗口标题栏】
     路线 B 走 pywebview 无边框窗口，Windows 的原生标题栏被去掉了，
-    窗口顶部那一条由我们自己画。形态照抄效果图：
-    38px 高的浅灰条 + 左侧三个交通灯 + 正中 280×22 的 url-pill。
+    窗口顶部那一条由我们自己画。形态：38px 高的浅灰条 + 左侧三个交通灯。
+
+    【D-064：居中 url-pill 已删除】
+    原形态照抄效果图，在标题栏正中放一个 280×22 的「仿地址栏」胶囊显示应用名。
+    用户审核后要求删除 —— 窗口顶部只保留交通灯，页面内容是视觉主角。
+    对应 CSS（window.css 的 .sd-url-pill）与令牌（tokens.css 的 --sd-urlpill-*）已一并删除。
 #}
 
 {% macro title_bar(page_title='') -%}
@@ -32,7 +36,6 @@
         <div class="sd-light sd-light--y" data-win="min"   title="最小化"></div>
         <div class="sd-light sd-light--g" data-win="zoom"  title="最大化"></div>
     </div>
-    <div class="sd-url-pill">{{ page_title or '简历岗位匹配诊断系统' }}</div>
 </header>
 {# 桌面窗口桥接脚本随标题栏一起引入 —— 放在这里就不用改每个模板的 <head>。
    defer 保证它在文档解析完成后才执行，此时 body 已存在，可以加 class。 #}
@@ -42,6 +45,9 @@
 
 {% macro nav_bar(current) -%}
 <nav class="sd-nav">
+    {# D-064：分段控件容器 —— 整组导航是一个控件，而不是一排散落的胶囊。
+       视觉全部由 window.css 的 .sd-nav-seg 承担，这里只加一层容器。 #}
+    <div class="sd-nav-seg">
     <a class="sd-chip {{ 'on' if current == 'home' }}"
        href="{{ url_for('main_bp.index') }}">首页</a>
     <a class="sd-chip {{ 'on' if current == 'resume' }}"
@@ -52,5 +58,6 @@
        href="{{ url_for('job_bp.job_list') }}">岗位库</a>
     <a class="sd-chip {{ 'on' if current == 'about' }}"
        href="{{ url_for('main_bp.about') }}">关于</a>
+    </div>
 </nav>
 {%- endmacro %}

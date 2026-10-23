@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/index.css') }}">
 </head>
 <body class="sd-theme">
-    <!-- 窗口标题栏（38px + 居中 url-pill） -->
+    <!-- 窗口标题栏（38px + 交通灯；D-064 起不再有居中标题胶囊） -->
     {{ title_bar('简历岗位匹配诊断系统') }}
 
     <div class="sd-page">
@@ -46,17 +46,17 @@
                 <!-- 三张能力卡 -->
                 <div class="sd-cards">
                     <a class="sd-card" href="{{ url_for('resume_bp.page') }}">
-                        <div class="ico">&#128196;</div>
+                        <div class="ico"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-doc"/></svg></div>
                         <h3>简历解析 <span>结构化字段</span></h3>
                         <p>PDF 自动解析<br>教育、实习、项目、技能</p>
                     </a>
                     <a class="sd-card" href="{{ url_for('match_bp.match_page') }}">
-                        <div class="ico">&#127919;</div>
+                        <div class="ico"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-target"/></svg></div>
                         <h3>岗位匹配 <span>双通道评分</span></h3>
                         <p>规则算法 + AI 语义<br>硬性条件逐条核对</p>
                     </a>
                     <a class="sd-card" href="{{ url_for('job_bp.job_list') }}">
-                        <div class="ico">&#128202;</div>
+                        <div class="ico"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-chart"/></svg></div>
                         <h3>诊断报告 <span>差距与建议</span></h3>
                         <p>命中、缺失一目了然<br>给出可执行改进项</p>
                     </a>
@@ -74,8 +74,6 @@
             </div>
             {% endif %}
         </main>
-
-        <footer class="sd-win-foot">广州工程技术职业学院 · 软件技术专业毕业设计</footer>
     </div>
 </body>
 </html>

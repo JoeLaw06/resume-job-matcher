@@ -54,16 +54,21 @@
     padding: 10px 0 10px 4px;
 }
 
-/* 竖线连接各阶段 */
-.wait-step:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    left: 10px;
-    top: 30px;
-    bottom: -6px;
-    width: 2px;
-    background: var(--color-border);
-}
+/* 竖线连接各阶段
+   【D-064 已删除】
+   这条规则是旧版「竖向时间线」设计的连接线。P6 改版后 waiting.html
+   已经换成横向四联阶段卡（<li class="sd-step wait-step">），
+   但 li 上同时挂着旧类名 wait-step，这条 ::before 仍在渲染 ——
+   结果就是四张卡片下方各伸出一条灰色短竖线（用户截图里的视觉瑕疵）。
+
+   已整段删除。注意 wait-step 类名本身要保留：
+   waiting.html 的轮询 JS 用 document.querySelectorAll('.wait-step')
+   取阶段列表并写 active/done 状态，删类名会让进度条失灵。 */
+
+/* 【D-064】.wait-bar / .wait-bar-fill 已随那条多余填充条一并删除
+   （见本文件「进度条」一节的说明）。
+   下面这些 .wait-dot / .wait-step-body 等是更早那版竖向时间线的样式，
+   当前模板已不用，保留仅为防止将来引用时排版崩掉。 */
 
 .wait-dot {
     flex: 0 0 auto;
@@ -104,34 +109,13 @@
 .wait-step.done .wait-step-name { color: var(--color-text); }
 .wait-step.done .wait-step-desc { color: var(--color-text-muted); }
 
-/* ---------- 进度条 ---------- */
-.wait-progress { margin-bottom: 22px; }
-
-.wait-progress-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    font-size: 13px;
-    color: var(--color-text-muted);
-    margin-bottom: 8px;
-}
-
-.wait-elapsed { font-variant-numeric: tabular-nums; color: var(--color-primary); font-weight: 600; }
-
-.wait-bar {
-    height: 8px;
-    background: #eef1f6;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-.wait-bar-fill {
-    height: 100%;
-    width: 0;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
-    border-radius: 4px;
-    transition: width .6s ease;
-}
+/* ---------- 进度条 ----------
+   【D-064 补记】这里的 .wait-bar / .wait-bar-fill 是 P6 改版**之前**
+   老设计的 8px 进度条（跟在胶囊下方）。P6 换成 superdesign 版式时，
+   元素只作为 JS 钩子留下、样式被新层接管，位置却没跟着重做，
+   结果那条 3px 细线横穿「已用时」文字（D-064 已删除元素与两处样式）。
+   本文件的旧规则随之成为死代码，一并删除。
+   进度百分比由新层胶囊右侧的圆形 #waitPct 实时显示。 */
 
 /* ---------- 说明块 ---------- */
 .wait-note {
