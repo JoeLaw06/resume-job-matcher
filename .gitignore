@@ -88,3 +88,6 @@ desktop.ini
 dist/
 build/
 *.spec.bak
+
+# D-066：JD 识别回归测试的中间产物（每次跑都会变，不入库）
+简历岗位匹配系统/tools/fixtures/jd_images/_ocr_*.txt
