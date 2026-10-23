@@ -345,6 +345,46 @@ def _strip_thinking(text):
     return text.strip()
 
 
+def _fill_edu_exp_fallback(fields, content, header, requirement_text):
+    """
+    标题区没写学历/经验时，从任职要求正文兜底 —— 与入库解析器口径完全一致。
+
+    【为什么必须这样】
+    真正入库走的是 core/job_data.py 的 parse_jd_file()，
+    它对学历/经验用的是 resolve_education() / resolve_experience()：
+        标题区有值 → 取标题区
+        标题区没值 → 从任职要求正文兜底（_detect_education / _detect_experience）
+    而本模块原来只读标题区（header.get('学历', '')），
+    于是出现一个用户看得见的不一致：
+        确认页显示学历「空」  →  入库后岗位库里却是「大专」
+    用户改了半天，存进去的值跟他看到的不一样。
+
+    【为什么不在这里另写一套规则】
+    D-027：规则只此一份。所以这里直接调用 job_data 的 resolve_*，
+    不自己写正则。
+
+    【兜底结果为「不限」时保持留空】
+    「不限」在这里的含义是「正文里也没提到学历」，
+    而不是「原文明确写了学历：不限」。
+    两者含义不同，不能混：留空 → 用户在确认页看到空白，
+    去核对原文；填「不限」→ 用户以为是识别结果。
+    原文明确写「学历：不限」的情况走标题区，不经过这里。
+    """
+    from core.job_data import resolve_education, resolve_experience
+
+    if not (fields.get('education') or '').strip():
+        edu = resolve_education(content, header, requirement_text)
+        if edu and edu != '不限':
+            fields['education'] = edu
+
+    if not (fields.get('experience') or '').strip():
+        exp = resolve_experience(content, header, requirement_text)
+        if exp and exp != '不限':
+            fields['experience'] = exp
+
+    return fields
+
+
 def _parse_output(raw):
     """
     把模型输出（纯文本）解析成 fields 字典。
@@ -395,7 +435,7 @@ def _parse_output(raw):
                 position = re.sub(r'^\d{1,2}\s*[.、)．]\s*', '', ln).strip(' 　\t')
                 break
 
-    return {
+    fields = {
         'position': position,
         'salary': header.get('薪资', ''),
         'city': header.get('城市', ''),
@@ -405,6 +445,11 @@ def _parse_output(raw):
         'requirement': split_items(sections.get('requirement', '')),
         'bonus': split_items(sections.get('bonus', '')),
     }
+    # 标题区没写学历/经验时从正文兜底（口径与 parse_jd_file 一致）
+    _fill_edu_exp_fallback(fields, text, header,
+                            sections.get('requirement', ''))
+
+    return fields
 
 
 # 章节名别名表 —— 归一用
@@ -929,6 +974,10 @@ def recognize_text(text):
         'requirement': split_items(sections.get('requirement', '')),
         'bonus': split_items(sections.get('bonus', '')),
     }
+    # 【与 _parse_output 同口径】标题区没写学历/经验时从任职要求正文兜底，
+    # 保证「确认页看到的」与「入库后岗位库里存的」是同一个值。
+    _fill_edu_exp_fallback(fields, raw_text, header,
+                            sections.get('requirement', ''))
 
     txt = build_txt(fields)
     v = validate_jd(fields, txt, truncated=False)

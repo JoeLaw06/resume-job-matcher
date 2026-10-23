@@ -40,6 +40,20 @@ EXE = os.path.join(DIST_DIR, '简历岗位匹配诊断系统.exe')
 PORT = 13993
 BASE = f'http://127.0.0.1:{PORT}'
 
+# ---------- 隔离沙箱（D-066：等价于一台全新机器） ----------
+# 种子库只在「可写库不存在时」复制。开发机的
+# %LOCALAPPDATA%\ResumeJobMatcher 里往往留着上一轮跑出来的库
+# （本次实测就撞上了：上一轮答辩包往里写了 14 个岗位），
+# 那会测成「本机历史状态」而不是交付物本身。
+SANDBOX_LOCALAPPDATA = os.path.join(
+    tempfile.gettempdir(), 'verify_dist_match_sandbox')
+if os.path.isdir(SANDBOX_LOCALAPPDATA):
+    import shutil
+    shutil.rmtree(SANDBOX_LOCALAPPDATA, ignore_errors=True)
+os.makedirs(SANDBOX_LOCALAPPDATA, exist_ok=True)
+EXE_ENV = dict(os.environ)
+EXE_ENV['LOCALAPPDATA'] = SANDBOX_LOCALAPPDATA
+
 passed = []
 failed = []
 
@@ -119,6 +133,61 @@ def post_multipart(path, fields, files):
         return 0, str(e)
 
 
+def _pick_job():
+    """
+    找一个可用的目标岗位，返回 (job_id, position)。
+
+    【为什么要动态找，而不是写死 id=3】
+    D-066 之后有两种交付形态：
+      · 答辩包：种子库自带 14 个岗位，id=3 是 RPA开发工程师
+      · 用户包：种子库岗位表为空（用户自己加岗位），id=3 根本不存在
+    写死 id 会让用户包的自检必红 —— 而且是「脚本自身的假设错了」，
+    不是产物有问题。所以这里从岗位库页现取，取不到就载入随包演示岗位。
+
+    优先挑技能标签多的岗位：技能少 → jieba 分词与技能归一化是否正常
+    这两项就没被真正验证到（正是这个脚本要查的东西）。
+    """
+    import html as _html
+
+    def scan():
+        code, page = get('/jobs/')
+        if code != 200:
+            return []
+        out = []
+        # 按 <tr> 切开，每行里取岗位名、id 与技能标签数
+        for row in re.findall(r'<tr[^>]*>(.*?)</tr>', page, re.S):
+            m = re.search(r'class="job-link"[^>]*href="[^"]*?/job/(\d+)"[^>]*>(.*?)</a>',
+                          row, re.S)
+            if not m:
+                continue
+            jid = int(m.group(1))
+            name = _html.unescape(re.sub(r'<[^>]+>', '', m.group(2))).strip()
+            skills = len(re.findall(r'class="tag[^"]*tag-hit"', row))
+            out.append((jid, name, skills))
+        return out
+
+    jobs = scan()
+    if not jobs:
+        # 岗位库是空的 → 载入随包演示岗位（用户包素材 jobs/ 目录随包携带）
+        print('  岗位库为空，尝试载入随包演示岗位 ...')
+        post_multipart('/jobs/demo-load', {}, {})
+        time.sleep(1.0)
+        jobs = scan()
+
+    if not jobs:
+        return None, None
+
+    # 优先：技能标签 ≥ 4 的岗位里，取第一个名字里带 RPA 的
+    rich = [j for j in jobs if j[2] >= 4]
+    for want in ('RPA开发工程师',):
+        for j in jobs:
+            if want in j[1] and j[2] >= 3:
+                return j[0], j[1]
+    if rich:
+        return rich[0][0], rich[0][1]
+    return jobs[0][0], jobs[0][1]
+
+
 def main():
     print('=' * 68)
     print('  打包态完整匹配自检（AI 通道是否真能用）')
@@ -147,7 +216,7 @@ def main():
     _log = open(_log_path, 'w', encoding='utf-8', errors='replace')
     proc = subprocess.Popen(
         [EXE, '--no-window', '--port', str(PORT)],
-        stdout=_log, stderr=subprocess.STDOUT, cwd=DIST_DIR)
+        stdout=_log, stderr=subprocess.STDOUT, cwd=DIST_DIR, env=EXE_ENV)
 
     try:
         ready = False
@@ -160,9 +229,16 @@ def main():
         if not check('exe 启动', ready):
             return 1
 
-        print('\n[1] 发起匹配（岗位 3 = RPA开发工程师，4 项技能）')
+        print('\n[0] 准备目标岗位（用户包岗位库为空，需先载入演示岗位）')
+        job_id, job_name = _pick_job()
+        if not check('拿到可用岗位', bool(job_id),
+                     '岗位库为空且演示岗位载入失败'):
+            return 1
+        print(f'  目标岗位：id={job_id} {job_name}')
+
+        print('\n[1] 发起匹配')
         code, body = post_multipart(
-            '/match/run', {'job_ids': '3'},
+            '/match/run', {'job_ids': str(job_id)},
             {'resume_file': ('resume.pdf', resume_bytes)})
         check('POST /match/run 成功（302 重定向到等待页）', code == 302,
               f'实际 {code}')
@@ -290,9 +366,10 @@ def main():
                 r = conn.execute(
                     "SELECT m.rule_score FROM match_records m "
                     "JOIN resumes rs ON rs.id = m.resume_id "
-                    "WHERE m.job_id = 3 AND rs.filename = ? "
+                    "JOIN jobs j ON j.id = m.job_id "
+                    "WHERE j.position = ? AND rs.filename = ? "
                     "ORDER BY m.id DESC LIMIT 1",
-                    ('高-周世杰-RPA电商目标岗位匹配.pdf',)).fetchone()
+                    (job_name, '高-周世杰-RPA电商目标岗位匹配.pdf')).fetchone()
                 dev = r['rule_score'] if r else None
                 conn.close()
             except Exception as e:

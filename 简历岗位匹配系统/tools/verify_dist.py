@@ -22,12 +22,19 @@ verify_dist.py —— 打包产物自检（D-063 确立的硬规矩）
 
 【用法】
     venv\\Scripts\\python.exe tools\\verify_dist.py
+
+【隔离沙箱（D-066）】
+脚本给 exe 传一个指向临时目录的 LOCALAPPDATA，
+等价于「一台全新机器首次运行」——
+否则开发机上残留的 %LOCALAPPDATA%\\ResumeJobMatcher\\data\\resume_match.db
+会让用户包自检误判为「岗位库不空」。
 """
 
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
@@ -37,10 +44,41 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #   venv\Scripts\python.exe tools\verify_dist.py [产物目录]
 DIST_DIR = (sys.argv[1] if len(sys.argv) > 1
             else os.path.join(BASE_DIR, 'dist', '简历岗位匹配诊断系统'))
+
+# ---------- D-066：交付形态决定期望的岗位数 ----------
+# 答辩包带 14 个演示岗位，用户包岗位库为空（用户自己添加）。
+# 【为什么必须跟着产物走而不是写死 14】
+# 判据写死 14 的话，打用户包时这条永远红着 —— 而红着的自检等于没有自检，
+# 人会习惯性地忽略红色输出，真出问题时也看不见。
+# 所以判据本身要随「这次要验的是哪个包」变化。
+VARIANT = os.environ.get('SEED_VARIANT', 'defense').strip().lower()
+EXPECT_JOBS = 14 if VARIANT == 'defense' else 0
+
 INTERNAL = os.path.join(DIST_DIR, '_internal')
 EXE = os.path.join(DIST_DIR, '简历岗位匹配诊断系统.exe')
 PORT = 13994
 BASE = f'http://127.0.0.1:{PORT}'
+
+# ---------- 隔离的 LOCALAPPDATA（模拟「干净机首启」） ----------
+# 【为什么必须隔离】
+# 种子库只在「可写库不存在时」复制（D-043）。开发机上的
+# %LOCALAPPDATA%\ResumeJobMatcher\data\ 里往往已经躺着上一轮跑出来的库 ——
+# 本次实测就撞上了：上次的答辩包往里写了 14 个岗位，于是用户包自检时
+# 「运行期库 jobs 表有 14 个岗位 / 岗位库不是空的」两项变红。
+#
+# 但这**不是产物的缺陷**，是「机器上已有旧数据」——
+# 真实用户拿到用户包时是全新机器，没有旧库。
+# 不隔离的话，自检就变成了在测「本机历史状态」，测不出交付物本身对不对。
+# 所以这里给 exe 一个指向临时目录的 LOCALAPPDATA，等价于一台干净机。
+SANDBOX_LOCALAPPDATA = os.path.join(
+    tempfile.gettempdir(), 'verify_dist_sandbox_localappdata')
+if os.path.isdir(SANDBOX_LOCALAPPDATA):
+    import shutil
+    shutil.rmtree(SANDBOX_LOCALAPPDATA, ignore_errors=True)
+os.makedirs(SANDBOX_LOCALAPPDATA, exist_ok=True)
+
+EXE_ENV = dict(os.environ)
+EXE_ENV['LOCALAPPDATA'] = SANDBOX_LOCALAPPDATA
 
 passed = []
 failed = []
@@ -95,7 +133,7 @@ def main():
     proc = subprocess.Popen(
         [EXE, '--no-window', '--port', str(PORT)],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        encoding='utf-8', errors='replace', cwd=DIST_DIR)
+        encoding='utf-8', errors='replace', cwd=DIST_DIR, env=EXE_ENV)
     try:
         ready = False
         for _ in range(40):
@@ -122,10 +160,20 @@ def main():
         print('\n[4] 路由可用性')
         # 注意尾斜杠：路由定义决定。/about 没定义尾斜杠（开发态 /about/ 就是 404），
         # 其余几个是 blueprints 里的 @bp.route('/xxx/')。
-        for path in ('/', '/resume/', '/match/', '/jobs/', '/job/1', '/about',
+        #
+        # 【D-066】/job/1 是「岗位详情」，用户包岗位库为空 → 该岗位不存在 → 404。
+        # 这是**正确行为**，不是缺陷：写死 200 会让用户包自检永远红着。
+        # 答辩包有 14 个岗位，/job/1 必须 200。
+        for path in ('/', '/resume/', '/match/', '/jobs/', '/about',
                      '/dev/components'):
             code, body = get(path)
             check(f'{path} → 200', code == 200, f'实际 {code}')
+        code, _ = get('/job/1')
+        if EXPECT_JOBS:
+            check('/job/1 → 200（答辩包有岗位）', code == 200, f'实际 {code}')
+        else:
+            check('/job/1 → 404（用户包无岗位，正确行为）', code == 404,
+                  f'实际 {code}')
 
         # ---------- 5. 静态资源 ----------
         print('\n[5] 静态资源')
@@ -176,9 +224,12 @@ def main():
 
         # ---------- 7. 种子库 ----------
         print('\n[7] 种子库复制（D-043）')
-        local = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
+        # 【D-066 改：查隔离沙箱，不查真实 %LOCALAPPDATA%】
+        # 真实目录里可能躺着上一轮跑出来的库（种子库只在「不存在时」复制），
+        # 那样测的是本机历史状态而不是交付物。沙箱等价于一台干净机。
+        local = SANDBOX_LOCALAPPDATA
         seed = os.path.join(local, 'ResumeJobMatcher', 'data', 'resume_match.db')
-        check('已复制到 %LOCALAPPDATA%\\ResumeJobMatcher\\data\\',
+        check('已复制到 %LOCALAPPDATA%\\ResumeJobMatcher\\data\\（隔离沙箱）',
               os.path.exists(seed), seed)
 
         # 【D-064 打包收尾：把「交付物是否干净」与「运行期数据」分开查】
@@ -203,7 +254,8 @@ def main():
             pnm = pc.execute('SELECT COUNT(*) FROM match_records').fetchone()[0]
             prm = pc.execute('SELECT COUNT(*) FROM resumes').fetchone()[0]
             pc.close()
-            check(f'包内种子库 jobs 表有 {pnj} 个岗位', pnj == 14, f'实际 {pnj}')
+            check(f'包内种子库 jobs 表有 {pnj} 个岗位',
+                  pnj == EXPECT_JOBS, f'期望 {EXPECT_JOBS}（{VARIANT} 包）')
             check(f'包内种子库 skill_dict 有 {pns} 条', pns == 104, f'实际 {pns}')
             check('包内种子库不含任何历史匹配记录（交付物干净）', pnm == 0,
                   f'实际 {pnm} 条')
@@ -217,7 +269,8 @@ def main():
             ns = conn.execute('SELECT COUNT(*) FROM skill_dict').fetchone()[0]
             nm = conn.execute('SELECT COUNT(*) FROM match_records').fetchone()[0]
             conn.close()
-            check(f'运行期库 jobs 表有 {nj} 个岗位', nj == 14, f'实际 {nj}')
+            check(f'运行期库 jobs 表有 {nj} 个岗位',
+                  nj == EXPECT_JOBS, f'期望 {EXPECT_JOBS}（{VARIANT} 包）')
             check(f'运行期库 skill_dict 有 {ns} 条', ns == 104, f'实际 {ns}')
             # 运行期库允许有匹配记录 —— 演示机跑过匹配后自然会有，
             # 失败记录也可能是防线正常拦截的结果，不作为「残留」判据。
@@ -239,9 +292,27 @@ def main():
         print('\n[9] 岗位库内容（依赖 jobs 表 + skill_dict）')
         code, body = get('/jobs/')
         n = body.count('/job/')
-        check(f'岗位列表有 {n} 条链接', n >= 14, f'实际 {n}')
-        check('技能标签已渲染', 'tag tag-hit' in body)
-        check('分类徽标已渲染', 'cat-badge' in body)
+        if EXPECT_JOBS:
+            check(f'岗位列表有 {n} 条链接', n >= EXPECT_JOBS, f'实际 {n}')
+            check('技能标签已渲染', 'tag tag-hit' in body)
+            check('分类徽标已渲染', 'cat-badge' in body)
+        else:
+            # 用户包：岗位库必须是空的，且必须给出「怎么加岗位」的引导。
+            # 空库本身不算缺陷，但**空库没有引导**才是缺陷 ——
+            # 用户看到空表格会不知道下一步该干什么。
+            check('用户包岗位库为空（0 条岗位链接）', n == 0, f'实际 {n}')
+            check('空库有引导文案', '岗位库还是空的' in body)
+            check('空库有「添加岗位」入口', '添加岗位' in body)
+
+        # D-066：JD 识别相关资产必须随包
+        check('job_add 页面可访问（JD 识别确认页）',
+              get('/jobs/add')[0] == 200)
+        check('job_add.js 在包内',
+              os.path.exists(os.path.join(INTERNAL, 'static', 'js', 'job_add.js')))
+        check('validate_jd_ocr.py 随包（答辩现场可跑保真度数字）',
+              os.path.exists(os.path.join(INTERNAL, 'tools', 'validate_jd_ocr.py')))
+        check('JD 识别回归集图片随包（15 张 PNG）',
+              os.path.isdir(os.path.join(INTERNAL, 'tools', 'fixtures', 'jd_images')))
 
         # ---------- 10. ECharts 离线（D-051）----------
         print('\n[10] ECharts 离线（D-051：禁 CDN）')
@@ -261,7 +332,7 @@ def main():
         win_proc = subprocess.Popen(
             [EXE, '--port', str(PORT + 1)],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            encoding='utf-8', errors='replace', cwd=DIST_DIR)
+            encoding='utf-8', errors='replace', cwd=DIST_DIR, env=EXE_ENV)
         try:
             win_ready = False
             win_base = f'http://127.0.0.1:{PORT + 1}'
