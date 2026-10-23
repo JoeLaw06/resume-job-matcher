@@ -679,7 +679,19 @@ def delete_job(job_id, remove_file=False):
 
 
 def get_user_jobs_dir():
-    """用户自建岗位的源文件目录（%LOCALAPPDATA%\\ResumeJobMatcher\\user_jobs）。"""
+    """
+    用户自建岗位的源文件目录（%LOCALAPPDATA%\\ResumeJobMatcher\\user_jobs）。
+
+    【为什么要 makedirs(exist_ok=True)】
+    干净机上这个目录（连同 %LOCALAPPDATA%\\ResumeJobMatcher 本身）
+    事先并不存在。不建就会 FileNotFoundError。
+    exist_ok=True 是为了二次调用不报错。
+
+    【失败时怎么办】
+    makedirs 也可能失败（磁盘满、权限被改、被杀毒软件锁）。
+    这里不吞异常 —— 让调用方拿到真实原因去给出可操作的中文提示，
+    静默 fallback 到别处反而会让人找不到文件。
+    """
     import config as _config
     path = os.path.join(_config.WRITABLE_DIR, 'user_jobs')
     os.makedirs(path, exist_ok=True)

@@ -226,10 +226,42 @@ def job_save():
         }), 409
 
     # 写源文件 → 幂等导入（按 position 覆盖）
-    user_dir = get_user_jobs_dir()
-    path = jd_ocr.save_user_job(fields, out_dir=user_dir)
-    inserted, updated = import_jobs_from_dir(user_dir, verbose=False,
-                                            update_existing=True)
+    #
+    # 【为什么要 try 住写文件】
+    # 这是单机桌面应用，写文件失败的真实现场不少：
+    #   · 磁盘满
+    #   · 杀毒软件正在扫描该目录，文件被临时锁定（Windows 上很常见）
+    #   · 用户把 LOCALAPPDATA 重定向到 OneDrive/网盘，同步进程占着文件
+    # 不 try 的话 OSError 会一路冒到 Flask 变成 500 纯文本页，
+    # 用户只看到「Internal Server Error」，完全不知道发生了什么。
+    # 转成中文提示 + 明确的下一步，用户才知道该干什么。
+    try:
+        user_dir = get_user_jobs_dir()
+        path = jd_ocr.save_user_job(fields, out_dir=user_dir)
+    except OSError as e:
+        return jsonify({
+            'ok': False,
+            'error_code': 'WRITE_FAILED',
+            'error_msg': f'岗位文件写入失败：{type(e).__name__}',
+            'error_hint': '通常是磁盘空间不足、或被杀毒软件/网盘同步占用。'
+                          '请关闭占用该目录的程序（如 OneDrive）后重试，'
+                          '或重启一次再试。',
+            'issues': v.issues,
+        }), 500
+
+    try:
+        inserted, updated = import_jobs_from_dir(user_dir, verbose=False,
+                                                update_existing=True)
+    except Exception as e:
+        return jsonify({
+            'ok': False,
+            'error_code': 'IMPORT_FAILED',
+            'error_msg': f'岗位文件已写入，但入库解析失败：{type(e).__name__}',
+            'error_hint': '请到岗位库页确认该岗位是否已出现；若未出现，'
+                          '检查 %LOCALAPPDATA%\\ResumeJobMatcher\\user_jobs\\ '
+                          '下的文件内容是否完整。',
+            'issues': v.issues,
+        }), 500
 
     # 回查入库结果，取 job_id
     job = next((j for j in list_jobs() if j['position'] == fields['position']), None)
