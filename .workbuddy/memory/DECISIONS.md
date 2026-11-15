@@ -2207,3 +2207,80 @@ print(txt[:1500])"
 **推翻此决策的触发条件**：
 - 若后续产品功能有较大调整 → 手册需同步修订，
   建议改产品前先看手册里对该功能的描述，避免两者分叉
+
+---
+
+### D-069 | 2026-11-15 20:30 | 状态:生效
+
+**决策**：代码异地备份到 GitHub 私有仓库，**远端协议固定用 SSH**；
+备份验收以「从远端重新克隆」为唯一标准，不以 `git push` 的成功输出为准。
+
+#### 一、为什么必须推远端
+
+本地已有 2 个 `backup/*` 分支 + 1 个标签，工作区干净。
+但这些备份与代码**同在一块磁盘上** —— 磁盘故障、误删仓库目录、
+系统重装，三者会同时消失。版本快照不等于备份，备份的必要条件是**离开这台机器**。
+
+#### 二、最终状态
+
+| 项 | 值 |
+|---|---|
+| 仓库 | `github.com/JoeLaw06/-`（私有） |
+| HEAD | `1890dea`（与本地一致） |
+| 提交 / 文件 | 69 / 275 |
+| 分支 | `main` + 2 个 `backup/*` |
+| 标签 | `ui-backup-before-macos` |
+| 协议 | SSH |
+
+#### 三、三条环境约束（本轮实测得出）
+
+**1. HTTPS 到 `github.com` 不可达，SSH 可达**
+
+```
+https://www.baidu.com        200
+https://api.github.com       200
+https://github.com           000（502 / 超时）← git push 走这条
+https://codeload.github.com  301
+github.com:22                TCP 可达
+ssh.github.com:443           TCP 可达
+```
+
+环境设了 `http_proxy=http://127.0.0.1:11081`，`CONNECT github.com:443` 返回 502；
+去掉代理变量直连同样超时。**结论：本环境推 GitHub 只能用 SSH。**
+
+注意 `api.github.com` 通**不代表** `github.com` 通 ——
+MCP 连接器走服务端，与本地出网链路是两条路。
+
+**2. MCP GitHub 连接器只有读权限**
+
+`create_repository` → `403 Resource not accessible by integration`；
+`list_branches` 对新建私有仓库 → `404`（安装范围未含该仓库）。
+→ 建仓、改名必须由用户在网页完成。
+
+**3. GitHub 仓库名不接受中文**
+
+仓库名只允许 ASCII 字母/数字/`.`/`-`/`_`。中文被逐字符替换，
+「简历岗位匹配系统」实际得到单个 `-`，地址变成 `github.com/JoeLaw06/-`。
+→ 建仓一律用英文名。本次已提醒用户可改名（Settings → Repository name），
+GitHub 会保留旧地址重定向，本地 `git remote set-url` 同步即可。
+
+#### 四、备份前的安全检查（固化为流程）
+
+1. `git status` 确认工作区干净
+2. **扫描已跟踪文件中的疑似密钥** —— `sk-` / `ghp_` / `AKIA` 前缀正则
+   （本轮 275 个文件零命中）
+3. 确认 `.gitignore` 覆盖 `config_local.py`（真实 API Key）、`*.db`、
+   `dist/`、`build/`、`venv/`、`uploads/`、`cache/`、`user_jobs/`
+4. 推送后**从远端 clone 到独立目录**，核对提交数、HEAD SHA、文件数、
+   关键文件存在性、敏感文件确实未上传
+
+#### 五、已知取舍
+
+`config_local.py` 不上传是有意为之。代价：将来靠该仓库恢复环境需重新填 API Key。
+这比「密钥进版本库」可接受得多 —— 密钥泄漏是不可逆的，重填 Key 只要 1 分钟。
+
+**推翻此决策的触发条件**：
+- 若将来环境解除对 `github.com:443` 的限制 → HTTPS 可用，但 SSH 仍应保留为首选
+  （SSH 密钥比 PAT 更易轮换，且不会因 token 过期而静默失效）
+- 若用户改用其他托管（Gitee / 自建 GitLab）→ 本决策的验收标准仍适用，
+  只需替换远端地址
