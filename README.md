@@ -11,11 +11,11 @@ Python 3.10+ ｜ Flask ｜ SQLite ｜ 单机可执行程序（PyInstaller）
 
 | 首页 | 简历录入与岗位选择 |
 |---|---|
-| ![首页](简历岗位匹配系统/docs/screenshots/01-home.png) | ![匹配页](简历岗位匹配系统/docs/screenshots/02-match.png) |
+| ![首页](docs/screenshots/01-home.png) | ![匹配页](docs/screenshots/02-match.png) |
 
 **诊断报告页 —— 双通道分数可拆解**：左侧综合得分与两通道对比，右侧命中 / 缺失技能与逐条差距对照。
 
-![诊断报告](简历岗位匹配系统/docs/screenshots/03-report.png)
+![诊断报告](docs/screenshots/03-report.png)
 
 ---
 
@@ -146,11 +146,15 @@ ZHIPU_API_KEY = "sk-你的Key"
 │   └── jd_ocr.py         JD 图片识别 + 校验
 ├── blueprints/           路由层（首页/简历/岗位/匹配）
 ├── templates/            11 个页面模板
+├── static/               样式、前端脚本、本地化 ECharts 与字体
+├── jobs/                 15 份岗位 JD 种子数据
+├── resumes/              29 份带档位标注的验证测试集
 ├── tools/                回归校验脚本与测试工具
 └── docs/                 设计与交付文档 + 界面截图（screenshots/）
 ```
 
 > 演示简历不在仓库内，由 `tools/gen_demo_resumes.py` 生成；`resumes/` 下是 29 份带人工档位标注的验证测试集，用于复现评分准确率。
+> 安装与常见问题见 [`docs/安装与使用.md`](docs/安装与使用.md)。
 
 ---
 

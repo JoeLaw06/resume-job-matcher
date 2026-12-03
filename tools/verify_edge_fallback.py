@@ -27,7 +27,7 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, r'E:\毕业设计\简历岗位匹配系统')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 PS_EDGES = (
     "Get-CimInstance Win32_Process -Filter \"name='msedge.exe'\" | "

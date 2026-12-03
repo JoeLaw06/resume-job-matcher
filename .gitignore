@@ -82,28 +82,28 @@ desktop.ini
 # ============================================================
 # 演示数据（由 tools/gen_demo_resumes.py 生成，可重新生成）
 # ============================================================
-简历岗位匹配系统/demo_data/resumes/
+demo_data/resumes/
 
 # ============================================================
 # 设计迭代遗留样式（mac 版整体废弃；sd 版仅 sample.css 仍被引用）
 # ============================================================
-简历岗位匹配系统/static/css/mac/
-简历岗位匹配系统/static/css/sd/components.css
-简历岗位匹配系统/static/css/sd/content.css
-简历岗位匹配系统/static/css/sd/fonts.css
-简历岗位匹配系统/static/css/sd/pages.css
-简历岗位匹配系统/static/css/sd/tokens.css
-简历岗位匹配系统/static/css/sd/window.css
+static/css/mac/
+static/css/sd/components.css
+static/css/sd/content.css
+static/css/sd/fonts.css
+static/css/sd/pages.css
+static/css/sd/tokens.css
+static/css/sd/window.css
 
 # ============================================================
 # 过程截图与一次性迁移脚本（非源码，界面图统一放 docs/screenshots/）
 # ============================================================
-简历岗位匹配系统/tools/p2_shots/
-简历岗位匹配系统/tools/p4_shots/
-简历岗位匹配系统/tools/window_probe.png
-简历岗位匹配系统/tools/_migrate_sd.py
-简历岗位匹配系统/tools/diff_jinja.py
-简历岗位匹配系统/tools/verify_css_migration.js
+tools/p2_shots/
+tools/p4_shots/
+tools/window_probe.png
+tools/_migrate_sd.py
+tools/diff_jinja.py
+tools/verify_css_migration.js
 
 # ============================================================
 # PyInstaller 打包产物（D-042 桌面版）
@@ -115,7 +115,7 @@ build/
 *.spec.bak
 
 # D-066：JD 识别回归测试的中间产物（每次跑都会变，不入库）
-简历岗位匹配系统/tools/fixtures/jd_images/_ocr_*.txt
+tools/fixtures/jd_images/_ocr_*.txt
 
 # ============================================
 # 用户自建岗位的源 JD 文件（D-066）
@@ -125,3 +125,8 @@ build/
 # 这是**运行时用户数据**（可能含未公开的招聘 JD），不是源码。
 user_jobs/
 **/user_jobs/
+
+# ============================================================
+# AI 协作协议草案（工作过程文档，非交付物）
+# ============================================================
+UI-COLLAB.md
