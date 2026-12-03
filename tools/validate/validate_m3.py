@@ -35,7 +35,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import warnings
 warnings.filterwarnings('ignore')
@@ -43,7 +43,7 @@ warnings.filterwarnings('ignore')
 from app import app
 from core.job_data import list_jobs, get_job_categories
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 JOBS_DIR = os.path.join(ROOT, 'jobs')
 DEGREES_PATH = os.path.join(ROOT, 'demo_data', 'degrees.json')
 

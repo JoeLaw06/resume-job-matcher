@@ -5,7 +5,7 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import warnings
 warnings.filterwarnings('ignore')
@@ -13,7 +13,7 @@ warnings.filterwarnings('ignore')
 import config
 from app import app
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UPLOADS = os.path.join(ROOT, 'uploads')
 RESUMES = os.path.join(ROOT, 'resumes')
 

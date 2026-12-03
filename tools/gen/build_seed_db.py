@@ -60,7 +60,7 @@ import shutil
 import sqlite3
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, BASE_DIR)
 
 SRC_DB = os.path.join(BASE_DIR, 'data', 'resume_match.db')

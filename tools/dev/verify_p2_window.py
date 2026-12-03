@@ -21,7 +21,7 @@ import subprocess
 import sys
 import time
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, BASE_DIR)
 
 SHOTS_DIR = os.path.join(BASE_DIR, 'tools', 'p2_shots')

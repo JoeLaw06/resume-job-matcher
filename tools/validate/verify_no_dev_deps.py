@@ -42,7 +42,7 @@ def probe(url):
 
 def main():
     dist_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
         'dist', '简历岗位匹配诊断系统')
     exe = os.path.join(dist_dir, '简历岗位匹配诊断系统.exe')
     if not os.path.isfile(exe):

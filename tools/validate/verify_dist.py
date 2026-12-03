@@ -38,7 +38,7 @@ import tempfile
 import time
 import urllib.request
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # 【D-064】产物目录可以用命令行参数指定 —— 交付前要在「解压后的目录」上复验，
 # 那份目录不在项目里，不支持传参就没法复验。
 #   venv\Scripts\python.exe tools\verify_dist.py [产物目录]

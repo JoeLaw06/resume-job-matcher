@@ -30,7 +30,7 @@ import time
 import urllib.error
 import urllib.request
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # 【D-064】同 verify_dist.py：支持命令行参数指定产物目录，
 # 便于在「解压后的交付目录」上复验
 #   venv\Scripts\python.exe tools\verify_dist_match.py [产物目录]

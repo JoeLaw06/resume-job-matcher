@@ -34,7 +34,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIST_DIR = (sys.argv[1] if len(sys.argv) > 1
             else os.path.join(BASE_DIR, 'dist', '简历岗位匹配诊断系统'))
 EXE = os.path.join(DIST_DIR, '简历岗位匹配诊断系统.exe')
