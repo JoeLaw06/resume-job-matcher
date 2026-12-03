@@ -250,7 +250,7 @@ if __name__ == '__main__':
     warnings.filterwarnings('ignore')
 
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    jobs_dir = os.path.join(base, 'demo_data', 'jobs')
+    jobs_dir = os.path.join(base, 'resources', 'demo_data', 'jobs')
 
     print(f'分析目录: {jobs_dir}\n')
     profiles = analyze_all(jobs_dir)

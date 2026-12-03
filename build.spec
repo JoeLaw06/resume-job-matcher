@@ -62,9 +62,9 @@ datas = [
     # 而是为了让「载入演示岗位」这个按钮在两个包里行为一致，
     # 同时 jobs/ 是 validate_jd_ocr.py 保真度回归集的生成源。
     # 用户包的 UI 上不会出现预置岗位，只有他自己添加的。
-    ('jobs', 'jobs'),                # 15 份真实岗位 JD 素材
-    ('resumes', 'resumes'),          # 29 份演示简历（UI 不可见，仅供回归脚本）
-    ('demo_data', 'demo_data'),      # 初始快照与技能词典
+    (os.path.join('resources', 'jobs'), os.path.join('resources', 'jobs')),                # 15 份真实岗位 JD 素材
+    (os.path.join('resources', 'resumes'), os.path.join('resources', 'resumes')),          # 29 份演示简历（UI 不可见，仅供回归脚本）
+    (os.path.join('resources', 'demo_data'), os.path.join('resources', 'demo_data')),      # 初始快照与技能词典
     # 【种子库 —— 用 data_seed 而不是 data】
     # 开发态的 data/resume_match.db 攒了 247 条历史匹配记录和 123 条历史简历，
     # 里面还有我调试时随手上传的「粘贴的文本」条目（带手机号邮箱）。

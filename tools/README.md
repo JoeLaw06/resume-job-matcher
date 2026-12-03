@@ -11,9 +11,9 @@
 
 | 脚本 | 作用 | 产出 |
 |---|---|---|
-| `gen_demo_resumes.py` | 生成演示用简历（虚构人物，供离线演示与回归用） | `demo_data/resumes/*.pdf` |
-| `gen_resumes_from_jd.py` | 按 JD 反推生成高 / 中 / 低三档简历，作为人工标注测试集 | `resumes/*.pdf` + `resumes_manifest.json` |
-| `jd_image_to_txt.py` | JD 截图 → 识别 → 标准 JD 文本（离线批处理用，运行时走 `core/jd_ocr.py`） | `jobs/*.txt` |
+| `gen_demo_resumes.py` | 生成演示用简历（虚构人物，供离线演示与回归用） | `resources/demo_data/resumes/*.pdf` |
+| `gen_resumes_from_jd.py` | 按 JD 反推生成高 / 中 / 低三档简历，作为人工标注测试集 | `resources/resumes/*.pdf` + `tools/resumes_manifest.json` |
+| `jd_image_to_txt.py` | JD 截图 → 识别 → 标准 JD 文本（离线批处理用，运行时走 `core/jd_ocr.py`） | `resources/jobs/*.txt` |
 | `build_seed_db.py` | 从开发库生成随包种子库（保留岗位与技能词典，清空测试记录） | `data_seed/`、`data_seed_user/` |
 | `fix_legacy_resumes.py` | 修复 M2 接入前落库的旧格式简历记录 | 直接改库 |
 | `resume_renderer.py` | 简历 PDF 渲染模块，被上面两个生成器调用 | — |
@@ -73,4 +73,4 @@ venv\Scripts\python.exe tools\validate\validate_m1.py        # 改解析逻辑�
 | `validation_report.json` | 评分算法验证结果（README 中那张表的来源） |
 | `validation_cache.json` | LLM 调用缓存 |
 | `extraction_report.json` / `jd_ocr_report.json` | 抽取与 OCR 的验证明细 |
-| `resumes_manifest.json` | 三档测试简历的生成清单（含每份的目标岗位与标注档位） |
+| `tools/resumes_manifest.json` | 三档测试简历的生成清单（含每份的目标岗位与标注档位） |

@@ -44,7 +44,7 @@ from core.parser import parse_resume
 from core.resume_extractor import (extract_resume_fields, merge_month_ranges,
                                    to_db_fields)
 
-RESUMES_DIR = os.path.join(BASE_DIR, 'resumes')
+RESUMES_DIR = os.path.join(BASE_DIR, 'resources', 'resumes')
 REPORT_PATH = os.path.join(BASE_DIR, 'tools', 'extraction_report.json')
 
 # 学历词表（与 resume_extractor.EDU_KEYWORDS 保持同一套语义）

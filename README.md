@@ -135,7 +135,7 @@ ZHIPU_API_KEY = "sk-你的Key"
 ```
 ├── app.py                应用入口
 ├── launcher.py           桌面启动器（pywebview / Edge 双路径）
-├── config.py             全局配置（权重、阈值、学历映射）
+├── config.py             全局配置（权重、阈值、学历映射、目录约定）
 ├── core/                 业务核心，与 Web 层解耦
 │   ├── database.py       建表 + 技能词典 + 幂等迁移
 │   ├── parser.py         简历文本解析（PDF 三级兜底）
@@ -147,13 +147,21 @@ ZHIPU_API_KEY = "sk-你的Key"
 ├── blueprints/           路由层（首页/简历/岗位/匹配）
 ├── templates/            11 个页面模板
 ├── static/               样式、前端脚本、本地化 ECharts 与字体
-├── jobs/                 15 份岗位 JD 种子数据
-├── resumes/              29 份带档位标注的验证测试集
-├── tools/                回归校验脚本与测试工具
+│
+├── resources/            【只读素材，随代码走】
+│   ├── jobs/             15 份岗位 JD 种子数据
+│   ├── resumes/          29 份带档位标注的验证测试集
+│   └── demo_data/        初始快照与技能/学历词典
+│
+├── tools/                开发与验证脚本（索引见 tools/README.md）
 └── docs/                 设计与交付文档 + 界面截图（screenshots/）
 ```
 
-> 演示简历不在仓库内，由 `tools/gen_demo_resumes.py` 生成；`resumes/` 下是 29 份带人工档位标注的验证测试集，用于复现评分准确率。
+运行时数据不在这棵树里：`data/`（数据库）、`cache/`（匹配中间态）、`uploads/`（用户上传）、
+`user_jobs/`（用户自建岗位）都已被 `.gitignore` 排除，首次启动自动创建。
+
+> 演示简历不在仓库内，由 `tools/gen/gen_demo_resumes.py` 生成；`resources/resumes/` 下是
+> 29 份带人工档位标注的验证测试集，用于复现评分准确率。
 > 安装与常见问题见 [`docs/安装与使用.md`](docs/安装与使用.md)。
 
 ---

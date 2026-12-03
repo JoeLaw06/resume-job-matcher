@@ -38,7 +38,7 @@ from core import job_data
 from core.jd_ocr import recognize_image, build_txt, validate_jd
 
 FIXTURE_DIR = os.path.join(BASE_DIR, 'tools', 'fixtures', 'jd_images')
-JOBS_DIR = os.path.join(BASE_DIR, 'jobs')
+JOBS_DIR = os.path.join(BASE_DIR, 'resources', 'jobs')
 
 FONT_CANDIDATES = [
     r'C:\Windows\Fonts\msyh.ttc',

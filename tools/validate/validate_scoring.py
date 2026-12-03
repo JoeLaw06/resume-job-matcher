@@ -52,8 +52,8 @@ from core.resume_extractor import extract_resume_fields
 from core.job_analyzer import analyze_jd_file
 from core.database import get_edu_level, get_skill_dict
 
-RESUMES_DIR = os.path.join(BASE_DIR, 'resumes')
-JOBS_DIR = os.path.join(BASE_DIR, 'jobs')
+RESUMES_DIR = os.path.join(BASE_DIR, 'resources', 'resumes')
+JOBS_DIR = os.path.join(BASE_DIR, 'resources', 'jobs')
 REPORT_PATH = os.path.join(BASE_DIR, 'tools', 'validation_report.json')
 CACHE_PATH = os.path.join(BASE_DIR, 'tools', 'validation_cache.json')
 

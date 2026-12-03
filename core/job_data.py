@@ -718,7 +718,7 @@ if __name__ == '__main__':
     # 两个目录并存导致「库里到底有几条岗位」这个问题反复出现。
     # demo_data/ 保留为初始快照归档，导入一律以 jobs/ 为准。
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    jobs_dir = os.path.join(base_dir, 'jobs')
+    jobs_dir = os.path.join(base_dir, 'resources', 'jobs')
     print(f'从目录导入: {jobs_dir}')
     inserted, updated = import_jobs_from_dir(jobs_dir)
     print(f'\n导入完成：新增 {inserted} 条，更新 {updated} 条')

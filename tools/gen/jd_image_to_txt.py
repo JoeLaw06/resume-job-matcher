@@ -61,7 +61,7 @@ sys.path.insert(0, BASE_DIR)
 import config
 from openai import OpenAI
 
-JOBS_DIR = os.path.join(BASE_DIR, 'jobs')
+JOBS_DIR = os.path.join(BASE_DIR, 'resources', 'jobs')
 
 # 视觉模型名（实测免费可用）
 VISION_MODEL = 'glm-4v-flash'
@@ -375,7 +375,7 @@ def main():
             for path in saved:
                 shutil.copy(path, tmpdir)
 
-            gen.OUT_DIR = os.path.join(BASE_DIR, 'resumes')
+            gen.OUT_DIR = os.path.join(BASE_DIR, 'resources', 'resumes')
             gen.OUT_MANIFEST = os.path.join(BASE_DIR, 'tools', 'resumes_manifest.json')
 
             # 用临时目录作为 JD 来源，保证只生成本次的新岗位

@@ -42,6 +42,13 @@ else:
 STATIC_FOLDER = os.path.join(BASE_DIR, 'static')      # 静态资源目录
 TEMPLATE_FOLDER = os.path.join(BASE_DIR, 'templates')  # 模板目录
 
+# ============ 只读素材目录（随代码走，不参与写入） ============
+# 岗位 JD、带档位标注的测试简历、初始快照都放这里，与运行时数据（data/、cache/）分开
+RESOURCES_FOLDER = os.path.join(BASE_DIR, 'resources')
+JOBS_FOLDER = os.path.join(RESOURCES_FOLDER, 'jobs')        # 岗位 JD 种子（导入岗位库的数据源）
+SAMPLES_FOLDER = os.path.join(RESOURCES_FOLDER, 'resumes')  # 带人工档位标注的测试简历
+DEMO_FOLDER = os.path.join(RESOURCES_FOLDER, 'demo_data')   # 初始快照与技能/学历词典
+
 # ============ 数据库配置 ============
 # SQLite 数据库文件名。项目拷贝到任何电脑都能直接用，无需安装数据库服务
 DATA_FOLDER = os.path.join(WRITABLE_DIR, 'data')      # 数据库文件存放目录（可写）

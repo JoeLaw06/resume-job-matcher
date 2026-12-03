@@ -107,7 +107,7 @@ def _resolve_jd_file(job_position, jd_file=None):
     """
     from core.job_data import get_user_jobs_dir
 
-    search_dirs = [os.path.join(config.BASE_DIR, 'jobs')]
+    search_dirs = [config.JOBS_FOLDER]
     try:
         # 用户目录不存在时 get_user_jobs_dir 会创建，这里只取路径不建目录也行，
         # 但用户从没添加过岗位时没必要凭空建一个空目录

@@ -199,7 +199,7 @@ def main():
 
     # 选一份演示简历 + 一个技能数 > 阈值（3）的岗位
     # （选技能多的岗位，才能验证 jieba 分词与技能归一化是否正常）
-    resume_path = os.path.join(BASE_DIR, 'resumes', '高-周世杰-RPA电商目标岗位匹配.pdf')
+    resume_path = os.path.join(BASE_DIR, 'resources', 'resumes', '高-周世杰-RPA电商目标岗位匹配.pdf')
     if not os.path.exists(resume_path):
         print(f'[FAIL] 找不到演示简历：{resume_path}')
         return 1

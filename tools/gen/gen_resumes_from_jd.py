@@ -48,8 +48,8 @@ sys.path.insert(0, BASE_DIR)
 from tools.resume_renderer import register_fonts, write_pdf, write_md
 from core.job_analyzer import analyze_jd_file
 
-JOBS_DIR = os.path.join(BASE_DIR, 'jobs')
-OUT_DIR = os.path.join(BASE_DIR, 'resumes')
+JOBS_DIR = os.path.join(BASE_DIR, 'resources', 'jobs')
+OUT_DIR = os.path.join(BASE_DIR, 'resources', 'resumes')
 OUT_MANIFEST = os.path.join(BASE_DIR, 'tools', 'resumes_manifest.json')
 
 

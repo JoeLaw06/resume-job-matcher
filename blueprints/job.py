@@ -98,7 +98,7 @@ def job_add():
 def _demo_jobs_dir_files():
     """随包 jobs/ 目录里的 JD 文件列表（答辩素材；用户包里为空库）。"""
     import os
-    d = os.path.join(config.BASE_DIR, 'jobs')
+    d = config.JOBS_FOLDER
     try:
         return [n for n in sorted(os.listdir(d)) if n.endswith('.txt')]
     except OSError:
@@ -359,7 +359,7 @@ def job_demo_load():
     用户包的种子库是空的 —— 用户应当自己添加岗位。
     答辩包才需要这个入口，让评委不用现场上传 14 份 JD。
     """
-    demo_dir = __import__('os').path.join(config.BASE_DIR, 'jobs')
+    demo_dir = config.JOBS_FOLDER
     inserted, updated = import_jobs_from_dir(demo_dir, verbose=False,
                                             update_existing=True)
     flash(f'已载入演示岗位：新增 {inserted} 个，更新 {updated} 个', 'success')
